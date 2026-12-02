@@ -1,0 +1,1657 @@
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { SOAP_VARIANTS, CATEGORIES, SoapVariant, StoreCategoryItem, ProductReview, matchesProductCategory } from './data/soaps';
+import { SH_MIRACLE_PRODUCTS, MIRACLE_VOICEOVER_SCRIPT, MiracleProduct, VoiceoverScript } from './data/shMiracleProducts';
+import { SiteConfig, DEFAULT_SITE_CONFIG } from './data/siteConfig';
+import { saveVideoBlobToDB, loadVideoBlobUrlFromDB, deleteVideoFromDB, clearAllVideosFromDB } from './utils/videoStorage';
+import { saveProductImageToDB, loadAllProductImagesFromDB, deleteProductImageFromDB, clearAllProductImagesFromDB } from './utils/imageStorage';
+import {
+  getLockedProductImageUrl,
+  isBrokenLegacyImageUrl,
+  LOCKED_BRAND_LOGO_IMAGE,
+  LOCKED_SITE_IMAGES,
+} from './utils/productImages';
+import { getCombinedReviewStats } from './utils/reviewsEngine';
+import { sanitizeRawSocialInput } from './utils/socialLinks';
+import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
+import {
+  auth,
+  verifyAdminAccess,
+  signInCustomerWithGoogle,
+  signOutFirebaseUser,
+} from './firebase';
+import {
+  CustomerOrder,
+  OrderStatus,
+  subscribeToStoreState,
+  saveStoreStateToFirestore,
+  subscribeToAllOrders,
+  updateOrderStatusInFirestore,
+  deleteOrderInFirestore,
+  syncUserProfileToFirestore,
+} from './utils/firebaseStore';
+import {
+  AdminSessionUser,
+  fetchServerOrders,
+  updateServerOrderStatus,
+  deleteServerOrder,
+} from './utils/adminAuthApi';
+import { Navbar, CurrentPageView } from './components/Navbar';
+import { HomePage } from './components/HomePage';
+import { ProductDetailPage } from './components/ProductDetailPage';
+import { AboutUsSection } from './components/AboutUsSection';
+import { CustomerServiceSection } from './components/CustomerServiceSection';
+import { SoapCard } from './components/SoapCard';
+import { SkinQuizModal } from './components/SkinQuizModal';
+import { CompareDrawer } from './components/CompareDrawer';
+import { CartOrderModal, CartItem } from './components/CartOrderModal';
+import { AdminPanelModal, ADMIN_CATEGORY_OPTIONS } from './components/AdminPanelModal';
+import { AdminLoginModal } from './components/AdminLoginModal';
+import { ProductShareModal } from './components/ProductShareModal';
+import { AiAgentWidget } from './components/AiAgentWidget';
+import { Footer } from './components/Footer';
+import { Sparkles, Home, Search } from 'lucide-react';
+
+function safeGetLocalStorage(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch (err) {
+    console.warn(`LocalStorage read skipped for ${key}:`, err);
+    return null;
+  }
+}
+
+function safeSetLocalStorage(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch (err) {
+    console.warn(`LocalStorage write skipped for ${key}:`, err);
+  }
+}
+
+function safeRemoveLocalStorage(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch (err) {
+    console.warn(`LocalStorage remove skipped for ${key}:`, err);
+  }
+}
+
+function isAcceptableImageUrl(rawUrl: string): boolean {
+  return (
+    rawUrl.length > 5 &&
+    !rawUrl.startsWith('blob:') &&
+    !isBrokenLegacyImageUrl(rawUrl) &&
+    (rawUrl.startsWith('data:image/') ||
+      rawUrl.startsWith('idb://') ||
+      rawUrl.startsWith('http') ||
+      rawUrl.startsWith('/'))
+  );
+}
+
+function sanitizeSoapList(list: SoapVariant[]): SoapVariant[] {
+  return list.map((s) => {
+    const locked = getLockedProductImageUrl(s.slug) || getLockedProductImageUrl(s.id);
+    const rawUrl = typeof s.imageUrl === 'string' ? s.imageUrl.trim() : '';
+    return {
+      ...s,
+      imageUrl: isAcceptableImageUrl(rawUrl) ? rawUrl : locked,
+    };
+  });
+}
+
+function sanitizeMiracleList(list: MiracleProduct[]): MiracleProduct[] {
+  return list.map((m) => {
+    const locked = getLockedProductImageUrl(m.id);
+    const rawUrl = typeof m.imageUrl === 'string' ? m.imageUrl.trim() : '';
+    const fixedImg = isAcceptableImageUrl(rawUrl) ? rawUrl : locked;
+    if (m.id === 'miracle-shampoo' && m.category === 'hair') {
+      return { ...m, category: 'shampoos', imageUrl: fixedImg };
+    }
+    if (m.id === 'miracle-hair-oil' && m.category === 'hair') {
+      return { ...m, category: 'oils', imageUrl: fixedImg };
+    }
+    return { ...m, imageUrl: fixedImg };
+  });
+}
+
+function sanitizeSiteConfig(parsed: Partial<SiteConfig>): SiteConfig {
+  const merged: SiteConfig = { ...DEFAULT_SITE_CONFIG, ...parsed };
+  const validUrl = (url?: string) =>
+    typeof url === 'string' && url.trim().length > 5 && !url.startsWith('blob:') && !isBrokenLegacyImageUrl(url);
+
+  // Upgrade legacy or pre-logo palettes cleanly to the Logo-Matched Forest Emerald & Gold palette
+  const upperPrimary = (merged.primaryColor || '').toUpperCase();
+  const upperAccent = (merged.accentColor || '').toUpperCase();
+  const upperLogoBg = (merged.logoBgColor || '').toUpperCase();
+
+  const isLegacyPair = upperPrimary === '#047857' && upperAccent === '#111827';
+  const isLegacyPrimary =
+    !upperPrimary ||
+    isLegacyPair ||
+    upperPrimary === '#0E1E25' ||
+    upperPrimary === '#00368B' ||
+    upperPrimary === '#1B4332';
+  const isLegacyAccent =
+    !upperAccent ||
+    isLegacyPair ||
+    upperAccent === '#00AD9F' ||
+    upperAccent === '#B87720';
+  const isLegacyLogoBg =
+    !upperLogoBg ||
+    upperLogoBg === '#111827' ||
+    upperLogoBg === '#0E1E25' ||
+    upperLogoBg === '#00368B' ||
+    upperLogoBg === '#1B4332';
+
+  return {
+    ...merged,
+    primaryColor: isLegacyPrimary ? DEFAULT_SITE_CONFIG.primaryColor : merged.primaryColor,
+    accentColor: isLegacyAccent ? DEFAULT_SITE_CONFIG.accentColor : merged.accentColor,
+    logoBgColor: isLegacyLogoBg ? DEFAULT_SITE_CONFIG.logoBgColor : merged.logoBgColor,
+    logoImageUrl: validUrl(merged.logoImageUrl) ? merged.logoImageUrl : LOCKED_BRAND_LOGO_IMAGE,
+    heroBgImageUrl: validUrl(merged.heroBgImageUrl)
+      ? merged.heroBgImageUrl
+      : LOCKED_SITE_IMAGES.heroBgImageUrl,
+    topRightPromo: {
+      ...DEFAULT_SITE_CONFIG.topRightPromo,
+      ...merged.topRightPromo,
+      imageUrl: validUrl(merged.topRightPromo?.imageUrl)
+        ? merged.topRightPromo.imageUrl
+        : LOCKED_SITE_IMAGES.topRightPromoImageUrl,
+    },
+    bottomRightPromo: {
+      ...DEFAULT_SITE_CONFIG.bottomRightPromo,
+      ...merged.bottomRightPromo,
+      imageUrl: validUrl(merged.bottomRightPromo?.imageUrl)
+        ? merged.bottomRightPromo.imageUrl
+        : LOCKED_SITE_IMAGES.bottomRightPromoImageUrl,
+    },
+    tiktokUrl: sanitizeRawSocialInput(merged.tiktokUrl),
+    instagramUrl: sanitizeRawSocialInput(merged.instagramUrl),
+    facebookUrl: sanitizeRawSocialInput(merged.facebookUrl),
+  };
+}
+
+export default function App() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [langMode, setLangMode] = useState<'ur' | 'en' | 'bi'>('en');
+  const [currentPageView, setCurrentPageView] = useState<CurrentPageView>('home');
+
+  // Dynamic Product State with LocalStorage + IndexedDB + Server Store Config Persistence
+  const [soapsList, setSoapsList] = useState<SoapVariant[]>(() => {
+    const saved = safeGetLocalStorage('sufi_soaps_custom');
+    if (saved) {
+      try {
+        return sanitizeSoapList(JSON.parse(saved));
+      } catch (e) {
+        console.warn('Could not parse sufi_soaps_custom:', e);
+      }
+    }
+    return SOAP_VARIANTS;
+  });
+
+  const [miracleList, setMiracleList] = useState<MiracleProduct[]>(() => {
+    const saved = safeGetLocalStorage('sh_miracle_custom');
+    if (saved) {
+      try {
+        return sanitizeMiracleList(JSON.parse(saved));
+      } catch (e) {
+        console.warn('Could not parse sh_miracle_custom:', e);
+      }
+    }
+    return SH_MIRACLE_PRODUCTS;
+  });
+
+  // Persistent Star Ratings & Reviews State (keyed by product slug or id)
+  const [productRatings, setProductRatings] = useState<
+    Record<string, { rating: number; reviewCount: number; reviews: ProductReview[] }>
+  >(() => {
+    const saved = safeGetLocalStorage('sh_miracle_product_ratings_v1');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.warn('Could not parse sh_miracle_product_ratings_v1:', e);
+      }
+    }
+    return {};
+  });
+
+  useEffect(() => {
+    safeSetLocalStorage('sh_miracle_product_ratings_v1', JSON.stringify(productRatings));
+  }, [productRatings]);
+
+  // Dynamic Categories State with LocalStorage Persistence
+  const [customCategories, setCustomCategories] = useState<StoreCategoryItem[]>(() => {
+    const saved = safeGetLocalStorage('sufi_custom_categories');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.warn('Could not parse sufi_custom_categories:', e);
+      }
+    }
+    return ADMIN_CATEGORY_OPTIONS;
+  });
+
+  useEffect(() => {
+    safeSetLocalStorage('sufi_custom_categories', JSON.stringify(customCategories));
+  }, [customCategories]);
+
+  // Dynamic Entire Website CMS Configuration State
+  const [siteConfig, setSiteConfig] = useState<SiteConfig>(() => {
+    const saved = safeGetLocalStorage('sh_miracle_site_config_v1');
+    if (saved) {
+      try {
+        return sanitizeSiteConfig(JSON.parse(saved));
+      } catch (e) {
+        console.warn('Could not parse sh_miracle_site_config_v1:', e);
+      }
+    }
+    return DEFAULT_SITE_CONFIG;
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    async function persistSiteConfigSafely() {
+      const configToSave: SiteConfig = {
+        ...siteConfig,
+        topRightPromo: { ...siteConfig.topRightPromo },
+        bottomRightPromo: { ...siteConfig.bottomRightPromo },
+      };
+
+      if (configToSave.heroBgImageUrl?.startsWith('data:image/')) {
+        await saveProductImageToDB('site_heroBg', configToSave.heroBgImageUrl);
+        configToSave.heroBgImageUrl = 'idb://site_heroBg';
+      }
+      if (
+        configToSave.logoImageUrl?.startsWith('data:image/') &&
+        !configToSave.logoImageUrl.startsWith('data:image/svg+xml')
+      ) {
+        await saveProductImageToDB('site_logoImg', configToSave.logoImageUrl);
+        configToSave.logoImageUrl = 'idb://site_logoImg';
+      }
+      if (configToSave.topRightPromo.imageUrl?.startsWith('data:image/')) {
+        await saveProductImageToDB('site_topPromo', configToSave.topRightPromo.imageUrl);
+        configToSave.topRightPromo.imageUrl = 'idb://site_topPromo';
+      }
+      if (configToSave.bottomRightPromo.imageUrl?.startsWith('data:image/')) {
+        await saveProductImageToDB('site_bottomPromo', configToSave.bottomRightPromo.imageUrl);
+        configToSave.bottomRightPromo.imageUrl = 'idb://site_bottomPromo';
+      }
+
+      if (!cancelled) {
+        safeSetLocalStorage('sh_miracle_site_config_v1', JSON.stringify(configToSave));
+      }
+    }
+    persistSiteConfigSafely();
+    return () => {
+      cancelled = true;
+    };
+  }, [siteConfig]);
+
+  // Sync browser tab favicon and page title dynamically with active store logo & name
+  useEffect(() => {
+    try {
+      const rawLogo = siteConfig.logoImageUrl?.trim();
+      const faviconHref =
+        rawLogo && !rawLogo.startsWith('idb://') && !rawLogo.startsWith('blob:')
+          ? rawLogo
+          : LOCKED_BRAND_LOGO_IMAGE;
+      let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.href = faviconHref;
+
+      if (siteConfig.storeName?.trim()) {
+        document.title = `${siteConfig.storeName.trim()} | ${siteConfig.storeTaglineEn || 'Pure Herbal Skincare'}`;
+      }
+    } catch (err) {
+      console.warn('Could not update favicon/title:', err);
+    }
+  }, [siteConfig.logoImageUrl, siteConfig.storeName, siteConfig.storeTaglineEn]);
+
+  // Brand Story Voiceover & Videos State (Part 1, Part 2, Part 3)
+  const [voiceoverScripts, setVoiceoverScripts] = useState<VoiceoverScript[]>(() => {
+    const saved = safeGetLocalStorage('sh_miracle_voiceover_scripts');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.warn('Could not parse sh_miracle_voiceover_scripts:', e);
+      }
+    }
+    return MIRACLE_VOICEOVER_SCRIPT;
+  });
+
+  // Load any uploaded video files & uploaded product/site images from IndexedDB + persisted Server Store State
+  useEffect(() => {
+    let isMounted = true;
+    async function hydrateMediaAndServerState() {
+      const [blobUrls, storedImages] = await Promise.all([
+        Promise.all([1, 2, 3].map(async (part) => [part, await loadVideoBlobUrlFromDB(part)] as const)),
+        loadAllProductImagesFromDB(),
+      ]);
+      if (!isMounted) return;
+
+      const videoMap = Object.fromEntries(blobUrls);
+      setVoiceoverScripts((prev) =>
+        prev.map((s) => {
+          const dbUrl = videoMap[s.part];
+          return dbUrl ? { ...s, videoUrl: dbUrl } : s;
+        })
+      );
+
+      setSoapsList((prev) =>
+        prev.map((s) => {
+          if (s.imageUrl?.startsWith('idb://')) {
+            const rawKey = s.imageUrl.replace('idb://', '');
+            if (storedImages[rawKey]) return { ...s, imageUrl: storedImages[rawKey] };
+            const dbKey = `soap_${s.id}`;
+            if (storedImages[dbKey]) return { ...s, imageUrl: storedImages[dbKey] };
+            return { ...s, imageUrl: getLockedProductImageUrl(s.slug) || getLockedProductImageUrl(s.id) };
+          }
+          return s;
+        })
+      );
+
+      setMiracleList((prev) =>
+        prev.map((m) => {
+          if (m.imageUrl?.startsWith('idb://')) {
+            const rawKey = m.imageUrl.replace('idb://', '');
+            if (storedImages[rawKey]) return { ...m, imageUrl: storedImages[rawKey] };
+            const dbKey = `miracle_${m.id}`;
+            if (storedImages[dbKey]) return { ...m, imageUrl: storedImages[dbKey] };
+            return { ...m, imageUrl: getLockedProductImageUrl(m.id) };
+          }
+          return m;
+        })
+      );
+
+      setSiteConfig((prev) => ({
+        ...prev,
+        heroBgImageUrl: prev.heroBgImageUrl?.startsWith('idb://')
+          ? storedImages['site_heroBg'] || LOCKED_SITE_IMAGES.heroBgImageUrl
+          : prev.heroBgImageUrl || LOCKED_SITE_IMAGES.heroBgImageUrl,
+        logoImageUrl: prev.logoImageUrl?.startsWith('idb://')
+          ? storedImages['site_logoImg'] || LOCKED_BRAND_LOGO_IMAGE
+          : prev.logoImageUrl || LOCKED_BRAND_LOGO_IMAGE,
+        topRightPromo: {
+          ...prev.topRightPromo,
+          imageUrl: prev.topRightPromo.imageUrl?.startsWith('idb://')
+            ? storedImages['site_topPromo'] || LOCKED_SITE_IMAGES.topRightPromoImageUrl
+            : prev.topRightPromo.imageUrl || LOCKED_SITE_IMAGES.topRightPromoImageUrl,
+        },
+        bottomRightPromo: {
+          ...prev.bottomRightPromo,
+          imageUrl: prev.bottomRightPromo.imageUrl?.startsWith('idb://')
+            ? storedImages['site_bottomPromo'] || LOCKED_SITE_IMAGES.bottomRightPromoImageUrl
+            : prev.bottomRightPromo.imageUrl || LOCKED_SITE_IMAGES.bottomRightPromoImageUrl,
+        },
+      }));
+
+      // Hydrate canonical store config saved by Admin on the server (shared across all visitors & WhatsApp links)
+      try {
+        let serverState: any = null;
+        const apiRes = await fetch('/api/store-state', { cache: 'no-store' });
+        if (apiRes.ok) {
+          const data = await apiRes.json();
+          if (data?.exists && data?.state) {
+            serverState = data.state;
+          }
+        } else {
+          const staticRes = await fetch('/store-config.json', { cache: 'no-store' });
+          if (staticRes.ok) {
+            serverState = await staticRes.json();
+          }
+        }
+
+        if (!isMounted || !serverState || typeof serverState !== 'object') return;
+
+        const serverUpdatedAt = Number(serverState.updatedAt || 0);
+        const localUpdatedAt = Number(safeGetLocalStorage('sh_miracle_store_updated_at') || '0');
+
+        if (!localUpdatedAt || serverUpdatedAt >= localUpdatedAt) {
+          if (Array.isArray(serverState.soapsList) && serverState.soapsList.length > 0) {
+            setSoapsList(sanitizeSoapList(serverState.soapsList));
+          }
+          if (Array.isArray(serverState.miracleList) && serverState.miracleList.length > 0) {
+            setMiracleList(sanitizeMiracleList(serverState.miracleList));
+          }
+          if (serverState.siteConfig && typeof serverState.siteConfig === 'object') {
+            setSiteConfig(sanitizeSiteConfig(serverState.siteConfig));
+          }
+          if (Array.isArray(serverState.customCategories) && serverState.customCategories.length > 0) {
+            setCustomCategories(serverState.customCategories);
+          }
+          if (typeof serverState.shopNumber === 'string' && serverState.shopNumber.trim()) {
+            setShopNumber(serverState.shopNumber.trim());
+          }
+          if (typeof serverState.shopEmail === 'string' && serverState.shopEmail.trim()) {
+            setShopEmail(serverState.shopEmail.trim());
+          }
+          if (serverState.productRatings && typeof serverState.productRatings === 'object') {
+            setProductRatings(serverState.productRatings);
+          }
+          if (serverUpdatedAt > 0) {
+            safeSetLocalStorage('sh_miracle_store_updated_at', String(serverUpdatedAt));
+          }
+        }
+      } catch {
+        // Offline or static-only mode; local state remains active
+      }
+    }
+    hydrateMediaAndServerState();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Persist soaps & miracle products cleanly (storing large Data URL images in IndexedDB to avoid 5MB quota limits)
+  useEffect(() => {
+    let cancelled = false;
+    async function persistSoapsSafely() {
+      const compactSoaps = await Promise.all(
+        soapsList.map(async (s) => {
+          const dbKey = `soap_${s.id}`;
+          if (s.imageUrl?.startsWith('data:image/')) {
+            await saveProductImageToDB(dbKey, s.imageUrl);
+            return { ...s, imageUrl: `idb://${dbKey}` };
+          }
+          if (s.imageUrl && !s.imageUrl.startsWith('idb://')) {
+            await deleteProductImageFromDB(dbKey);
+          }
+          return s;
+        })
+      );
+      if (!cancelled) {
+        safeSetLocalStorage('sufi_soaps_custom', JSON.stringify(compactSoaps));
+      }
+    }
+    persistSoapsSafely();
+    return () => {
+      cancelled = true;
+    };
+  }, [soapsList]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function persistMiraclesSafely() {
+      const compactMiracles = await Promise.all(
+        miracleList.map(async (m) => {
+          const dbKey = `miracle_${m.id}`;
+          if (m.imageUrl?.startsWith('data:image/')) {
+            await saveProductImageToDB(dbKey, m.imageUrl);
+            return { ...m, imageUrl: `idb://${dbKey}` };
+          }
+          if (m.imageUrl && !m.imageUrl.startsWith('idb://')) {
+            await deleteProductImageFromDB(dbKey);
+          }
+          return m;
+        })
+      );
+      if (!cancelled) {
+        safeSetLocalStorage('sh_miracle_custom', JSON.stringify(compactMiracles));
+      }
+    }
+    persistMiraclesSafely();
+    return () => {
+      cancelled = true;
+    };
+  }, [miracleList]);
+
+  useEffect(() => {
+    // Persist non-blob URLs and script text to localStorage (blob videos are persisted in IndexedDB)
+    const serializable = voiceoverScripts.map((s) => ({
+      ...s,
+      videoUrl: s.videoUrl && s.videoUrl.startsWith('blob:') ? undefined : s.videoUrl,
+    }));
+    safeSetLocalStorage('sh_miracle_voiceover_scripts', JSON.stringify(serializable));
+  }, [voiceoverScripts]);
+
+  // Shop WhatsApp Number State (Default set to 03301285975)
+  const [shopNumber, setShopNumber] = useState<string>(() => {
+    const saved = safeGetLocalStorage('sufi_shop_whatsapp');
+    if (!saved || saved === '03237894220' || saved === '923000000000') {
+      return '03301285975';
+    }
+    return saved;
+  });
+
+  useEffect(() => {
+    safeSetLocalStorage('sufi_shop_whatsapp', shopNumber);
+  }, [shopNumber]);
+
+  // Shop Email State (Default set to sufinatural1@gmail.com)
+  const [shopEmail, setShopEmail] = useState<string>(() => {
+    const saved = safeGetLocalStorage('sufi_shop_email');
+    if (!saved || saved === 'info@sufinaturalsoaps.com' || saved === 'swfyswfyyqwb@gmail.com') {
+      return 'sufinatural1@gmail.com';
+    }
+    return saved;
+  });
+
+  useEffect(() => {
+    safeSetLocalStorage('sufi_shop_email', shopEmail);
+  }, [shopEmail]);
+
+  // Firebase Auth (Google Customers) & Strict Email/Password-Only Admin Session State (in memory only)
+  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [adminSession, setAdminSession] = useState<{ token: string; user: AdminSessionUser } | null>(null);
+  const adminSessionRef = useRef<{ token: string; user: AdminSessionUser } | null>(null);
+  adminSessionRef.current = adminSession;
+  const [firebasePasswordAdminVerified, setFirebasePasswordAdminVerified] = useState(false);
+  const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
+  const [firestoreOrders, setFirestoreOrders] = useState<CustomerOrder[]>([]);
+  const [serverOrders, setServerOrders] = useState<CustomerOrder[]>([]);
+
+  // Modals & Drawers
+  const [selectedSoap, setSelectedSoap] = useState<SoapVariant | null>(null);
+  const [isQuizOpen, setIsQuizOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isCompareOpen, setIsCompareOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [sharingSoap, setSharingSoap] = useState<SoapVariant | null>(null);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+
+  const adminOrders = useMemo(() => {
+    const map = new Map<string, CustomerOrder>();
+    for (const o of serverOrders) {
+      map.set(o.id || o.orderNumber, o);
+    }
+    for (const o of firestoreOrders) {
+      map.set(o.id || o.orderNumber, o);
+    }
+    return Array.from(map.values()).sort(
+      (a, b) =>
+        (b.createdAt?.toMillis?.() || b.createdAtMs || 0) -
+        (a.createdAt?.toMillis?.() || a.createdAtMs || 0)
+    );
+  }, [serverOrders, firestoreOrders]);
+
+  const handleOpenShare = (soap: SoapVariant) => {
+    setSharingSoap(soap);
+    setIsShareModalOpen(true);
+  };
+
+  // Strict Admin Lock Check: Google login cannot unlock Admin Panel — Email & Password session required
+  const handleRequestOpenAdmin = () => {
+    if (adminSessionRef.current?.token) {
+      setIsAdminOpen(true);
+    } else {
+      setIsAdminLoginOpen(true);
+    }
+  };
+
+  // Monitor Firebase Auth State (Google Customers for checkout + optional password-provider Firestore admin sync)
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      setFirebaseUser(user);
+      if (user && user.emailVerified) {
+        syncUserProfileToFirestore(user).catch(() => {});
+        const isPasswordProvider =
+          user.providerData?.some((p) => p.providerId === 'password') ?? false;
+        if (isPasswordProvider) {
+          const ok = await verifyAdminAccess(user);
+          setFirebasePasswordAdminVerified(ok);
+        } else {
+          setFirebasePasswordAdminVerified(false);
+        }
+      } else {
+        setFirebasePasswordAdminVerified(false);
+        setFirestoreOrders([]);
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  // Subscribe to Firestore live public store config (shared across all visitors)
+  useEffect(() => {
+    const unsub = subscribeToStoreState((fbState) => {
+      const fbUpdatedAt = Number(fbState.updatedAt || 0);
+      const localUpdatedAt = Number(safeGetLocalStorage('sh_miracle_store_updated_at') || '0');
+      if (!localUpdatedAt || fbUpdatedAt > localUpdatedAt) {
+        if (Array.isArray(fbState.soapsList) && fbState.soapsList.length > 0) {
+          setSoapsList(sanitizeSoapList(fbState.soapsList));
+        }
+        if (Array.isArray(fbState.miracleList) && fbState.miracleList.length > 0) {
+          setMiracleList(sanitizeMiracleList(fbState.miracleList));
+        }
+        if (fbState.siteConfig && typeof fbState.siteConfig === 'object') {
+          setSiteConfig(sanitizeSiteConfig(fbState.siteConfig));
+        }
+        if (Array.isArray(fbState.customCategories) && fbState.customCategories.length > 0) {
+          setCustomCategories(fbState.customCategories);
+        }
+        if (typeof fbState.shopNumber === 'string' && fbState.shopNumber.trim()) {
+          setShopNumber(fbState.shopNumber.trim());
+        }
+        if (typeof fbState.shopEmail === 'string' && fbState.shopEmail.trim()) {
+          setShopEmail(fbState.shopEmail.trim());
+        }
+        if (fbUpdatedAt > 0) {
+          safeSetLocalStorage('sh_miracle_store_updated_at', String(fbUpdatedAt));
+        }
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  // Fetch authenticated server orders for Owner/Manager/Viewer session
+  useEffect(() => {
+    const token = adminSession?.token;
+    if (!token) {
+      setServerOrders([]);
+      return;
+    }
+    let cancelled = false;
+    const loadServerOrders = () => {
+      fetchServerOrders(token)
+        .then((list) => {
+          if (!cancelled) setServerOrders(list);
+        })
+        .catch(() => {
+          // Ignore transient network errors
+        });
+    };
+    loadServerOrders();
+    const intervalId = isAdminOpen ? window.setInterval(loadServerOrders, 10000) : undefined;
+    return () => {
+      cancelled = true;
+      if (intervalId) window.clearInterval(intervalId);
+    };
+  }, [adminSession?.token, isAdminOpen]);
+
+  // Subscribe to live Firestore orders ONLY when password-authenticated Firebase Admin is verified
+  useEffect(() => {
+    if (!firebasePasswordAdminVerified || !adminSession?.token) {
+      setFirestoreOrders([]);
+      return;
+    }
+    const unsub = subscribeToAllOrders(
+      (ordersList) => {
+        setFirestoreOrders(ordersList);
+      },
+      (err) => {
+        console.warn('Admin orders listener warning:', err.message);
+      }
+    );
+    return () => unsub();
+  }, [firebasePasswordAdminVerified, adminSession?.token]);
+
+  // Protected admin keyboard shortcut / URL param (strictly triggers email/password lock modal)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (((e.ctrlKey || e.metaKey || e.altKey) && (e.key === 'a' || e.key === 'A') && e.shiftKey) || (e.altKey && (e.key === 'a' || e.key === 'A'))) {
+        e.preventDefault();
+        if (adminSessionRef.current?.token) {
+          setIsAdminOpen((prev) => !prev);
+        } else {
+          setIsAdminLoginOpen(true);
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      if (searchParams.get('admin') === '1' || searchParams.get('admin') === 'true' || window.location.hash === '#admin') {
+        handleRequestOpenAdmin();
+      }
+    } catch (err) {
+      console.warn('URL searchParams check failed:', err);
+    }
+
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Cart State
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+
+  // Compare State
+  const [comparedSoapIds, setComparedSoapIds] = useState<number[]>([]);
+
+  // Shared Product URL Image Lock (from ?img= in WhatsApp/shared links)
+  const [sharedImgOverride, setSharedImgOverride] = useState<{ key: string; url: string } | null>(null);
+
+  // Track latest store state for explicit admin mutations -> server persistence
+  const latestStoreRef = useRef({
+    soapsList,
+    miracleList,
+    siteConfig,
+    customCategories,
+    shopNumber,
+    shopEmail,
+    productRatings,
+  });
+  latestStoreRef.current = {
+    soapsList,
+    miracleList,
+    siteConfig,
+    customCategories,
+    shopNumber,
+    shopEmail,
+    productRatings,
+  };
+
+  const syncStoreStateToServer = (patch: Partial<typeof latestStoreRef.current>) => {
+    const activeToken = adminSessionRef.current?.token;
+    const activeRole = adminSessionRef.current?.user.role;
+    if (!activeToken || activeRole === 'viewer') return;
+
+    const updatedAt = Date.now();
+    safeSetLocalStorage('sh_miracle_store_updated_at', String(updatedAt));
+    const payload = {
+      ...latestStoreRef.current,
+      ...patch,
+      updatedAt,
+    };
+    latestStoreRef.current = {
+      soapsList: payload.soapsList,
+      miracleList: payload.miracleList,
+      siteConfig: payload.siteConfig,
+      customCategories: payload.customCategories,
+      shopNumber: payload.shopNumber,
+      shopEmail: payload.shopEmail,
+      productRatings: payload.productRatings,
+    };
+    fetch('/api/store-state', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${activeToken}`,
+      },
+      body: JSON.stringify(payload),
+    }).catch(() => {
+      // Offline fallback: localStorage + IndexedDB already saved locally
+    });
+
+    if (firebasePasswordAdminVerified) {
+      saveStoreStateToFirestore(
+        {
+          soapsList: payload.soapsList,
+          miracleList: payload.miracleList,
+          customCategories: payload.customCategories,
+          siteConfig: payload.siteConfig,
+          shopNumber: payload.shopNumber,
+          shopEmail: payload.shopEmail,
+          updatedAt,
+        },
+        activeToken
+      ).catch(() => {
+        // Offline or non-Firebase-password write ignored cleanly
+      });
+    }
+  };
+
+  const handleUpdateOrderStatus = async (orderId: string, status: OrderStatus) => {
+    const token = adminSessionRef.current?.token;
+    const role = adminSessionRef.current?.user.role;
+    if (!token || role === 'viewer') return;
+
+    try {
+      await updateServerOrderStatus(token, orderId, status);
+      setServerOrders((prev) =>
+        prev.map((o) =>
+          o.id === orderId || o.orderNumber === orderId
+            ? { ...o, status, updatedAtMs: Date.now() }
+            : o
+        )
+      );
+    } catch {
+      // Fall through to Firestore update if available
+    }
+
+    if (firebasePasswordAdminVerified) {
+      await updateOrderStatusInFirestore(orderId, status).catch(() => {});
+    }
+  };
+
+  const handleDeleteOrder = async (orderId: string) => {
+    const token = adminSessionRef.current?.token;
+    const role = adminSessionRef.current?.user.role;
+    if (!token || role === 'viewer') return;
+
+    try {
+      await deleteServerOrder(token, orderId);
+      setServerOrders((prev) =>
+        prev.filter((o) => o.id !== orderId && o.orderNumber !== orderId)
+      );
+    } catch {
+      // Fall through to Firestore delete if available
+    }
+
+    if (firebasePasswordAdminVerified) {
+      await deleteOrderInFirestore(orderId).catch(() => {});
+    }
+  };
+
+  // Product & Site Admin Actions (explicitly persisted on both device and server)
+  const handleUpdateSoap = (updatedSoap: SoapVariant) => {
+    const nextSoaps = latestStoreRef.current.soapsList.map((s) =>
+      s.id === updatedSoap.id ? updatedSoap : s
+    );
+    setSoapsList(nextSoaps);
+    syncStoreStateToServer({ soapsList: nextSoaps });
+  };
+
+  const handleUpdateMiracleProduct = (updatedMiracle: MiracleProduct) => {
+    const nextMiracles = latestStoreRef.current.miracleList.map((m) =>
+      m.id === updatedMiracle.id ? updatedMiracle : m
+    );
+    setMiracleList(nextMiracles);
+    syncStoreStateToServer({ miracleList: nextMiracles });
+  };
+
+  const handleUpdateSiteConfig = (nextConfig: SiteConfig) => {
+    setSiteConfig(nextConfig);
+    syncStoreStateToServer({ siteConfig: nextConfig });
+  };
+
+  const handleUpdateShopNumber = (num: string) => {
+    setShopNumber(num);
+    syncStoreStateToServer({ shopNumber: num });
+  };
+
+  const handleUpdateShopEmail = (email: string) => {
+    setShopEmail(email);
+    syncStoreStateToServer({ shopEmail: email });
+  };
+
+  // Voiceover & Video Handlers (Part 1, Part 2, Part 3)
+  const handleUpdateVoiceoverScript = (updatedScript: VoiceoverScript) => {
+    setVoiceoverScripts((prev) =>
+      prev.map((s) => (s.part === updatedScript.part ? updatedScript : s))
+    );
+  };
+
+  const handleUploadPartVideoFile = async (partNumber: number, file: File) => {
+    const blobUrl = await saveVideoBlobToDB(partNumber, file);
+    setVoiceoverScripts((prev) =>
+      prev.map((s) => (s.part === partNumber ? { ...s, videoUrl: blobUrl } : s))
+    );
+  };
+
+  const handleRemovePartVideo = async (partNumber: number) => {
+    await deleteVideoFromDB(partNumber);
+    setVoiceoverScripts((prev) =>
+      prev.map((s) => (s.part === partNumber ? { ...s, videoUrl: undefined } : s))
+    );
+  };
+
+  const handleResetDefaults = () => {
+    safeRemoveLocalStorage('sufi_soaps_custom');
+    safeRemoveLocalStorage('sh_miracle_custom');
+    safeRemoveLocalStorage('sh_miracle_voiceover_scripts');
+    safeRemoveLocalStorage('sufi_custom_categories');
+    safeRemoveLocalStorage('sh_miracle_site_config_v1');
+    safeRemoveLocalStorage('sh_miracle_product_ratings_v1');
+    safeRemoveLocalStorage('sh_miracle_store_updated_at');
+    clearAllVideosFromDB();
+    clearAllProductImagesFromDB();
+    setSoapsList(SOAP_VARIANTS);
+    setMiracleList(SH_MIRACLE_PRODUCTS);
+    setVoiceoverScripts(MIRACLE_VOICEOVER_SCRIPT);
+    setCustomCategories(ADMIN_CATEGORY_OPTIONS);
+    setSiteConfig(DEFAULT_SITE_CONFIG);
+    setProductRatings({});
+    syncStoreStateToServer({
+      soapsList: SOAP_VARIANTS,
+      miracleList: SH_MIRACLE_PRODUCTS,
+      siteConfig: DEFAULT_SITE_CONFIG,
+      customCategories: ADMIN_CATEGORY_OPTIONS,
+      productRatings: {},
+    });
+  };
+
+  const handleAddCategory = (newCat: StoreCategoryItem) => {
+    if (latestStoreRef.current.customCategories.some((c) => c.id === newCat.id)) return;
+    const nextCats = [...latestStoreRef.current.customCategories, newCat];
+    setCustomCategories(nextCats);
+    syncStoreStateToServer({ customCategories: nextCats });
+  };
+
+  const handleDeleteCategory = (catId: string) => {
+    const nextCats = latestStoreRef.current.customCategories.filter((c) => c.id !== catId);
+    setCustomCategories(nextCats);
+    syncStoreStateToServer({ customCategories: nextCats });
+  };
+
+  const handleAddNewProduct = (newProd: SoapVariant) => {
+    const nextSoaps = [newProd, ...latestStoreRef.current.soapsList];
+    setSoapsList(nextSoaps);
+    syncStoreStateToServer({ soapsList: nextSoaps });
+  };
+
+  const handleDeleteSoap = (soapId: number) => {
+    const nextSoaps = latestStoreRef.current.soapsList.filter((s) => s.id !== soapId);
+    setSoapsList(nextSoaps);
+    syncStoreStateToServer({ soapsList: nextSoaps });
+  };
+
+  const handleDeleteMiracleProduct = (id: string) => {
+    const nextMiracles = latestStoreRef.current.miracleList.filter((m) => m.id !== id);
+    setMiracleList(nextMiracles);
+    syncStoreStateToServer({ miracleList: nextMiracles });
+  };
+
+  // Helper to convert MiracleProduct to SoapVariant interface for unified display
+  const convertMiracleToSoap = (m: MiracleProduct): SoapVariant => {
+    const numericId = Math.abs(m.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)) + 500;
+    
+    let deptCategory = m.category || 'skincare';
+    if (!m.category) {
+      if (m.id.includes('shampoo')) deptCategory = 'shampoos';
+      else if (m.id.includes('oil')) deptCategory = 'oils';
+      else if (m.id.includes('soap')) deptCategory = 'soaps';
+      else deptCategory = 'skincare';
+    }
+
+    return {
+      id: numericId,
+      slug: m.id,
+      nameUrdu: m.nameUrdu,
+      nameEnglish: m.nameEnglish,
+      shortBenefitUrdu: m.descriptionUrdu.slice(0, 80) + '...',
+      shortBenefitEnglish: m.descriptionEnglish.slice(0, 90) + '...',
+      fullBenefitUrdu: m.descriptionUrdu,
+      fullBenefitEnglish: m.descriptionEnglish,
+      emoji: m.emoji,
+      badge: m.badgeEnglish,
+      badgeUrdu: m.badgeUrdu,
+      skinTypesUrdu: ['تمام اقسام کی جلد اور بال'],
+      skinTypesEnglish: ['All Skin & Hair Types'],
+      keyIngredientsUrdu: m.keyIngredientsUrdu,
+      keyIngredientsEnglish: m.keyIngredientsEnglish,
+      category: deptCategory as any,
+      accentColor: m.accentColor,
+      bgGradient: m.bgGradient,
+      pricePkr: m.pricePkr,
+      regularPricePkr: m.regularPricePkr,
+      salePricePkr: m.salePricePkr,
+      inStock: m.inStock !== false,
+      weightGrams: 100,
+      howToUseUrdu: 'روزانہ معمول کے مطابق استعمال کریں۔',
+      howToUseEnglish: 'Apply daily as directed for best organic results.',
+      imageUrl: m.imageUrl,
+      featuredInPrompt: false,
+    };
+  };
+
+  // Unified list of all products for catalog display (with merged persistent ratings, 10,000+ base stats & locked image URLs)
+  const allDisplayableProducts: SoapVariant[] = useMemo(() => {
+    const convertedMiracles = miracleList.map(convertMiracleToSoap);
+    return [...soapsList, ...convertedMiracles].map((prod) => {
+      const ratingKey = prod.slug || String(prod.id);
+      const savedRating = productRatings[ratingKey] || productRatings[String(prod.id)];
+      const lockedImg = getLockedProductImageUrl(prod.slug) || getLockedProductImageUrl(prod.id);
+      const savedReviews = savedRating?.reviews ?? prod.reviews ?? [];
+      const combinedStats = getCombinedReviewStats(prod, savedReviews);
+
+      return {
+        ...prod,
+        imageUrl:
+          prod.imageUrl && !prod.imageUrl.startsWith('idb://') && !isBrokenLegacyImageUrl(prod.imageUrl)
+            ? prod.imageUrl
+            : (lockedImg || prod.imageUrl),
+        rating: combinedStats.averageRating,
+        reviewCount: combinedStats.totalCount,
+        reviews: savedReviews,
+      };
+    });
+  }, [soapsList, miracleList, productRatings]);
+
+  // Always keep selectedSoap synced live with allDisplayableProducts (and preserve exact ?img= from shared links)
+  const activeSelectedSoap = useMemo(() => {
+    if (!selectedSoap) return null;
+    const found =
+      allDisplayableProducts.find((p) => p.id === selectedSoap.id || p.slug === selectedSoap.slug) ||
+      selectedSoap;
+    const itemKey = found.slug || String(found.id);
+    if (sharedImgOverride && sharedImgOverride.key === itemKey) {
+      return { ...found, imageUrl: sharedImgOverride.url };
+    }
+    return found;
+  }, [selectedSoap, allDisplayableProducts, sharedImgOverride]);
+
+  // Handle adding a 1-5 star customer rating & rich review
+  const handleAddProductRating = (
+    product: SoapVariant,
+    stars: number,
+    authorName: string,
+    comment: string,
+    extra?: { city?: string; skinType?: string; title?: string }
+  ) => {
+    const clampedStars = Math.min(5, Math.max(1, Math.round(stars)));
+    const ratingKey = product.slug || String(product.id);
+    const today = new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+
+    const newReview: ProductReview = {
+      id: `rev-${Date.now()}`,
+      authorName: authorName.trim() || 'Verified Customer',
+      rating: clampedStars,
+      comment: comment.trim() || undefined,
+      createdAt: today,
+      city: extra?.city?.trim() || undefined,
+      skinType: extra?.skinType?.trim() || undefined,
+      title: extra?.title?.trim() || undefined,
+      helpfulCount: 0,
+      verified: true,
+    };
+
+    const existing =
+      latestStoreRef.current.productRatings[ratingKey] ||
+      latestStoreRef.current.productRatings[String(product.id)];
+    const prevReviews = existing?.reviews || [];
+    const nextReviews = [newReview, ...prevReviews];
+    const combinedStats = getCombinedReviewStats(product, nextReviews);
+
+    const nextRatings = {
+      ...latestStoreRef.current.productRatings,
+      [ratingKey]: {
+        rating: combinedStats.averageRating,
+        reviewCount: combinedStats.totalCount,
+        reviews: nextReviews,
+      },
+    };
+    setProductRatings(nextRatings);
+    fetch('/api/store-ratings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ratingKey,
+        nextRatingData: nextRatings[ratingKey],
+      }),
+    }).catch(() => {});
+  };
+
+  // Support direct product URLs from shared links (e.g. ?product=3&slug=neem-turmeric&img=...)
+  useEffect(() => {
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const productParam = searchParams.get('product') || searchParams.get('id');
+      const slugParam = searchParams.get('slug');
+      const imgParam = searchParams.get('img')?.trim();
+
+      if ((productParam || slugParam) && allDisplayableProducts.length > 0 && !selectedSoap) {
+        const numId = productParam ? parseInt(productParam, 10) : NaN;
+        const matched = allDisplayableProducts.find(
+          (p) =>
+            (!Number.isNaN(numId) && p.id === numId) ||
+            (productParam && p.slug === productParam) ||
+            (slugParam && p.slug === slugParam)
+        );
+        if (matched) {
+          const isSafeSharedImg =
+            imgParam &&
+            !isBrokenLegacyImageUrl(imgParam) &&
+            (imgParam.startsWith('https://') ||
+              imgParam.startsWith('http://') ||
+              imgParam.startsWith('/uploads/'));
+
+          if (isSafeSharedImg) {
+            setSharedImgOverride({
+              key: matched.slug || String(matched.id),
+              url: imgParam,
+            });
+          }
+
+          setSelectedSoap(matched);
+          setCurrentPageView('product-detail');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    } catch (e) {
+      console.warn('Could not parse product URL param:', e);
+    }
+  }, [allDisplayableProducts, selectedSoap]);
+
+  // Keep OpenGraph & social meta tags synced with the active product image when viewing a product
+  useEffect(() => {
+    if (!activeSelectedSoap?.imageUrl) return;
+    try {
+      const rawImg = activeSelectedSoap.imageUrl;
+      if (rawImg.startsWith('blob:') || rawImg.startsWith('idb:')) return;
+      const absImg = rawImg.startsWith('/') ? `${window.location.origin}${rawImg}` : rawImg;
+      const ogImg = document.querySelector<HTMLMetaElement>("meta[property='og:image']");
+      if (ogImg) ogImg.content = absImg;
+      const twImg = document.querySelector<HTMLMetaElement>("meta[name='twitter:image']");
+      if (twImg) twImg.content = absImg;
+      const ogTitle = document.querySelector<HTMLMetaElement>("meta[property='og:title']");
+      if (ogTitle) ogTitle.content = `${activeSelectedSoap.nameEnglish} | ${siteConfig.storeName}`;
+    } catch {
+      // ignore head meta errors
+    }
+  }, [activeSelectedSoap, siteConfig.storeName]);
+
+  // Strict, unified Category Filter Logic (matches exact selected category)
+  const filteredSoaps = useMemo(() => {
+    return allDisplayableProducts.filter((product) => {
+      if (!matchesProductCategory(product, activeCategory)) {
+        return false;
+      }
+
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase().trim();
+        return (
+          product.nameEnglish.toLowerCase().includes(q) ||
+          product.nameUrdu.toLowerCase().includes(q) ||
+          product.shortBenefitEnglish.toLowerCase().includes(q) ||
+          product.shortBenefitUrdu.toLowerCase().includes(q) ||
+          product.fullBenefitEnglish.toLowerCase().includes(q) ||
+          product.keyIngredientsEnglish.some((ing) => ing.toLowerCase().includes(q)) ||
+          product.skinTypesEnglish.some((st) => st.toLowerCase().includes(q))
+        );
+      }
+
+      return true;
+    });
+  }, [allDisplayableProducts, activeCategory, searchQuery]);
+
+  // Cart Actions
+  const handleAddToCart = (soap: SoapVariant, qty = 1, openCheckout = false) => {
+    setCartItems((prev) => {
+      const existing = prev.find((item) => item.soap.id === soap.id);
+      if (existing) {
+        return prev.map((item) =>
+          item.soap.id === soap.id ? { ...item, quantity: item.quantity + qty } : item
+        );
+      } else {
+        return [...prev, { soap, quantity: qty }];
+      }
+    });
+
+    if (openCheckout) {
+      setSelectedSoap(null);
+      setIsCartOpen(true);
+    }
+  };
+
+  const handleUpdateQuantity = (soapId: number, qty: number) => {
+    if (qty <= 0) {
+      handleRemoveFromCart(soapId);
+      return;
+    }
+    setCartItems((prev) =>
+      prev.map((item) => (item.soap.id === soapId ? { ...item, quantity: qty } : item))
+    );
+  };
+
+  const handleRemoveFromCart = (soapId: number) => {
+    setCartItems((prev) => prev.filter((item) => item.soap.id !== soapId));
+  };
+
+  // Compare Actions
+  const handleToggleCompare = (soap: SoapVariant) => {
+    setComparedSoapIds((prev) => {
+      if (prev.includes(soap.id)) {
+        return prev.filter((id) => id !== soap.id);
+      } else {
+        if (prev.length >= 3) {
+          return [...prev.slice(1), soap.id];
+        }
+        return [...prev, soap.id];
+      }
+    });
+  };
+
+  const comparedSoaps = useMemo(() => {
+    return allDisplayableProducts.filter((s) => comparedSoapIds.includes(s.id));
+  }, [allDisplayableProducts, comparedSoapIds]);
+
+  const totalCartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+
+  // Open Dedicated Product Page
+  const handleOpenProductPage = (soap: SoapVariant) => {
+    setSelectedSoap(soap);
+    setCurrentPageView('product-detail');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Navigate to Products Catalog Page
+  const handleNavigateToProducts = (cat?: string) => {
+    if (cat) setActiveCategory(cat);
+    setCurrentPageView('products');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Miracle Product Cart Handler -> Opens Dedicated Product Page
+  const handleAddMiracleProductToCart = (item: { id: string; nameUrdu: string; nameEnglish: string; pricePkr: number; emoji: string }) => {
+    const numericId = Math.abs(item.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)) + 500;
+    const existingDisplayable = allDisplayableProducts.find((p) => p.id === numericId || p.slug === item.id);
+    if (existingDisplayable) {
+      handleOpenProductPage(existingDisplayable);
+      return;
+    }
+    const convertedSoap: SoapVariant = {
+      id: numericId,
+      slug: item.id,
+      nameUrdu: item.nameUrdu,
+      nameEnglish: item.nameEnglish,
+      shortBenefitUrdu: 'SH Miracle 100% خالص ہربل پروڈکٹ',
+      shortBenefitEnglish: 'SH Miracle 100% Organic Herbal Product',
+      fullBenefitUrdu: `${item.nameUrdu} - قدرتی جڑی بوٹیوں سے تیار کردہ خالص فارمولیشن۔`,
+      fullBenefitEnglish: `${item.nameEnglish} - Handcrafted with pure herbs and cold-pressed natural oils.`,
+      emoji: item.emoji,
+      badge: 'SH Miracle Range',
+      badgeUrdu: 'میریکل رینج',
+      skinTypesUrdu: ['تمام اقسام کی جلد اور بال'],
+      skinTypesEnglish: ['All Skin & Hair Types'],
+      keyIngredientsUrdu: ['خالص جڑی بوٹیاں اور قدرتی تیل'],
+      keyIngredientsEnglish: ['Pure Organic Native Herbs'],
+      category: 'brightening',
+      accentColor: '#15803d',
+      bgGradient: 'from-emerald-900/10 via-amber-800/5 to-transparent',
+      pricePkr: item.pricePkr,
+      weightGrams: 100,
+      howToUseUrdu: 'روزانہ معمول کے مطابق استعمال کریں۔',
+      howToUseEnglish: 'Apply daily as directed.',
+      imageUrl: getLockedProductImageUrl(item.id),
+    };
+    handleOpenProductPage(convertedSoap);
+  };
+
+  const activePrimary = siteConfig.primaryColor || '#065F46';
+  const activeAccent = siteConfig.accentColor || '#052E24';
+
+  return (
+    <div
+      style={
+        {
+          '--brand-primary': activePrimary,
+          '--brand-accent': activeAccent,
+        } as React.CSSProperties
+      }
+      className="min-h-screen bg-[#F4FAF6] text-[#07271D] flex flex-col font-sans selection:bg-emerald-700/15 selection:text-emerald-950"
+    >
+      {/* Top Navbar */}
+      <Navbar
+        currentView={currentPageView}
+        setCurrentView={setCurrentPageView}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        langMode={langMode}
+        setLangMode={setLangMode}
+        openQuiz={() => setIsQuizOpen(true)}
+        cartCount={totalCartCount}
+        openCart={() => setIsCartOpen(true)}
+        compareCount={comparedSoapIds.length}
+        openCompare={() => setIsCompareOpen(true)}
+        activeCategory={activeCategory}
+        setActiveCategory={setActiveCategory}
+        categories={customCategories}
+        allProducts={allDisplayableProducts}
+        onSelectProduct={handleOpenProductPage}
+        shopNumber={shopNumber}
+        siteConfig={siteConfig}
+        currentUser={firebaseUser}
+        onGoogleSignIn={signInCustomerWithGoogle}
+        onSignOut={signOutFirebaseUser}
+      />
+
+      {/* Main Content Area */}
+      <main className="flex-1">
+        {currentPageView === 'about' ? (
+          <AboutUsSection
+            langMode={langMode}
+            onNavigateToShop={() => handleNavigateToProducts('all')}
+            shopNumber={shopNumber}
+            siteConfig={siteConfig}
+          />
+        ) : currentPageView === 'service' ? (
+          <CustomerServiceSection
+            langMode={langMode}
+            shopNumber={shopNumber}
+            shopEmail={shopEmail}
+            onNavigateToShop={() => handleNavigateToProducts('all')}
+            siteConfig={siteConfig}
+          />
+        ) : currentPageView === 'product-detail' && activeSelectedSoap ? (
+          <ProductDetailPage
+            soap={activeSelectedSoap}
+            allProducts={allDisplayableProducts}
+            onBackToProducts={() => handleNavigateToProducts()}
+            onBackToHome={() => {
+              setCurrentPageView('home');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onSelectProduct={handleOpenProductPage}
+            onOrderNow={(s, qty) => handleAddToCart(s, qty, true)}
+            isInCart={cartItems.some((i) => i.soap.id === activeSelectedSoap.id)}
+            onToggleCompare={handleToggleCompare}
+            comparedSoapIds={comparedSoapIds}
+            langMode={langMode}
+            onShare={handleOpenShare}
+            onAddRating={handleAddProductRating}
+          />
+        ) : currentPageView === 'products' ? (
+          /* DEDICATED PRODUCTS CATALOG PAGE (Botanical Pearl & Forest Emerald) */
+          <div className="bg-[#F4FAF6] min-h-screen py-5 sm:py-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
+
+              {/* Top Catalog Header Card */}
+              <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#D8EAE0] p-4 sm:p-6 space-y-4 shadow-[0_2px_10px_-4px_rgba(6,78,59,0.06)]">
+                <div className="flex items-center justify-between text-xs text-[#4E6B60] pb-3 border-b border-[#EDF6F0]">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCurrentPageView('home')}
+                      className="hover:text-brand flex items-center gap-1 font-semibold cursor-pointer min-h-[36px]"
+                    >
+                      <Home className="w-3.5 h-3.5" />
+                      <span>{langMode === 'ur' ? 'ہوم پیج' : 'Home'}</span>
+                    </button>
+                    <span>/</span>
+                    <span className="text-brand font-bold">
+                      {langMode === 'ur' ? 'تمام پروڈکٹس کیٹلاگ' : 'Catalog'}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPageView('home')}
+                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#EDF6F0] hover:bg-[#052E24] text-[#07271D] hover:text-white font-bold transition-colors cursor-pointer"
+                  >
+                    {langMode === 'ur' ? '← واپس ہوم' : '← Home'}
+                  </button>
+                </div>
+
+                {/* Title & Controls */}
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                  <div>
+                    <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#07271D] flex flex-wrap items-center gap-2.5">
+                      <span>{langMode === 'ur' ? 'تمام ہربل مصنوعات' : 'All Botanical Products'}</span>
+                      <span className="text-xs font-sans font-bold text-brand tabular-nums">
+                        · {filteredSoaps.length} {langMode === 'ur' ? 'مصنوعات' : 'items'}
+                      </span>
+                    </h1>
+                    <p className="text-xs sm:text-sm text-[#3B574D] pt-1">
+                      {langMode === 'ur'
+                        ? 'مکمل تفصیل دیکھنے اور آرڈر بک کرنے کے لیے کسی بھی پروڈکٹ پر کلک کریں'
+                        : 'Select any formulation for full ingredients, usage, and nationwide COD checkout.'}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="relative flex-1 sm:w-64 min-w-[200px]">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B8B7E]" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder={langMode === 'ur' ? 'پروڈکٹ تلاش کریں...' : 'Search soaps, shampoos, oils...'}
+                        className="w-full min-h-[44px] pl-9 pr-3 py-2 text-xs bg-[#F4FAF6] rounded-xl border border-[#D8EAE0] focus:bg-white focus:outline-none focus:border-brand text-[#07271D]"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsQuizOpen(true)}
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-brand bg-brand-hover text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <Sparkles className="w-4 h-4 text-amber-300" />
+                      <span>{langMode === 'ur' ? 'سکن ٹیسٹ' : 'Skin Quiz'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Horizontal Scrollable Category Filter Strip */}
+                <div className="flex items-center gap-2 overflow-x-auto pt-1 no-scrollbar -mx-1 px-1">
+                  {[
+                    { id: 'all', labelEn: '🛍️ All Products', labelUr: '🛍️ تمام مصنوعات' },
+                    { id: 'soaps', labelEn: '🧼 Herbal Soaps', labelUr: '🧼 ہربل صابن' },
+                    { id: 'shampoos', labelEn: '🧴 Shampoos', labelUr: '🧴 شیمپوز' },
+                    { id: 'oils', labelEn: '🌿 Hair Oils', labelUr: '🌿 ہیئر آئل' },
+                    { id: 'skincare', labelEn: '✨ Skincare', labelUr: '✨ سکن کیئر' },
+                    ...customCategories
+                      .filter((c) => !['all', 'soaps', 'shampoos', 'oils', 'skincare'].includes(c.id))
+                      .map((c) => ({
+                        id: c.id,
+                        labelEn: `${c.icon} ${c.labelEnglish.split('(')[0].trim()}`,
+                        labelUr: `${c.icon} ${c.labelUrdu}`,
+                      })),
+                  ].map((cat) => {
+                    const isActive = activeCategory === cat.id;
+                    const count = allDisplayableProducts.filter((p) => matchesProductCategory(p, cat.id)).length;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setActiveCategory(cat.id)}
+                        className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors border shrink-0 cursor-pointer tabular-nums ${
+                          isActive
+                            ? 'bg-brand text-white border-brand'
+                            : 'bg-[#F4FAF6] text-[#1E4235] border-[#D8EAE0] hover:border-brand hover:bg-white'
+                        }`}
+                      >
+                        {langMode === 'ur' ? cat.labelUr : cat.labelEn}{' '}
+                        <span className={`font-mono ${isActive ? 'text-emerald-100' : 'text-[#6B8B7E]'}`}>
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Search Result Feedback */}
+              {searchQuery && (
+                <div className="flex items-center justify-between bg-white p-3.5 rounded-2xl border border-[#D8EAE0] text-xs text-[#07271D]">
+                  <span>
+                    {langMode === 'ur' ? 'تلاش کے نتائج برائے:' : 'Search results for:'} <strong>"{searchQuery}"</strong> ({filteredSoaps.length} {langMode === 'ur' ? 'پراڈکٹس ملے' : 'products found'})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="text-brand hover:underline font-bold cursor-pointer"
+                  >
+                    {langMode === 'ur' ? 'تلاش ختم کریں' : 'Clear search'}
+                  </button>
+                </div>
+              )}
+
+              {/* Responsive 2-Col Mobile / 4-Col Desktop Products Grid */}
+              {filteredSoaps.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
+                  {filteredSoaps.map((soap) => (
+                    <SoapCard
+                      key={soap.id}
+                      soap={soap}
+                      langMode={langMode}
+                      onSelect={(s) => handleOpenProductPage(s)}
+                      onAddToCart={(s) => handleOpenProductPage(s)}
+                      isInCart={cartItems.some((item) => item.soap.id === soap.id)}
+                      onToggleCompare={(s) => handleToggleCompare(s)}
+                      isCompared={comparedSoapIds.includes(soap.id)}
+                      onShare={handleOpenShare}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-16 bg-white rounded-3xl border border-[#D8EAE0] space-y-3">
+                  <div className="w-16 h-16 bg-[#EDF6F0] rounded-2xl flex items-center justify-center text-3xl mx-auto">
+                    🔍
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-[#07271D]">
+                    {langMode === 'ur' ? 'کوئی پروڈکٹ نہیں ملا' : 'No products found'}
+                  </h3>
+                  <p className="text-xs text-[#3B574D]">
+                    {langMode === 'ur'
+                      ? 'براہ کرم کوئی دوسرا لفظ تلاش کریں یا کیٹیگری فلٹر ختم کریں۔'
+                      : 'Please try searching for another term or reset your category filter.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setActiveCategory('all');
+                    }}
+                    className="min-h-[44px] px-5 py-2.5 bg-brand bg-brand-hover text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
+                  >
+                    {langMode === 'ur' ? 'تمام مصنوعات دکھائیں' : 'Show All Products'}
+                  </button>
+                </div>
+              )}
+
+            </div>
+          </div>
+        ) : (
+          /* DEDICATED HOME PAGE */
+          <HomePage
+            langMode={langMode}
+            allProducts={allDisplayableProducts}
+            miracleProducts={miracleList}
+            voiceoverScripts={voiceoverScripts}
+            siteConfig={siteConfig}
+            activeCategory={activeCategory}
+            onSelectCategory={setActiveCategory}
+            categories={customCategories}
+            onNavigateToProducts={handleNavigateToProducts}
+            onNavigateToAbout={() => {
+              setCurrentPageView('about');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onNavigateToService={() => {
+              setCurrentPageView('service');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onSelectProduct={handleOpenProductPage}
+            onSelectMiracleProduct={handleAddMiracleProductToCart}
+            onOpenQuiz={() => setIsQuizOpen(true)}
+            onOpenCart={() => setIsCartOpen(true)}
+            cartItems={cartItems}
+            onToggleCompare={handleToggleCompare}
+            comparedSoapIds={comparedSoapIds}
+            onShare={handleOpenShare}
+          />
+        )}
+      </main>
+
+      {/* Footer (contains plain unhighlighted Admin Panel link at the very bottom) */}
+      <Footer
+        shopPhone={shopNumber}
+        shopEmail={shopEmail}
+        onOpenAdmin={handleRequestOpenAdmin}
+        langMode={langMode}
+        onNavigateView={(view) => setCurrentPageView(view)}
+        siteConfig={siteConfig}
+      />
+
+      {/* Modals and Drawers */}
+      <SkinQuizModal
+        isOpen={isQuizOpen}
+        onClose={() => setIsQuizOpen(false)}
+        onSelectSoap={(soap) => handleOpenProductPage(soap)}
+        langMode={langMode}
+      />
+
+      <CompareDrawer
+        isOpen={isCompareOpen}
+        onClose={() => setIsCompareOpen(false)}
+        comparedSoaps={comparedSoaps}
+        onRemove={(id) => setComparedSoapIds((prev) => prev.filter((i) => i !== id))}
+        onClear={() => setComparedSoapIds([])}
+        onSelectSoap={(soap) => handleOpenProductPage(soap)}
+        langMode={langMode}
+      />
+
+      <CartOrderModal
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        cartItems={cartItems}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemoveItem={handleRemoveFromCart}
+        onClearCart={() => setCartItems([])}
+        shopNumber={shopNumber}
+        langMode={langMode}
+        currentUser={firebaseUser}
+        onGoogleSignIn={signInCustomerWithGoogle}
+      />
+
+      <AdminLoginModal
+        isOpen={isAdminLoginOpen}
+        onClose={() => setIsAdminLoginOpen(false)}
+        onAuthenticated={(session) => {
+          setAdminSession(session);
+          setIsAdminLoginOpen(false);
+          setIsAdminOpen(true);
+        }}
+        langMode={langMode}
+      />
+
+      <AdminPanelModal
+        isOpen={isAdminOpen && Boolean(adminSession)}
+        onClose={() => setIsAdminOpen(false)}
+        soaps={soapsList}
+        miracleProducts={miracleList}
+        categories={customCategories}
+        onAddCategory={handleAddCategory}
+        onDeleteCategory={handleDeleteCategory}
+        siteConfig={siteConfig}
+        onUpdateSiteConfig={handleUpdateSiteConfig}
+        voiceoverScripts={voiceoverScripts}
+        onUpdateVoiceoverScript={handleUpdateVoiceoverScript}
+        onUploadPartVideoFile={handleUploadPartVideoFile}
+        onRemovePartVideo={handleRemovePartVideo}
+        onUpdateSoap={handleUpdateSoap}
+        onUpdateMiracleProduct={handleUpdateMiracleProduct}
+        onResetDefaults={handleResetDefaults}
+        onAddNewProduct={handleAddNewProduct}
+        onDeleteSoap={handleDeleteSoap}
+        onDeleteMiracleProduct={handleDeleteMiracleProduct}
+        shopNumber={shopNumber}
+        onUpdateShopNumber={handleUpdateShopNumber}
+        shopEmail={shopEmail}
+        onUpdateShopEmail={handleUpdateShopEmail}
+        langMode={langMode}
+        orders={adminOrders}
+        onUpdateOrderStatus={handleUpdateOrderStatus}
+        onDeleteOrder={handleDeleteOrder}
+        adminEmail={adminSession?.user.email || ''}
+        adminRole={adminSession?.user.role || 'viewer'}
+        adminToken={adminSession?.token || ''}
+        onUpdateOwnerSession={(token, user) => setAdminSession({ token, user })}
+        onAdminSignOut={async () => {
+          const isFbPasswordUser =
+            auth.currentUser?.providerData?.some((p) => p.providerId === 'password') ?? false;
+          if (isFbPasswordUser) {
+            await signOutFirebaseUser().catch(() => {});
+          }
+          setAdminSession(null);
+          setIsAdminOpen(false);
+          setServerOrders([]);
+          setFirestoreOrders([]);
+          setFirebasePasswordAdminVerified(false);
+        }}
+      />
+
+      {/* 24/7 AI Sales Agent & WhatsApp Order Assistant */}
+      <AiAgentWidget
+        soaps={allDisplayableProducts}
+        miracleProducts={miracleList}
+        langMode={langMode}
+        shopNumber={shopNumber}
+        shopEmail={shopEmail}
+        siteConfig={siteConfig}
+        onUpdateShopNumber={handleUpdateShopNumber}
+      />
+
+      {/* Product Share Modal */}
+      <ProductShareModal
+        soap={sharingSoap}
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        langMode={langMode}
+      />
+
+    </div>
+  );
+}

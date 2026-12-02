@@ -1,0 +1,231 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Reusable Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isPasswordProvider() {
+      return isSignedIn() &&
+        request.auth.token.firebase.sign_in_provider == 'password';
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        isPasswordProvider() &&
+        request.auth.token.email == 'alijang6629@gmail.com';
+    }
+
+    function hasAdminDoc() {
+      return isVerifiedUser() &&
+        isPasswordProvider() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function adminRole() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role;
+    }
+
+    function isAnyTeamMember() {
+      return isBootstrappedAdmin() || (
+        hasAdminDoc() && adminRole() in ['owner', 'manager', 'viewer', 'admin']
+      );
+    }
+
+    function isManagerOrOwner() {
+      return isBootstrappedAdmin() || (
+        hasAdminDoc() && adminRole() in ['owner', 'manager', 'admin']
+      );
+    }
+
+    function isAdmin() {
+      return isManagerOrOwner();
+    }
+
+    function isValidStoreState(data) {
+      return data.keys().hasAll(['soapsList', 'miracleList', 'siteConfig', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'soapsList', 'miracleList', 'customCategories', 'siteConfig',
+          'shopNumber', 'shopEmail', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.soapsList is list && data.soapsList.size() <= 200 &&
+        data.miracleList is list && data.miracleList.size() <= 100 &&
+        data.siteConfig is map &&
+        data.updatedAt is number &&
+        (!('customCategories' in data) || (data.customCategories is list && data.customCategories.size() <= 60)) &&
+        (!('shopNumber' in data) || (data.shopNumber is string && data.shopNumber.size() <= 30)) &&
+        (!('shopEmail' in data) || (data.shopEmail is string && data.shopEmail.size() <= 120)) &&
+        (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 128));
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderNumber', 'customerUid', 'customerEmail', 'customerName',
+          'customerPhone', 'customerAddress', 'paymentMethod', 'status',
+          'totalAmountPkr', 'dateKey', 'items', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orderNumber', 'customerUid', 'customerEmail', 'customerName',
+          'customerPhone', 'customerCity', 'customerAddress', 'specialInstructions',
+          'paymentMethod', 'status', 'totalAmountPkr', 'dateKey', 'items',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.orderNumber is string && data.orderNumber.size() >= 3 && data.orderNumber.size() <= 32 &&
+        data.customerUid is string && isValidId(data.customerUid) &&
+        data.customerEmail is string && data.customerEmail.size() <= 120 &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+        data.customerPhone is string && data.customerPhone.size() >= 7 && data.customerPhone.size() <= 30 &&
+        (!('customerCity' in data) || (data.customerCity is string && data.customerCity.size() <= 80)) &&
+        data.customerAddress is string && data.customerAddress.size() >= 3 && data.customerAddress.size() <= 300 &&
+        (!('specialInstructions' in data) || (data.specialInstructions is string && data.specialInstructions.size() <= 300)) &&
+        data.paymentMethod in ['COD', 'WhatsApp'] &&
+        data.status in ['pending', 'confirmed', 'dispatched', 'delivered', 'cancelled'] &&
+        (data.totalAmountPkr is number && data.totalAmountPkr >= 0) &&
+        data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 50 &&
+        data.items[0] is map &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['productKey', 'userId', 'authorName', 'rating', 'createdAt']) &&
+        data.keys().hasOnly(['productKey', 'userId', 'authorName', 'rating', 'comment', 'createdAt']) &&
+        data.productKey is string && data.productKey.size() >= 1 && data.productKey.size() <= 120 &&
+        data.userId is string && isValidId(data.userId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        (!('comment' in data) || (data.comment is string && data.comment.size() <= 500)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'updatedAt']) &&
+        data.uid is string && isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMember(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.role in ['owner', 'manager', 'viewer', 'admin'] &&
+        data.createdAt is timestamp;
+    }
+
+    // 1. Public Store Catalog & Branding
+    match /store/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidId(docId) && isValidStoreState(incoming());
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+
+    // 2. Customer Orders (PII Isolated, Team Read, Manager/Owner Full Management)
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (
+        isAnyTeamMember() ||
+        (isVerifiedUser() && existing().customerUid == request.auth.uid)
+      );
+      allow list: if isAnyTeamMember() || (
+        isVerifiedUser() && resource.data.customerUid == request.auth.uid
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        incoming().customerUid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        incoming().customerUid == existing().customerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // 3. Product Star Ratings & Reviews (Publicly readable, Verified User Write)
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true;
+      allow create: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        isValidReview(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(reviewId) && (
+        isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid)
+      );
+    }
+
+    // 4. Customer Profiles (Strict PII Isolation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 5. Authorized Admin / Manager / Viewer Registry (Zero Self-Escalation, Password Auth Only)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isPasswordProvider() && isOwner(adminId) || isAnyTeamMember());
+      allow list: if isAnyTeamMember();
+      allow create: if isValidId(adminId) &&
+        isPasswordProvider() &&
+        isValidAdminMember(incoming()) &&
+        incoming().createdAt == request.time &&
+        ((isBootstrappedAdmin() && isOwner(adminId)) || (isAdmin() && incoming().role in ['manager', 'viewer']));
+      allow update: if isAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminMember(incoming()) &&
+        incoming().role in ['manager', 'viewer'] &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+  }
+}

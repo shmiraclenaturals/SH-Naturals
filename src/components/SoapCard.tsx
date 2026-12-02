@@ -1,0 +1,214 @@
+import React, { useState } from 'react';
+import { SoapVariant } from '../data/soaps';
+import { Check, ArrowUpRight, Scale, ShoppingBag, Star, Share2 } from 'lucide-react';
+import { shareProductNative } from '../utils/shareUtils';
+import { getValidProductImageUrl, handleProductImageError } from '../utils/productImages';
+
+interface SoapCardProps {
+  soap: SoapVariant;
+  langMode: 'ur' | 'en' | 'bi';
+  onSelect: (soap: SoapVariant) => void;
+  onAddToCart: (soap: SoapVariant) => void;
+  isInCart: boolean;
+  onToggleCompare: (soap: SoapVariant) => void;
+  isCompared: boolean;
+  onShare?: (soap: SoapVariant) => void;
+}
+
+export const SoapCard: React.FC<SoapCardProps> = ({
+  soap,
+  langMode,
+  onSelect,
+  onAddToCart,
+  isInCart,
+  onToggleCompare,
+  isCompared,
+  onShare,
+}) => {
+  const [copied, setCopied] = useState(false);
+  const displayImage = getValidProductImageUrl(soap.imageUrl, soap.category, soap.slug || soap.id);
+  const ratingValue = typeof soap.rating === 'number' ? Math.min(5, Math.max(1, soap.rating)) : 4.9;
+  const reviewCount = typeof soap.reviewCount === 'number' ? soap.reviewCount : (soap.reviews?.length || 12);
+  const isUrdu = langMode === 'ur';
+  const regularPrice = soap.regularPricePkr && soap.regularPricePkr > soap.pricePkr
+    ? soap.regularPricePkr
+    : Math.round(soap.pricePkr * 1.25);
+  const discountPercent = regularPrice > soap.pricePkr
+    ? Math.round(((regularPrice - soap.pricePkr) / regularPrice) * 100)
+    : 0;
+
+  const handleShare = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onShare) {
+      onShare(soap);
+      return;
+    }
+    const res = await shareProductNative(soap);
+    if (res === 'copied') {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  return (
+    <article className="bg-white rounded-2xl border border-[#D8EAE0] hover:border-brand transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(6,78,59,0.18)] flex flex-col justify-between overflow-hidden group">
+      {/* Product Image Surface */}
+      <div
+        onClick={() => onSelect(soap)}
+        className="relative aspect-[4/3] w-full overflow-hidden bg-[#EDF6F0] cursor-pointer border-b border-[#EDF6F0]"
+      >
+        <img
+          src={displayImage}
+          alt={soap.nameEnglish}
+          referrerPolicy="no-referrer"
+          onError={(e) => handleProductImageError(e, soap.category, soap.slug || soap.id)}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          loading="lazy"
+        />
+
+        {/* Top-Left Status / Discount Marker */}
+        <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 pointer-events-none">
+          {soap.inStock === false ? (
+            <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-rose-600 text-white px-2 py-0.5 rounded-md shadow-xs">
+              {isUrdu ? 'اسٹاک ختم' : 'Out of Stock'}
+            </span>
+          ) : (
+            discountPercent > 0 && (
+              <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-wide bg-[#052E24]/92 text-emerald-300 px-2 py-0.5 rounded-md border border-amber-300/35">
+                -{discountPercent}%
+              </span>
+            )
+          )}
+        </div>
+
+        {/* Top-Right Utility Actions (Compare & Share) */}
+        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 flex flex-col gap-1.5 z-10">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleCompare(soap);
+            }}
+            className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors shadow-xs border cursor-pointer ${
+              isCompared
+                ? 'bg-brand text-white border-brand'
+                : 'bg-white/92 hover:bg-brand text-[#1E4235] hover:text-white border-[#D8EAE0] backdrop-blur-xs'
+            }`}
+            title={isUrdu ? 'موازنہ کریں' : 'Compare'}
+            aria-label={isUrdu ? 'موازنہ کریں' : 'Compare'}
+          >
+            <Scale className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleShare}
+            className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors shadow-xs border cursor-pointer ${
+              copied
+                ? 'bg-amber-500 text-white border-amber-500'
+                : 'bg-white/92 hover:bg-[#052E24] text-[#1E4235] hover:text-white border-[#D8EAE0] backdrop-blur-xs'
+            }`}
+            title={copied ? (isUrdu ? 'لنک کاپی ہو گیا!' : 'Link Copied!') : (isUrdu ? 'شیئر کریں' : 'Share Product')}
+            aria-label={isUrdu ? 'شیئر کریں' : 'Share Product'}
+          >
+            {copied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Product Details Body */}
+      <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
+        <div className="space-y-1.5">
+          {/* Plain Metadata Line */}
+          <div className="flex items-center justify-between gap-2 text-[11px] text-[#4E6B60] font-medium tabular-nums">
+            <span className="font-mono text-[#4E6B60]">{soap.weightGrams}g</span>
+            <span className={soap.inStock !== false ? 'text-brand font-semibold' : 'text-rose-600 font-semibold'}>
+              {soap.inStock !== false ? (isUrdu ? 'دستیاب' : 'In Stock') : (isUrdu ? 'اسٹاک ختم' : 'Sold Out')}
+            </span>
+          </div>
+
+          {/* Product Title */}
+          <h3
+            onClick={() => onSelect(soap)}
+            className="font-display text-[14px] sm:text-[16px] font-bold text-[#07271D] group-hover:text-brand transition-colors cursor-pointer leading-snug line-clamp-2 sm:line-clamp-1"
+          >
+            {isUrdu ? soap.nameUrdu : soap.nameEnglish}
+          </h3>
+          <p className="text-[11px] sm:text-xs text-[#4E6B60] font-urdu truncate">
+            {isUrdu ? soap.nameEnglish : soap.nameUrdu}
+          </p>
+
+          {/* Compact Rating Line */}
+          <div className="flex items-center gap-1 pt-0.5 tabular-nums">
+            <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+            <span className="text-[11px] sm:text-xs font-bold text-[#07271D]">{ratingValue.toFixed(1)}</span>
+            <span className="text-[11px] text-[#4E6B60]">· {reviewCount.toLocaleString()}+</span>
+          </div>
+
+          {/* Short Benefit Line */}
+          <p className="hidden sm:line-clamp-2 text-xs text-[#3B574D] leading-relaxed pt-0.5">
+            {isUrdu ? soap.shortBenefitUrdu : soap.shortBenefitEnglish}
+          </p>
+        </div>
+
+        {/* Pricing + Action Bar */}
+        <div className="pt-2.5 border-t border-[#EDF6F0] space-y-2.5">
+          <div className="flex items-baseline justify-between gap-1 tabular-nums">
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span className="font-sans text-base sm:text-lg font-extrabold text-brand">
+                Rs. {soap.pricePkr}
+              </span>
+              {regularPrice > soap.pricePkr && (
+                <span className="text-[11px] sm:text-xs text-[#7FA092] line-through font-medium">
+                  Rs. {regularPrice}
+                </span>
+              )}
+            </div>
+            <span className="hidden sm:inline font-mono text-[10px] font-semibold uppercase tracking-wider text-[#4E6B60]">
+              COD
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={soap.inStock === false}
+              onClick={() => onAddToCart(soap)}
+              className={`flex-1 min-h-[42px] px-2.5 sm:px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors ${
+                soap.inStock === false
+                  ? 'bg-[#EDF6F0] text-[#7FA092] border border-[#D8EAE0] cursor-not-allowed'
+                  : isInCart
+                  ? 'bg-[#052E24] text-white cursor-pointer'
+                  : 'bg-brand bg-brand-hover text-white cursor-pointer'
+              }`}
+            >
+              {soap.inStock === false ? (
+                <span>{isUrdu ? 'اسٹاک ختم' : 'Unavailable'}</span>
+              ) : isInCart ? (
+                <>
+                  <Check className="w-3.5 h-3.5 shrink-0 text-emerald-300" />
+                  <span>{isUrdu ? 'منتخب شدہ' : 'Selected'}</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="w-3.5 h-3.5 shrink-0 text-emerald-100" />
+                  <span>{isUrdu ? 'آرڈر کریں' : 'Order'}</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onSelect(soap)}
+              className="w-10 min-h-[42px] rounded-xl bg-[#EDF6F0] hover:bg-[#052E24] text-[#07271D] hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              title={isUrdu ? 'مکمل تفصیل دیکھیں' : 'View Product Details'}
+              aria-label={isUrdu ? 'مکمل تفصیل دیکھیں' : 'View Product Details'}
+            >
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+};

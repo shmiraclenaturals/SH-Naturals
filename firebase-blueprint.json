@@ -1,0 +1,265 @@
+{
+  "entities": {
+    "StoreState": {
+      "title": "StoreState",
+      "description": "Public storefront configuration, branding, categories, and product catalog managed by the store administrator.",
+      "type": "object",
+      "properties": {
+        "soapsList": {
+          "type": "array",
+          "description": "List of handcrafted herbal soap and custom product items."
+        },
+        "miracleList": {
+          "type": "array",
+          "description": "List of SH Miracle haircare and skincare products."
+        },
+        "customCategories": {
+          "type": "array",
+          "description": "Store department and skin-care categories."
+        },
+        "siteConfig": {
+          "type": "object",
+          "description": "Storefront theme colors, logo URL, hero banner, and store policies."
+        },
+        "shopNumber": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Official store WhatsApp contact number."
+        },
+        "shopEmail": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Official store contact email address."
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Last update epoch milliseconds."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the admin who updated the store."
+        }
+      },
+      "required": ["soapsList", "miracleList", "siteConfig", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer purchase order placed after Google authentication.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Human-readable order reference code."
+        },
+        "customerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated customer Firebase UID."
+        },
+        "customerEmail": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Authenticated customer email."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Customer full name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30,
+          "description": "Customer mobile or WhatsApp number."
+        },
+        "customerCity": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Customer delivery city."
+        },
+        "customerAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300,
+          "description": "Complete delivery address."
+        },
+        "specialInstructions": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional customer delivery notes."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["COD", "WhatsApp"],
+          "description": "Order submission channel."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "dispatched", "delivered", "cancelled"],
+          "description": "Current fulfillment status."
+        },
+        "totalAmountPkr": {
+          "type": "number",
+          "description": "Total order bill in PKR."
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Local YYYY-MM-DD date string for daily sales reporting."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (1..50) of ordered products including image URL, name, quantity, and price."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was last updated."
+        }
+      },
+      "required": [
+        "orderNumber",
+        "customerUid",
+        "customerEmail",
+        "customerName",
+        "customerPhone",
+        "customerAddress",
+        "paymentMethod",
+        "status",
+        "totalAmountPkr",
+        "dateKey",
+        "items",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Verified customer star rating and optional comment for a product.",
+      "type": "object",
+      "properties": {
+        "productKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Product slug or numeric ID."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Reviewer Firebase UID."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Reviewer display name."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Star rating between 1 and 5."
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional written review."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when review was submitted."
+        }
+      },
+      "required": ["productKey", "userId", "authorName", "rating", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated customer profile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized store administrator, manager, or viewer registry document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "manager", "viewer", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/store/{docId}": {
+      "schema": { "$ref": "#/entities/StoreState" },
+      "description": "Public store configuration and product catalog document ('public'). Readable by visitors, writable only by verified administrators."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders. Signed-in verified customers can create their own pending orders and read their own orders; verified admins can read and update all orders."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ProductReview" },
+      "description": "Publicly readable product star ratings and reviews. Signed-in verified users can submit reviews attributed to their own UID."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile storing email and display info, strictly isolated to owner and admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Authorized administrator registry verified against bootstrapped admin email."
+    }
+  }
+}

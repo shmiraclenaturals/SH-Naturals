@@ -1,0 +1,138 @@
+import React from 'react';
+import { SoapVariant } from '../data/soaps';
+import { X, Scale, Trash2, ShieldCheck } from 'lucide-react';
+import { getValidProductImageUrl, handleProductImageError } from '../utils/productImages';
+
+interface CompareDrawerProps {
+  isOpen: boolean;
+  onClose: () => void;
+  comparedSoaps: SoapVariant[];
+  onRemove: (id: number) => void;
+  onClear: () => void;
+  onSelectSoap: (soap: SoapVariant) => void;
+  langMode?: 'ur' | 'en' | 'bi';
+}
+
+export const CompareDrawer: React.FC<CompareDrawerProps> = ({
+  isOpen,
+  onClose,
+  comparedSoaps,
+  onRemove,
+  onClear,
+  onSelectSoap,
+  langMode = 'en',
+}) => {
+  if (!isOpen) return null;
+
+  const isUrdu = langMode === 'ur';
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#042018]/70 backdrop-blur-xs animate-in fade-in duration-200"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#D8EAE0] p-6 sm:p-8 relative text-[#07271D]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#EDF6F0] hover:bg-[#D8EAE0] text-[#07271D] flex items-center justify-center transition-all cursor-pointer"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        {/* Header */}
+        <div className="flex items-center justify-between pb-4 border-b border-[#D8EAE0] mb-6 pr-10">
+          <div className="flex items-center gap-2">
+            <Scale className="w-6 h-6 text-brand" />
+            <h3 className="text-xl font-bold font-display text-[#07271D]">
+              {isUrdu ? 'صابنوں کا موازنہ (Soap Comparison)' : 'Soap Comparison (Side-by-Side)'}
+            </h3>
+          </div>
+          {comparedSoaps.length > 0 && (
+            <button
+              onClick={onClear}
+              className="text-xs text-rose-600 hover:text-rose-800 flex items-center gap-1 font-medium cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>{isUrdu ? 'تمام موازنہ ختم کریں' : 'Clear All'}</span>
+            </button>
+          )}
+        </div>
+
+        {comparedSoaps.length === 0 ? (
+          <div className="text-center py-12 text-[#4E6B60]">
+            {isUrdu
+              ? 'موازنہ کرنے کے لیے کسی بھی صابن پر "موازنہ کریں" کا بٹن دبائیں۔ (زیادہ سے زیادہ 3 صابن)'
+              : 'Click "Compare" on any soap card to compare up to 3 soaps side-by-side.'}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {comparedSoaps.map((soap) => (
+              <div
+                key={soap.id}
+                className="bg-[#F4FAF6] rounded-2xl p-4 border border-[#D8EAE0] flex flex-col justify-between space-y-4 relative"
+              >
+                <button
+                  onClick={() => onRemove(soap.id)}
+                  className="absolute top-3 right-3 text-[#6B8B7E] hover:text-rose-600 p-1 cursor-pointer"
+                  title="Remove from compare"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+                <div>
+                  <div className="h-32 w-full bg-white rounded-xl border border-[#D8EAE0] mb-3 overflow-hidden">
+                    <img
+                      src={getValidProductImageUrl(soap.imageUrl, soap.category, soap.slug || soap.id)}
+                      alt={soap.nameEnglish}
+                      onError={(e) => handleProductImageError(e, soap.category, soap.slug || soap.id)}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <h4 className="font-bold font-display text-center text-[#07271D] text-base">
+                    {isUrdu ? soap.nameUrdu : soap.nameEnglish}
+                  </h4>
+                  <p className="text-xs text-center text-[#4E6B60] mb-3">
+                    {isUrdu ? soap.nameEnglish : soap.nameUrdu}
+                  </p>
+                  <div className="bg-brand-soft p-3 rounded-xl border border-brand-soft space-y-1 mb-3">
+                    <span className="text-[11px] font-bold text-[#07271D] flex items-center gap-1">
+                      <ShieldCheck className="w-3.5 h-3.5 text-brand" />
+                      <span>{isUrdu ? 'فائدہ:' : 'Benefit:'}</span>
+                    </span>
+                    <p className="text-xs font-semibold text-brand">
+                      {isUrdu ? soap.shortBenefitUrdu : soap.shortBenefitEnglish}
+                    </p>
+                  </div>
+                  <div className="text-xs text-[#3B574D] space-y-1">
+                    <span className="font-bold block text-[#07271D]">{isUrdu ? 'موزوں برائے:' : 'Recommended For:'}</span>
+                    <p className="text-[11px] text-[#3B574D]">
+                      {(isUrdu ? soap.skinTypesUrdu : soap.skinTypesEnglish).join(' · ')}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-[#D8EAE0] flex items-center justify-between">
+                  <span className="text-sm font-bold text-brand font-mono tabular-nums">
+                    Rs. {soap.pricePkr}
+                  </span>
+                  <button
+                    onClick={() => {
+                      onSelectSoap(soap);
+                      onClose();
+                    }}
+                    className="text-xs font-bold bg-brand bg-brand-hover text-white px-3 py-1.5 rounded-lg cursor-pointer transition-colors"
+                  >
+                    {isUrdu ? 'مکمل تفصیل' : 'View Full Details'}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --brand-primary: #065F46;
+  --brand-accent: #052E24;
+  --brand-gold: #D97706;
+  --brand-mint: #10B981;
+}
+
+@layer utilities {
+  .font-sans {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+  .font-display {
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  }
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .font-urdu {
+    font-family: 'Noto Nastaliq Urdu', serif, system-ui;
+    line-height: 1.9;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Dynamic Studio Brand Helpers driven by --brand-primary & --brand-accent */
+  .text-brand {
+    color: var(--brand-primary, #065F46);
+  }
+  .bg-brand {
+    background-color: var(--brand-primary, #065F46);
+  }
+  .bg-brand-hover:hover {
+    background-color: color-mix(in srgb, var(--brand-primary, #065F46) 82%, #021a13);
+  }
+  .bg-brand-soft {
+    background-color: color-mix(in srgb, var(--brand-primary, #065F46) 8%, #ffffff);
+  }
+  .border-brand {
+    border-color: var(--brand-primary, #065F46);
+  }
+  .border-brand-soft {
+    border-color: color-mix(in srgb, var(--brand-primary, #065F46) 24%, #d8eae0);
+  }
+
+  /* Logo-Matched Luminous Botanical Pearl & Deep Forest-Emerald Surfaces */
+  .bg-studio-pearl {
+    background-image:
+      radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--brand-primary, #065F46) 9%, transparent), transparent 46%),
+      radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.08), transparent 42%);
+  }
+  .bg-obsidian-glow {
+    background-color: var(--brand-accent, #052E24);
+    background-image:
+      radial-gradient(circle at 86% 16%, rgba(52, 211, 153, 0.22), transparent 48%),
+      radial-gradient(circle at 14% 88%, rgba(251, 191, 36, 0.14), transparent 44%),
+      linear-gradient(135deg, #042018 0%, color-mix(in srgb, var(--brand-primary, #065F46) 72%, #042018) 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Botanical Emerald & Mint scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #EDF6F0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #B5D4C3;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #065F46;
+}
