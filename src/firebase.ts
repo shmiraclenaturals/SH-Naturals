@@ -18,6 +18,8 @@ import {
   getDoc,
   getDocs,
   collection,
+  query,
+  where,
   updateDoc,
   deleteDoc,
   serverTimestamp,
@@ -208,35 +210,204 @@ export async function signOutFirebaseUser(): Promise<void> {
   await signOut(auth);
 }
 
+async function ensureAdminDocInFirestore(
+  uid: string,
+  cleanEmail: string,
+  role: 'manager' | 'viewer'
+): Promise<void> {
+  if (!uid || !auth.currentUser) {
+    throw new Error('ایڈمن سیشن فعال نہیں ہے۔ براہ کرم دوبارہ لاگ ان کریں۔');
+  }
+  await auth.currentUser.getIdToken(true).catch(() => {});
+  const adminRef = doc(db, 'admins', uid);
+  const existingSnap = await getDoc(adminRef);
+  if (existingSnap.exists()) {
+    await updateDoc(adminRef, { role });
+  } else {
+    await setDoc(adminRef, {
+      email: cleanEmail,
+      role,
+      createdAt: serverTimestamp(),
+    });
+  }
+}
+
 export async function createTeamMemberInFirebaseOptional(
   email: string,
   password: string,
-  role: 'manager' | 'viewer'
-): Promise<{ uid?: string; created: boolean }> {
+  role: 'manager' | 'viewer',
+  options?: { strict?: boolean }
+): Promise<{
+  uid?: string;
+  created: boolean;
+  linkedExisting?: boolean;
+  passwordResetSent?: boolean;
+  errorMessage?: string;
+}> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (cleanEmail === AUTHORIZED_ADMIN_EMAIL) {
+    const msg = `یہ ای میل (${AUTHORIZED_ADMIN_EMAIL}) پہلے سے اسٹور اونر کا ہے؛ ٹیم ممبر کے لیے کوئی دوسرا ای میل استعمال کریں۔`;
+    if (options?.strict) throw new Error(msg);
+    return { created: false, errorMessage: msg };
+  }
+
+  const apiKey = String(firebaseConfig.apiKey || '').trim();
+  if (!apiKey) {
+    const msg = 'Firebase API key موجود نہیں ہے۔';
+    if (options?.strict) throw new Error(msg);
+    return { created: false, errorMessage: msg };
+  }
+
   try {
-    const { initializeApp: initSecondaryApp, getApps, deleteApp } = await import('firebase/app');
-    const { getAuth: getSecAuth, createUserWithEmailAndPassword: createSecUser, signOut: signOutSec } = await import('firebase/auth');
-    const existing = getApps().find((a) => a.name === 'TeamInviteWorker');
-    const workerApp = existing || initSecondaryApp(firebaseConfig, 'TeamInviteWorker');
-    try {
-      const workerAuth = getSecAuth(workerApp);
-      const cred = await createSecUser(workerAuth, email.trim(), password);
-      const uid = cred.user?.uid;
-      if (uid && auth.currentUser) {
-        await setDoc(doc(db, 'admins', uid), {
-          email: email.trim().toLowerCase(),
-          role,
-          createdAt: serverTimestamp(),
-        }).catch(() => {});
-        await sendEmailVerification(cred.user).catch(() => {});
+    // 1. Create member account via Identity Toolkit REST without touching the current Owner auth session
+    const signUpRes = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: cleanEmail,
+          password,
+          returnSecureToken: true,
+        }),
       }
-      await signOutSec(workerAuth).catch(() => {});
-      return { uid, created: Boolean(uid) };
-    } finally {
-      await deleteApp(workerApp).catch(() => {});
+    );
+    const signUpData: any = await signUpRes.json().catch(() => ({}));
+
+    if (signUpRes.ok && signUpData?.localId) {
+      const uid = String(signUpData.localId);
+      const memberIdToken = String(signUpData.idToken || '');
+
+      if (auth.currentUser) {
+        await ensureAdminDocInFirestore(uid, cleanEmail, role);
+      }
+
+      if (memberIdToken) {
+        await fetch(
+          `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              requestType: 'VERIFY_EMAIL',
+              idToken: memberIdToken,
+            }),
+          }
+        ).catch(() => {});
+      }
+
+      return { uid, created: true };
     }
-  } catch {
-    return { created: false };
+
+    const fbErrorCode = String(signUpData?.error?.message || '');
+
+    // 2. If email already exists in Firebase Auth, try matching password OR linking existing verified customer profile
+    if (fbErrorCode.includes('EMAIL_EXISTS')) {
+      const signInRes = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: cleanEmail,
+            password,
+            returnSecureToken: true,
+          }),
+        }
+      );
+      const signInData: any = await signInRes.json().catch(() => ({}));
+
+      if (signInRes.ok && signInData?.localId) {
+        const uid = String(signInData.localId);
+        if (auth.currentUser) {
+          await ensureAdminDocInFirestore(uid, cleanEmail, role);
+        }
+        if (signInData?.idToken) {
+          await fetch(
+            `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                requestType: 'VERIFY_EMAIL',
+                idToken: String(signInData.idToken),
+              }),
+            }
+          ).catch(() => {});
+        }
+        return { uid, created: true, linkedExisting: true };
+      }
+
+      // Check if user already exists in /users collection (e.g. previously signed in with Google)
+      if (auth.currentUser) {
+        let matchedUid: string | null = null;
+        try {
+          const q = query(collection(db, 'users'), where('email', '==', cleanEmail));
+          const qSnap = await getDocs(q);
+          if (!qSnap.empty) {
+            matchedUid = qSnap.docs[0].id;
+          } else {
+            const allUsersSnap = await getDocs(collection(db, 'users'));
+            const hit = allUsersSnap.docs.find(
+              (d) => String(d.data()?.email || '').trim().toLowerCase() === cleanEmail
+            );
+            if (hit) matchedUid = hit.id;
+          }
+        } catch {
+          matchedUid = null;
+        }
+
+        if (matchedUid) {
+          await ensureAdminDocInFirestore(matchedUid, cleanEmail, role);
+          let passwordResetSent = false;
+          try {
+            await sendPasswordResetEmail(auth, cleanEmail);
+            passwordResetSent = true;
+          } catch {
+            passwordResetSent = false;
+          }
+          return { uid: matchedUid, created: true, linkedExisting: true, passwordResetSent };
+        }
+      }
+
+      const msg =
+        'یہ ای میل پہلے سے رجسٹرڈ ہے اور اس کا پرانا پاسورڈ مختلف ہے۔ براہ کرم اس اکاؤنٹ کا صحیح پاسورڈ درج کریں یا نیا ای میل استعمال کریں۔';
+      if (options?.strict) throw new Error(msg);
+      return { created: false, errorMessage: msg };
+    }
+
+    if (fbErrorCode.includes('OPERATION_NOT_ALLOWED')) {
+      const msg =
+        'Firebase Console میں Email/Password لاگ ان فعال نہیں ہے۔ براہ کرم Authentication > Sign-in method میں Email/Password آن کریں۔';
+      if (options?.strict) throw new Error(msg);
+      return { created: false, errorMessage: msg };
+    }
+
+    if (fbErrorCode.includes('WEAK_PASSWORD')) {
+      const msg = 'پاسورڈ کم از کم 6 حروف کا ہونا ضروری ہے۔';
+      if (options?.strict) throw new Error(msg);
+      return { created: false, errorMessage: msg };
+    }
+
+    if (fbErrorCode.includes('INVALID_EMAIL')) {
+      const msg = 'براہ کرم درست ای میل ایڈریس درج کریں۔';
+      if (options?.strict) throw new Error(msg);
+      return { created: false, errorMessage: msg };
+    }
+
+    const fallbackMsg = fbErrorCode
+      ? `ممبر اکاؤنٹ بنانے میں مسئلہ آیا (${fbErrorCode})۔`
+      : 'ممبر اکاؤنٹ بنانے میں مسئلہ آیا۔ براہ کرم دوبارہ کوشش کریں۔';
+    if (options?.strict) throw new Error(fallbackMsg);
+    return { created: false, errorMessage: fallbackMsg };
+  } catch (err: any) {
+    const rawMsg = String(err?.message || '');
+    const friendly =
+      rawMsg.includes('Missing or insufficient permissions') || rawMsg.includes('permission-denied')
+        ? 'Firestore اجازت (Permission) مسترد ہوئی۔ براہ کرم اونر Gmail (alijang6629@gmail.com) سے دوبارہ لاگ ان کر کے کوشش کریں۔'
+        : rawMsg || 'ممبر اکاؤنٹ بنانے میں مسئلہ آیا۔';
+    if (options?.strict) throw new Error(friendly);
+    return { created: false, errorMessage: friendly };
   }
 }
 

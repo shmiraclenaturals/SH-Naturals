@@ -109,11 +109,11 @@ export const AdminTeamSection: React.FC<AdminTeamSectionProps> = ({
               setInviteSubmitting(true);
               try {
                 if (adminToken === 'firebase-static') {
-                  const fbRes = await createTeamMemberInFirebaseOptional(trimmedEmail, invitePassword, inviteRole);
+                  const fbRes = await createTeamMemberInFirebaseOptional(trimmedEmail, invitePassword, inviteRole, {
+                    strict: true,
+                  });
                   if (!fbRes.created) {
-                    throw new Error(
-                      'ممبر اکاؤنٹ بنانے میں مسئلہ آیا (ممکن ہے یہ ای میل پہلے سے رجسٹرڈ ہو)۔'
-                    );
+                    throw new Error(fbRes.errorMessage || 'ممبر اکاؤنٹ بنانے میں مسئلہ آیا۔');
                   }
                   const refreshed = await listTeamMembersFromFirestore();
                   setTeamMembers(refreshed.members);
@@ -121,7 +121,11 @@ export const AdminTeamSection: React.FC<AdminTeamSectionProps> = ({
                   setInviteEmail('');
                   setInvitePassword('');
                   showToast(
-                    `${trimmedEmail} کو "${inviteRole === 'manager' ? 'Manager' : 'Viewer'}" بنا کر تصدیقی ای میل بھیج دی گئی ہے!`
+                    fbRes.passwordResetSent
+                      ? `${trimmedEmail} کو "${inviteRole === 'manager' ? 'Manager' : 'Viewer'}" بنا کر پاسورڈ سیٹ لنک ای میل کر دیا گیا ہے!`
+                      : fbRes.linkedExisting
+                      ? `${trimmedEmail} کو "${inviteRole === 'manager' ? 'Manager' : 'Viewer'}" کے طور پر فعال کر دیا گیا ہے!`
+                      : `${trimmedEmail} کو "${inviteRole === 'manager' ? 'Manager' : 'Viewer'}" بنا کر تصدیقی ای میل بھیج دی گئی ہے!`
                   );
                 } else {
                   const res = await inviteTeamMember(adminToken, {
