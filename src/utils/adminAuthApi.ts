@@ -105,6 +105,17 @@ export async function loginAdminWithCredentials(
   return parseJsonResponse<{ token: string; user: AdminSessionUser }>(res);
 }
 
+export async function exchangeFirebaseTokenForAdminSession(
+  idToken: string
+): Promise<{ token: string; user: AdminSessionUser }> {
+  const res = await fetch('/api/admin/auth/firebase-exchange', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idToken }),
+  });
+  return parseJsonResponse<{ token: string; user: AdminSessionUser }>(res);
+}
+
 export async function updateOwnerCredentials(
   token: string,
   payload: { currentPassword: string; newEmail?: string; newPassword?: string }

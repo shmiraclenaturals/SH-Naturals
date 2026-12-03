@@ -200,7 +200,7 @@ function verifyAdminToken(token: string): AdminSessionUser | null {
       const envPass = (process.env.ADMIN_PASSCODE || '').trim();
       const expectedEmail = envPass
         ? DEFAULT_ADMIN_EMAIL
-        : store.masterAdmin?.email;
+        : (store.masterAdmin?.email || DEFAULT_ADMIN_EMAIL);
       if (!expectedEmail || payload.email !== expectedEmail) return null;
       return { id: String(payload.sub), email: payload.email, name: payload.name || 'Store Owner', role: 'owner' };
     }
@@ -233,7 +233,15 @@ function requireAdminRole(allowedRoles: AdminRole[]) {
   };
 }
 
-async function verifyCustomerFirebaseToken(idToken: string): Promise<{ uid: string; email: string; emailVerified: boolean } | null> {
+async function verifyCustomerFirebaseToken(
+  idToken: string
+): Promise<{
+  uid: string;
+  email: string;
+  emailVerified: boolean;
+  displayName: string;
+  signInProvider: string;
+} | null> {
   if (!idToken || !FIREBASE_WEB_API_KEY) return null;
   try {
     const res = await fetch(
@@ -248,10 +256,24 @@ async function verifyCustomerFirebaseToken(idToken: string): Promise<{ uid: stri
     const data: any = await res.json();
     const user = Array.isArray(data?.users) ? data.users[0] : null;
     if (!user || !user.localId) return null;
+
+    let signInProvider = '';
+    try {
+      const jwtParts = idToken.split('.');
+      if (jwtParts.length === 3) {
+        const claims = JSON.parse(Buffer.from(jwtParts[1], 'base64url').toString('utf8'));
+        signInProvider = String(claims?.firebase?.sign_in_provider || '');
+      }
+    } catch {
+      signInProvider = '';
+    }
+
     return {
       uid: String(user.localId),
-      email: String(user.email || '').toLowerCase(),
+      email: String(user.email || '').trim().toLowerCase(),
       emailVerified: Boolean(user.emailVerified),
+      displayName: String(user.displayName || '').trim(),
+      signInProvider,
     };
   } catch {
     return null;
@@ -382,6 +404,49 @@ app.post('/api/admin/auth/login', (req, res) => {
   }
 
   return res.status(401).json({ error: 'Invalid email or password.' });
+});
+
+// Exchange a verified Firebase ID token (Owner Gmail via Google OAuth/Password, or Password Team Member) for an Express Admin JWT
+app.post('/api/admin/auth/firebase-exchange', async (req, res) => {
+  const idToken = typeof req.body?.idToken === 'string' ? req.body.idToken.trim() : '';
+  if (!idToken || idToken.length < 20) {
+    return res.status(401).json({ error: 'Valid Firebase authentication token is required.' });
+  }
+
+  const verified = await verifyCustomerFirebaseToken(idToken);
+  if (!verified || !verified.emailVerified || !verified.email) {
+    return res.status(401).json({ error: 'Email verification is required before Admin access.' });
+  }
+
+  const store = readAdminAuthStore();
+  const ownerEmail = (process.env.ADMIN_PASSCODE || '').trim()
+    ? DEFAULT_ADMIN_EMAIL
+    : (store.masterAdmin?.email || DEFAULT_ADMIN_EMAIL);
+
+  if (verified.email === ownerEmail || verified.email === DEFAULT_ADMIN_EMAIL) {
+    const sessionUser: AdminSessionUser = {
+      id: `owner-fb-${verified.uid.slice(0, 24)}`,
+      email: verified.email,
+      name: verified.displayName || store.masterAdmin?.name || 'Store Owner',
+      role: 'owner',
+    };
+    return res.json({ token: issueAdminToken(sessionUser), user: sessionUser });
+  }
+
+  const member = store.teamMembers.find((m) => m.email === verified.email);
+  if (member && verified.signInProvider === 'password') {
+    const sessionUser: AdminSessionUser = {
+      id: member.id,
+      email: member.email,
+      name: member.name,
+      role: member.role,
+    };
+    return res.json({ token: issueAdminToken(sessionUser), user: sessionUser });
+  }
+
+  return res.status(403).json({
+    error: `Access denied: only authorized owner (${DEFAULT_ADMIN_EMAIL}) or invited team accounts may sign in.`,
+  });
 });
 
 app.get('/api/admin/auth/me', requireAdminRole(['owner', 'manager', 'viewer']), (req, res) => {

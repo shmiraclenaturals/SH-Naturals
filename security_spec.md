@@ -15,7 +15,7 @@
 4. **User Profiles (`/users/{userId}`)**:
    - Strict PII isolation: only the owning user (`request.auth.uid == userId`) or `isAdmin()` can `get`, `create`, or `update` their profile.
 5. **Admins Registry (`/admins/{adminId}`)**:
-   - No self-escalation: only the bootstrapped verified admin email (`alijang6629@gmail.com` with `email_verified == true`) or an existing DB admin may register/manage admin documents.
+   - No self-escalation: only the bootstrapped verified owner email (`alijang6629@gmail.com` with `email_verified == true` via `password` or `google.com`) or an existing password-authenticated DB admin may register/manage admin documents; all non-owner Google accounts remain strictly blocked.
 
 ## 2. Dirty Dozen Attack Payloads (Expected: `PERMISSION_DENIED`)
 1. **Unauthenticated Order Creation**: Unauthenticated client posts to `/orders/ord-1` -> DENIED.

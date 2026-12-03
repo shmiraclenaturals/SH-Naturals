@@ -128,101 +128,9 @@ const THEME_PRESETS = [
   { name: 'Botanical Forest & Espresso', primary: '#065F46', accent: '#052E24' },
 ];
 
-let activeAdminSessionToken = '';
-
-const uploadDataUrlToServer = async (dataUrl: string, keyHint = 'img'): Promise<string> => {
-  if (activeAdminSessionToken === 'firebase-static') {
-    return dataUrl;
-  }
-  try {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (activeAdminSessionToken) {
-      headers.Authorization = `Bearer ${activeAdminSessionToken}`;
-    }
-    const res = await fetch('/api/upload-image', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ dataUrl, key: keyHint }),
-    });
-    const contentType = res.headers.get('content-type') || '';
-    if (res.ok && contentType.includes('application/json')) {
-      const json = await res.json();
-      if (json?.url) return json.url;
-    }
-  } catch {
-    // Fallback cleanly to local Data URL if server is offline
-  }
-  return dataUrl;
-};
-
-const processUploadedImageFile = (file: File, keyHint = 'img'): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    if (!file.type.startsWith('image/') && !/\.(png|jpe?g|webp|gif|svg|avif)$/i.test(file.name)) {
-      reject(new Error('براہ کرم درست تصویر (JPG, PNG, WebP, SVG) سلیکٹ کریں'));
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const rawDataUrl = e.target?.result as string;
-      if (!rawDataUrl) {
-        reject(new Error('تصویر لوڈ کرنے میں مسئلہ آیا'));
-        return;
-      }
-
-      if (file.type === 'image/svg+xml' || rawDataUrl.startsWith('data:image/svg+xml')) {
-        const persisted = await uploadDataUrlToServer(rawDataUrl, keyHint);
-        resolve(persisted);
-        return;
-      }
-
-      const img = new Image();
-      img.onload = async () => {
-        try {
-          const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 720;
-          const MAX_HEIGHT = 720;
-          let width = img.width || MAX_WIDTH;
-          let height = img.height || MAX_HEIGHT;
-
-          if (width > height) {
-            if (width > MAX_WIDTH) {
-              height *= MAX_WIDTH / width;
-              width = MAX_WIDTH;
-            }
-          } else {
-            if (height > MAX_HEIGHT) {
-              width *= MAX_HEIGHT / height;
-              height = MAX_HEIGHT;
-            }
-          }
-
-          canvas.width = Math.max(1, Math.round(width));
-          canvas.height = Math.max(1, Math.round(height));
-          const ctx = canvas.getContext('2d');
-          const finalDataUrl = ctx
-            ? (() => {
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                const outputMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-                return canvas.toDataURL(outputMime, 0.85);
-              })()
-            : rawDataUrl;
-          const persisted = await uploadDataUrlToServer(finalDataUrl, keyHint);
-          resolve(persisted);
-        } catch {
-          const persisted = await uploadDataUrlToServer(rawDataUrl, keyHint);
-          resolve(persisted);
-        }
-      };
-      img.onerror = async () => {
-        const persisted = await uploadDataUrlToServer(rawDataUrl, keyHint);
-        resolve(persisted);
-      };
-      img.src = rawDataUrl;
-    };
-    reader.onerror = (err) => reject(err);
-    reader.readAsDataURL(file);
-  });
+const processUploadedImageFile = async (file: File, keyHint = 'img'): Promise<string> => {
+  const { compressImageFileToCompactDataUrl } = await import('../utils/imageCompression');
+  return compressImageFileToCompactDataUrl(file, keyHint);
 };
 
 export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
@@ -258,7 +166,6 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   onUpdateOwnerSession,
   onAdminSignOut,
 }) => {
-  activeAdminSessionToken = adminToken || '';
   const isOwner = adminRole === 'owner';
   const canEdit = adminRole === 'owner' || adminRole === 'manager';
 

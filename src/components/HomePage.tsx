@@ -73,11 +73,8 @@ export const HomePage: React.FC<HomePageProps> = ({
     matchesProductCategory(p, activeCategory)
   );
 
-  // Keep homepage focused and editorial: cap default 'all' showcase at 8 curated cards with "View Full Catalog" CTA
-  const displayedGridProducts =
-    activeCategory === 'all'
-      ? selectedCategoryProducts.slice(0, 8)
-      : selectedCategoryProducts;
+  // Display all listed products cleanly on the homepage (all built-in + custom admin additions)
+  const displayedGridProducts = selectedCategoryProducts;
 
   const selectedCategoryObj =
     allHomeCategories.find((c) => c.id === activeCategory) || allHomeCategories[0];
@@ -161,7 +158,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 {/* Crisp Editorial Metrics */}
                 <div className="pt-5 border-t border-[#F0D6C4] grid grid-cols-3 gap-4 tabular-nums">
                   <div>
-                    <div className="font-display text-xl sm:text-2xl font-bold text-[#231109]">28+</div>
+                    <div className="font-display text-xl sm:text-2xl font-bold text-[#231109]">{allProducts.length}+</div>
                     <div className="text-[11px] sm:text-xs text-[#7D5A4A]">
                       {isUrdu ? 'ہربل فارمولیشنز' : 'Herbal Formulas'}
                     </div>
@@ -458,23 +455,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                 />
               ))}
             </div>
-
-            {activeCategory === 'all' && selectedCategoryProducts.length > 8 && (
-              <div className="flex justify-center pt-1">
-                <button
-                  type="button"
-                  onClick={() => onNavigateToProducts('all')}
-                  className="min-h-[48px] px-7 py-3 rounded-xl bg-[#2A1208] hover:bg-brand text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors shadow-sm cursor-pointer tabular-nums"
-                >
-                  <span>
-                    {isUrdu
-                      ? `مکمل ${selectedCategoryProducts.length} مصنوعات دیکھیں`
-                      : `Browse All ${selectedCategoryProducts.length} Organic Formulations`}
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-amber-300" />
-                </button>
-              </div>
-            )}
           </div>
         )}
       </section>

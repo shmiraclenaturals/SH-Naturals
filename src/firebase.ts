@@ -104,9 +104,10 @@ testConnection();
 
 export function isBootstrappedAdminUser(user: User | null): boolean {
   if (!user) return false;
-  const isPasswordAuth = user.providerData?.some((p) => p.providerId === 'password') ?? false;
+  const hasAllowedProvider =
+    user.providerData?.some((p) => p.providerId === 'password' || p.providerId === 'google.com') ?? false;
   return (
-    isPasswordAuth &&
+    hasAllowedProvider &&
     user.emailVerified === true &&
     (user.email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL
   );
@@ -114,9 +115,14 @@ export function isBootstrappedAdminUser(user: User | null): boolean {
 
 export async function verifyAdminAccess(user: User | null): Promise<boolean> {
   if (!user || !user.emailVerified) return false;
-  // Strictly block Google OAuth or any non-password provider from Admin Panel access
   const isPasswordAuth = user.providerData?.some((p) => p.providerId === 'password') ?? false;
-  if (!isPasswordAuth) return false;
+  const isBootstrappedOwner = isBootstrappedAdminUser(user);
+
+  // Strictly block arbitrary Google accounts from Admin Panel; only verified bootstrapped owner OR password team members pass
+  if (!isPasswordAuth && !isBootstrappedOwner) return false;
+
+  // Refresh JWT so Firestore security rules immediately see email_verified == true
+  await user.getIdToken(true).catch(() => {});
 
   if (isBootstrappedAdminUser(user)) {
     try {
@@ -165,6 +171,15 @@ export async function signInCustomerWithGoogle(): Promise<User> {
   return result.user;
 }
 
+export async function signInOwnerWithGooglePopup(): Promise<User> {
+  googleProvider.setCustomParameters({
+    prompt: 'select_account',
+    login_hint: AUTHORIZED_ADMIN_EMAIL,
+  });
+  const result = await signInWithPopup(auth, googleProvider);
+  return result.user;
+}
+
 export async function signInAdminWithEmailPassword(
   email: string,
   password: string
@@ -186,7 +201,7 @@ export async function sendAdminVerificationEmail(user: User): Promise<void> {
 }
 
 export async function sendAdminPasswordResetEmail(email: string): Promise<void> {
-  await sendPasswordResetEmail(auth, email.trim());
+  await sendPasswordResetEmail(auth, email.trim().toLowerCase());
 }
 
 export async function signOutFirebaseUser(): Promise<void> {

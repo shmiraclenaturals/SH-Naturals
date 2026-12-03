@@ -15,6 +15,7 @@ import { sanitizeRawSocialInput } from './utils/socialLinks';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import {
   auth,
+  AUTHORIZED_ADMIN_EMAIL,
   verifyAdminAccess,
   signInCustomerWithGoogle,
   signOutFirebaseUser,
@@ -64,11 +65,13 @@ function safeGetLocalStorage(key: string): string | null {
   }
 }
 
-function safeSetLocalStorage(key: string, value: string): void {
+function safeSetLocalStorage(key: string, value: string): boolean {
   try {
     localStorage.setItem(key, value);
+    return true;
   } catch (err) {
     console.warn(`LocalStorage write skipped for ${key}:`, err);
+    return false;
   }
 }
 
@@ -281,28 +284,50 @@ export default function App() {
         bottomRightPromo: { ...siteConfig.bottomRightPromo },
       };
 
-      if (configToSave.heroBgImageUrl?.startsWith('data:image/')) {
+      const inlineLimit = 65000;
+      if (configToSave.heroBgImageUrl?.startsWith('data:image/') && configToSave.heroBgImageUrl.length > inlineLimit) {
         await saveProductImageToDB('site_heroBg', configToSave.heroBgImageUrl);
         configToSave.heroBgImageUrl = 'idb://site_heroBg';
       }
       if (
         configToSave.logoImageUrl?.startsWith('data:image/') &&
-        !configToSave.logoImageUrl.startsWith('data:image/svg+xml')
+        !configToSave.logoImageUrl.startsWith('data:image/svg+xml') &&
+        configToSave.logoImageUrl.length > inlineLimit
       ) {
         await saveProductImageToDB('site_logoImg', configToSave.logoImageUrl);
         configToSave.logoImageUrl = 'idb://site_logoImg';
       }
-      if (configToSave.topRightPromo.imageUrl?.startsWith('data:image/')) {
+      if (configToSave.topRightPromo.imageUrl?.startsWith('data:image/') && configToSave.topRightPromo.imageUrl.length > inlineLimit) {
         await saveProductImageToDB('site_topPromo', configToSave.topRightPromo.imageUrl);
         configToSave.topRightPromo.imageUrl = 'idb://site_topPromo';
       }
-      if (configToSave.bottomRightPromo.imageUrl?.startsWith('data:image/')) {
+      if (configToSave.bottomRightPromo.imageUrl?.startsWith('data:image/') && configToSave.bottomRightPromo.imageUrl.length > inlineLimit) {
         await saveProductImageToDB('site_bottomPromo', configToSave.bottomRightPromo.imageUrl);
         configToSave.bottomRightPromo.imageUrl = 'idb://site_bottomPromo';
       }
 
       if (!cancelled) {
-        safeSetLocalStorage('sh_miracle_site_config_v1', JSON.stringify(configToSave));
+        const savedOk = safeSetLocalStorage('sh_miracle_site_config_v1', JSON.stringify(configToSave));
+        if (!savedOk) {
+          // Quota fallback: offload all raster Data URLs to IndexedDB
+          if (siteConfig.heroBgImageUrl?.startsWith('data:image/')) {
+            await saveProductImageToDB('site_heroBg', siteConfig.heroBgImageUrl);
+            configToSave.heroBgImageUrl = 'idb://site_heroBg';
+          }
+          if (siteConfig.logoImageUrl?.startsWith('data:image/') && !siteConfig.logoImageUrl.startsWith('data:image/svg+xml')) {
+            await saveProductImageToDB('site_logoImg', siteConfig.logoImageUrl);
+            configToSave.logoImageUrl = 'idb://site_logoImg';
+          }
+          if (siteConfig.topRightPromo.imageUrl?.startsWith('data:image/')) {
+            await saveProductImageToDB('site_topPromo', siteConfig.topRightPromo.imageUrl);
+            configToSave.topRightPromo.imageUrl = 'idb://site_topPromo';
+          }
+          if (siteConfig.bottomRightPromo.imageUrl?.startsWith('data:image/')) {
+            await saveProductImageToDB('site_bottomPromo', siteConfig.bottomRightPromo.imageUrl);
+            configToSave.bottomRightPromo.imageUrl = 'idb://site_bottomPromo';
+          }
+          safeSetLocalStorage('sh_miracle_site_config_v1', JSON.stringify(configToSave));
+        }
       }
     }
     persistSiteConfigSafely();
@@ -366,14 +391,25 @@ export default function App() {
         })
       );
 
+      const resolveIdbUrl = (url: string | undefined, dbKeyFallback: string, defaultFallback?: string) => {
+        if (url?.startsWith('idb://')) {
+          const rawKey = url.slice(6);
+          return storedImages[rawKey] || storedImages[dbKeyFallback] || defaultFallback || '';
+        }
+        return url;
+      };
+
       setSoapsList((prev) =>
         prev.map((s) => {
           if (s.imageUrl?.startsWith('idb://')) {
-            const rawKey = s.imageUrl.replace('idb://', '');
-            if (storedImages[rawKey]) return { ...s, imageUrl: storedImages[rawKey] };
-            const dbKey = `soap_${s.id}`;
-            if (storedImages[dbKey]) return { ...s, imageUrl: storedImages[dbKey] };
-            return { ...s, imageUrl: getLockedProductImageUrl(s.slug) || getLockedProductImageUrl(s.id) };
+            return {
+              ...s,
+              imageUrl: resolveIdbUrl(
+                s.imageUrl,
+                `soap_${s.id}`,
+                getLockedProductImageUrl(s.slug) || getLockedProductImageUrl(s.id)
+              ),
+            };
           }
           return s;
         })
@@ -382,11 +418,10 @@ export default function App() {
       setMiracleList((prev) =>
         prev.map((m) => {
           if (m.imageUrl?.startsWith('idb://')) {
-            const rawKey = m.imageUrl.replace('idb://', '');
-            if (storedImages[rawKey]) return { ...m, imageUrl: storedImages[rawKey] };
-            const dbKey = `miracle_${m.id}`;
-            if (storedImages[dbKey]) return { ...m, imageUrl: storedImages[dbKey] };
-            return { ...m, imageUrl: getLockedProductImageUrl(m.id) };
+            return {
+              ...m,
+              imageUrl: resolveIdbUrl(m.imageUrl, `miracle_${m.id}`, getLockedProductImageUrl(m.id)),
+            };
           }
           return m;
         })
@@ -417,23 +452,28 @@ export default function App() {
       // Hydrate canonical store config saved by Admin on the server or Firestore (shared across all visitors)
       try {
         let serverState: any = null;
-        const apiRes = await fetch('/api/store-state', { cache: 'no-store' });
-        const apiIsJson = (apiRes.headers.get('content-type') || '').toLowerCase().includes('application/json');
-        if (apiRes.ok && apiIsJson) {
-          const data = await apiRes.json();
-          if (data?.exists && data?.state) {
-            serverState = data.state;
+        try {
+          const apiRes = await fetch('/api/store-state', { cache: 'no-store' });
+          const apiIsJson = (apiRes.headers.get('content-type') || '').toLowerCase().includes('application/json');
+          if (apiRes.ok && apiIsJson) {
+            const data = await apiRes.json();
+            if (data?.exists && data?.state) {
+              serverState = data.state;
+            }
+          } else {
+            const staticRes = await fetch('/store-config.json', { cache: 'no-store' });
+            const staticIsJson = (staticRes.headers.get('content-type') || '').toLowerCase().includes('application/json');
+            if (staticRes.ok && staticIsJson) {
+              serverState = await staticRes.json();
+            }
           }
-        } else {
-          const staticRes = await fetch('/store-config.json', { cache: 'no-store' });
-          const staticIsJson = (staticRes.headers.get('content-type') || '').toLowerCase().includes('application/json');
-          if (staticRes.ok && staticIsJson) {
-            serverState = await staticRes.json();
-          }
+        } catch {
+          // Fall through cleanly to Firestore
         }
 
-        if (!serverState) {
-          serverState = await fetchStoreStateFromFirestore();
+        const fbState = await fetchStoreStateFromFirestore();
+        if (fbState && (!serverState || Number(fbState.updatedAt || 0) > Number(serverState.updatedAt || 0))) {
+          serverState = fbState;
         }
 
         if (!isMounted || !serverState || typeof serverState !== 'object') return;
@@ -441,15 +481,57 @@ export default function App() {
         const serverUpdatedAt = Number(serverState.updatedAt || 0);
         const localUpdatedAt = Number(safeGetLocalStorage('sh_miracle_store_updated_at') || '0');
 
-        if (!localUpdatedAt || serverUpdatedAt >= localUpdatedAt) {
+        // Only apply server state if local has no timestamp yet OR server is strictly newer (never clobber same timestamp!)
+        if (!localUpdatedAt || serverUpdatedAt > localUpdatedAt) {
           if (Array.isArray(serverState.soapsList) && serverState.soapsList.length > 0) {
-            setSoapsList(sanitizeSoapList(serverState.soapsList));
+            const hydratedSoaps = sanitizeSoapList(serverState.soapsList).map((s) =>
+              s.imageUrl?.startsWith('idb://')
+                ? {
+                    ...s,
+                    imageUrl: resolveIdbUrl(
+                      s.imageUrl,
+                      `soap_${s.id}`,
+                      getLockedProductImageUrl(s.slug) || getLockedProductImageUrl(s.id)
+                    ),
+                  }
+                : s
+            );
+            setSoapsList(hydratedSoaps);
           }
           if (Array.isArray(serverState.miracleList) && serverState.miracleList.length > 0) {
-            setMiracleList(sanitizeMiracleList(serverState.miracleList));
+            const hydratedMiracles = sanitizeMiracleList(serverState.miracleList).map((m) =>
+              m.imageUrl?.startsWith('idb://')
+                ? {
+                    ...m,
+                    imageUrl: resolveIdbUrl(m.imageUrl, `miracle_${m.id}`, getLockedProductImageUrl(m.id)),
+                  }
+                : m
+            );
+            setMiracleList(hydratedMiracles);
           }
           if (serverState.siteConfig && typeof serverState.siteConfig === 'object') {
-            setSiteConfig(sanitizeSiteConfig(serverState.siteConfig));
+            const cleanSite = sanitizeSiteConfig(serverState.siteConfig);
+            setSiteConfig({
+              ...cleanSite,
+              logoImageUrl: cleanSite.logoImageUrl?.startsWith('idb://')
+                ? storedImages['site_logoImg'] || LOCKED_BRAND_LOGO_IMAGE
+                : cleanSite.logoImageUrl,
+              heroBgImageUrl: cleanSite.heroBgImageUrl?.startsWith('idb://')
+                ? storedImages['site_heroBg'] || LOCKED_SITE_IMAGES.heroBgImageUrl
+                : cleanSite.heroBgImageUrl,
+              topRightPromo: {
+                ...cleanSite.topRightPromo,
+                imageUrl: cleanSite.topRightPromo.imageUrl?.startsWith('idb://')
+                  ? storedImages['site_topPromo'] || LOCKED_SITE_IMAGES.topRightPromoImageUrl
+                  : cleanSite.topRightPromo.imageUrl,
+              },
+              bottomRightPromo: {
+                ...cleanSite.bottomRightPromo,
+                imageUrl: cleanSite.bottomRightPromo.imageUrl?.startsWith('idb://')
+                  ? storedImages['site_bottomPromo'] || LOCKED_SITE_IMAGES.bottomRightPromoImageUrl
+                  : cleanSite.bottomRightPromo.imageUrl,
+              },
+            });
           }
           if (Array.isArray(serverState.customCategories) && serverState.customCategories.length > 0) {
             setCustomCategories(serverState.customCategories);
@@ -477,7 +559,7 @@ export default function App() {
     };
   }, []);
 
-  // Persist soaps & miracle products cleanly (storing large Data URL images in IndexedDB to avoid 5MB quota limits)
+  // Persist soaps & miracle products cleanly (keeping compact Data URLs inline and offloading larger ones to IndexedDB)
   useEffect(() => {
     let cancelled = false;
     async function persistSoapsSafely() {
@@ -486,16 +568,21 @@ export default function App() {
           const dbKey = `soap_${s.id}`;
           if (s.imageUrl?.startsWith('data:image/')) {
             await saveProductImageToDB(dbKey, s.imageUrl);
-            return { ...s, imageUrl: `idb://${dbKey}` };
-          }
-          if (s.imageUrl && !s.imageUrl.startsWith('idb://')) {
-            await deleteProductImageFromDB(dbKey);
+            if (s.imageUrl.length > 65000) {
+              return { ...s, imageUrl: `idb://${dbKey}` };
+            }
           }
           return s;
         })
       );
       if (!cancelled) {
-        safeSetLocalStorage('sufi_soaps_custom', JSON.stringify(compactSoaps));
+        const savedOk = safeSetLocalStorage('sufi_soaps_custom', JSON.stringify(compactSoaps));
+        if (!savedOk) {
+          const idbFallback = compactSoaps.map((s) =>
+            s.imageUrl?.startsWith('data:image/') ? { ...s, imageUrl: `idb://soap_${s.id}` } : s
+          );
+          safeSetLocalStorage('sufi_soaps_custom', JSON.stringify(idbFallback));
+        }
       }
     }
     persistSoapsSafely();
@@ -512,16 +599,21 @@ export default function App() {
           const dbKey = `miracle_${m.id}`;
           if (m.imageUrl?.startsWith('data:image/')) {
             await saveProductImageToDB(dbKey, m.imageUrl);
-            return { ...m, imageUrl: `idb://${dbKey}` };
-          }
-          if (m.imageUrl && !m.imageUrl.startsWith('idb://')) {
-            await deleteProductImageFromDB(dbKey);
+            if (m.imageUrl.length > 65000) {
+              return { ...m, imageUrl: `idb://${dbKey}` };
+            }
           }
           return m;
         })
       );
       if (!cancelled) {
-        safeSetLocalStorage('sh_miracle_custom', JSON.stringify(compactMiracles));
+        const savedOk = safeSetLocalStorage('sh_miracle_custom', JSON.stringify(compactMiracles));
+        if (!savedOk) {
+          const idbFallback = compactMiracles.map((m) =>
+            m.imageUrl?.startsWith('data:image/') ? { ...m, imageUrl: `idb://miracle_${m.id}` } : m
+          );
+          safeSetLocalStorage('sh_miracle_custom', JSON.stringify(idbFallback));
+        }
       }
     }
     persistMiraclesSafely();
@@ -617,7 +709,7 @@ export default function App() {
     }
   };
 
-  // Monitor Firebase Auth State (Google Customers for checkout + optional password-provider Firestore admin sync)
+  // Monitor Firebase Auth State (Google Customers for checkout + Authorized Owner/Password Team Firestore sync)
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
@@ -625,7 +717,10 @@ export default function App() {
         syncUserProfileToFirestore(user).catch(() => {});
         const isPasswordProvider =
           user.providerData?.some((p) => p.providerId === 'password') ?? false;
-        if (isPasswordProvider) {
+        const isOwnerGoogle =
+          (user.email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL &&
+          (user.providerData?.some((p) => p.providerId === 'google.com') ?? false);
+        if (isPasswordProvider || isOwnerGoogle) {
           const ok = await verifyAdminAccess(user);
           setFirebasePasswordAdminVerified(ok);
         } else {
@@ -806,12 +901,17 @@ export default function App() {
       });
     }
 
+    const currentFbUser = auth.currentUser;
+    const isPasswordFbUser =
+      currentFbUser?.providerData?.some((p) => p.providerId === 'password') ?? false;
+    const isOwnerGoogleFbUser =
+      Boolean(currentFbUser?.emailVerified) &&
+      (currentFbUser?.email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL &&
+      (currentFbUser?.providerData?.some((p) => p.providerId === 'google.com' || p.providerId === 'password') ?? false);
+
     const canWriteFirestore =
       firebasePasswordAdminVerified ||
-      Boolean(
-        auth.currentUser?.emailVerified &&
-          auth.currentUser?.providerData?.some((p) => p.providerId === 'password')
-      );
+      Boolean(currentFbUser?.emailVerified && (isPasswordFbUser || isOwnerGoogleFbUser));
 
     if (canWriteFirestore) {
       saveStoreStateToFirestore(
@@ -826,7 +926,7 @@ export default function App() {
         },
         activeToken
       ).catch(() => {
-        // Offline or non-Firebase-password write ignored cleanly
+        // Offline or non-authorized Firestore write ignored cleanly
       });
     }
   };
@@ -983,12 +1083,14 @@ export default function App() {
   };
 
   const handleDeleteSoap = (soapId: number) => {
+    deleteProductImageFromDB(`soap_${soapId}`);
     const nextSoaps = latestStoreRef.current.soapsList.filter((s) => s.id !== soapId);
     setSoapsList(nextSoaps);
     syncStoreStateToServer({ soapsList: nextSoaps });
   };
 
   const handleDeleteMiracleProduct = (id: string) => {
+    deleteProductImageFromDB(`miracle_${id}`);
     const nextMiracles = latestStoreRef.current.miracleList.filter((m) => m.id !== id);
     setMiracleList(nextMiracles);
     syncStoreStateToServer({ miracleList: nextMiracles });
@@ -1639,10 +1741,13 @@ export default function App() {
         onClose={() => setIsAdminLoginOpen(false)}
         onAuthenticated={(session) => {
           setAdminSession(session);
-          if (
-            auth.currentUser?.emailVerified &&
-            auth.currentUser?.providerData?.some((p) => p.providerId === 'password')
-          ) {
+          const curUser = auth.currentUser;
+          const isPwd = curUser?.providerData?.some((p) => p.providerId === 'password') ?? false;
+          const isOwnerGoogle =
+            Boolean(curUser?.emailVerified) &&
+            (curUser?.email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL &&
+            (curUser?.providerData?.some((p) => p.providerId === 'google.com') ?? false);
+          if (curUser?.emailVerified && (isPwd || isOwnerGoogle)) {
             setFirebasePasswordAdminVerified(true);
           }
           setIsAdminLoginOpen(false);

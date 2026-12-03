@@ -13,11 +13,13 @@ import {
   Unsubscribe,
 } from 'firebase/firestore';
 import { User } from 'firebase/auth';
-import { db, auth, handleFirestoreError, OperationType } from '../firebase';
+import { db, auth, AUTHORIZED_ADMIN_EMAIL, handleFirestoreError, OperationType } from '../firebase';
 import { SoapVariant, StoreCategoryItem } from '../data/soaps';
 import { MiracleProduct } from '../data/shMiracleProducts';
 import { SiteConfig } from '../data/siteConfig';
 import { getLockedProductImageUrl, LOCKED_BRAND_LOGO_IMAGE, LOCKED_SITE_IMAGES } from './productImages';
+import { loadProductImageFromDB } from './imageStorage';
+import { fetchRemoteOrUploadUrlAsCompactDataUrl, shrinkDataUrlForFirestore } from './imageCompression';
 
 export interface OrderItemRecord {
   productId: string;
@@ -172,48 +174,39 @@ export function formatFirestoreDateTime(createdAt: any, createdAtMs?: number): s
   return 'Just now';
 }
 
-// Ensure oversized inline data:image/ URLs are uploaded to /uploads/ or kept safely within Firestore limits
+// Resolve idb:// or /uploads/ references and compress large Data URLs so user-uploaded images are NEVER stripped to defaults
 async function ensureFirestoreSafeUrl(
   rawUrl?: string,
   fallbackUrl?: string,
-  keyHint = 'img',
-  adminToken?: string
+  keyHint = 'img'
 ): Promise<string> {
-  const trimmed = typeof rawUrl === 'string' ? rawUrl.trim() : '';
-  if (!trimmed || trimmed.startsWith('blob:') || trimmed.startsWith('idb://')) {
+  let trimmed = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+  if (!trimmed || trimmed.startsWith('blob:')) {
     return fallbackUrl || '';
   }
+
+  if (trimmed.startsWith('idb://')) {
+    const dbKey = trimmed.slice(6);
+    const recovered = await loadProductImageFromDB(dbKey);
+    if (recovered && recovered.startsWith('data:image/')) {
+      trimmed = recovered;
+    } else {
+      return fallbackUrl || '';
+    }
+  }
+
+  if (trimmed.startsWith('/uploads/')) {
+    const rescued = await fetchRemoteOrUploadUrlAsCompactDataUrl(trimmed, keyHint);
+    if (rescued) {
+      return rescued;
+    }
+    return fallbackUrl || '';
+  }
+
   if (trimmed.startsWith('data:image/')) {
-    if (trimmed.length < 18000) {
-      return trimmed;
-    }
-    if (adminToken && adminToken !== 'firebase-static') {
-      try {
-        const headers: Record<string, string> = {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${adminToken}`,
-        };
-        const res = await fetch('/api/upload-image', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ dataUrl: trimmed, key: keyHint }),
-        });
-        const isJson = (res.headers.get('content-type') || '').toLowerCase().includes('application/json');
-        if (res.ok && isJson) {
-          const json = await res.json();
-          if (json?.url && !String(json.url).startsWith('data:')) {
-            return String(json.url);
-          }
-        }
-      } catch {
-        // fall through cleanly
-      }
-    }
-    if (trimmed.length < 90000) {
-      return trimmed;
-    }
-    return fallbackUrl || '';
+    return await shrinkDataUrlForFirestore(trimmed, keyHint);
   }
+
   return trimmed;
 }
 
@@ -239,16 +232,21 @@ export async function syncUserProfileToFirestore(user: User): Promise<void> {
 
 export async function saveStoreStateToFirestore(
   payload: PersistedStorePayload,
-  adminToken?: string
+  _adminToken?: string
 ): Promise<void> {
   const user = auth.currentUser;
   const isPasswordAuth = user?.providerData?.some((p) => p.providerId === 'password') ?? false;
-  if (!user || !user.emailVerified || !isPasswordAuth) return;
+  const isBootstrappedOwner =
+    Boolean(user?.emailVerified) &&
+    (user?.email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL &&
+    Boolean(user?.providerData?.some((p) => p.providerId === 'password' || p.providerId === 'google.com'));
+
+  if (!user || !user.emailVerified || (!isPasswordAuth && !isBootstrappedOwner)) return;
 
   const safeSoaps = await Promise.all(
     (payload.soapsList || []).slice(0, 200).map(async (s) => {
       const locked = getLockedProductImageUrl(s.slug) || getLockedProductImageUrl(s.id);
-      const safeImg = await ensureFirestoreSafeUrl(s.imageUrl, locked, `prod_${s.slug || s.id}`, adminToken);
+      const safeImg = await ensureFirestoreSafeUrl(s.imageUrl, locked, `prod_${s.slug || s.id}`);
       return {
         ...s,
         imageUrl: safeImg || s.imageUrl || '',
@@ -259,7 +257,7 @@ export async function saveStoreStateToFirestore(
   const safeMiracles = await Promise.all(
     (payload.miracleList || []).slice(0, 100).map(async (m) => {
       const locked = getLockedProductImageUrl(m.id);
-      const safeImg = await ensureFirestoreSafeUrl(m.imageUrl, locked, `prod_${m.id}`, adminToken);
+      const safeImg = await ensureFirestoreSafeUrl(m.imageUrl, locked, `prod_${m.id}`);
       return {
         ...m,
         imageUrl: safeImg || m.imageUrl || '',
@@ -272,22 +270,19 @@ export async function saveStoreStateToFirestore(
     logoImageUrl: await ensureFirestoreSafeUrl(
       payload.siteConfig.logoImageUrl,
       LOCKED_BRAND_LOGO_IMAGE,
-      'site_logo',
-      adminToken
+      'site_logo'
     ),
     heroBgImageUrl: await ensureFirestoreSafeUrl(
       payload.siteConfig.heroBgImageUrl,
       LOCKED_SITE_IMAGES.heroBgImageUrl,
-      'site_hero',
-      adminToken
+      'site_hero'
     ),
     topRightPromo: {
       ...payload.siteConfig.topRightPromo,
       imageUrl: await ensureFirestoreSafeUrl(
         payload.siteConfig.topRightPromo?.imageUrl,
         LOCKED_SITE_IMAGES.topRightPromoImageUrl,
-        'site_top_promo',
-        adminToken
+        'site_top_promo'
       ),
     },
     bottomRightPromo: {
@@ -295,24 +290,54 @@ export async function saveStoreStateToFirestore(
       imageUrl: await ensureFirestoreSafeUrl(
         payload.siteConfig.bottomRightPromo?.imageUrl,
         LOCKED_SITE_IMAGES.bottomRightPromoImageUrl,
-        'site_bottom_promo',
-        adminToken
+        'site_bottom_promo'
       ),
     },
   };
 
+  let docBody = {
+    soapsList: safeSoaps,
+    miracleList: safeMiracles,
+    customCategories: (payload.customCategories || []).slice(0, 60),
+    siteConfig: safeSite,
+    shopNumber: String(payload.shopNumber || '03301285975').slice(0, 30),
+    shopEmail: String(payload.shopEmail || 'sufinatural1@gmail.com').slice(0, 120),
+    updatedAt: Number(payload.updatedAt || Date.now()),
+    updatedBy: user.uid,
+  };
+
+  // Guard against Firestore's 1MB document limit by tightening oversized inline images rather than dropping them
+  if (JSON.stringify(docBody).length > 900000) {
+    const tightSoaps = await Promise.all(
+      docBody.soapsList.map(async (s) =>
+        s.imageUrl?.startsWith('data:image/') && s.imageUrl.length > 26000
+          ? { ...s, imageUrl: await shrinkDataUrlForFirestore(s.imageUrl, 'prod', 24000, 320) }
+          : s
+      )
+    );
+    const tightMiracles = await Promise.all(
+      docBody.miracleList.map(async (m) =>
+        m.imageUrl?.startsWith('data:image/') && m.imageUrl.length > 26000
+          ? { ...m, imageUrl: await shrinkDataUrlForFirestore(m.imageUrl, 'prod', 24000, 320) }
+          : m
+      )
+    );
+    docBody = {
+      ...docBody,
+      soapsList: tightSoaps,
+      miracleList: tightMiracles,
+      siteConfig: {
+        ...docBody.siteConfig,
+        heroBgImageUrl: docBody.siteConfig.heroBgImageUrl?.startsWith('data:image/')
+          ? await shrinkDataUrlForFirestore(docBody.siteConfig.heroBgImageUrl, 'site_hero', 36000, 600)
+          : docBody.siteConfig.heroBgImageUrl,
+      },
+    };
+  }
+
   const docPath = 'store/public';
   try {
-    await setDoc(doc(db, 'store', 'public'), {
-      soapsList: safeSoaps,
-      miracleList: safeMiracles,
-      customCategories: (payload.customCategories || []).slice(0, 60),
-      siteConfig: safeSite,
-      shopNumber: String(payload.shopNumber || '03301285975').slice(0, 30),
-      shopEmail: String(payload.shopEmail || 'sufinatural1@gmail.com').slice(0, 120),
-      updatedAt: Number(payload.updatedAt || Date.now()),
-      updatedBy: user.uid,
-    });
+    await setDoc(doc(db, 'store', 'public'), docBody);
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, docPath);
   }

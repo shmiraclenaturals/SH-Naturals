@@ -38,13 +38,17 @@ service cloud.firestore {
 
     function isBootstrappedAdmin() {
       return isVerifiedUser() &&
-        isPasswordProvider() &&
-        request.auth.token.email == 'alijang6629@gmail.com';
+        request.auth.token.email == 'alijang6629@gmail.com' &&
+        request.auth.token.firebase.sign_in_provider in ['password', 'google.com'];
+    }
+
+    function isAuthorizedAdminProvider() {
+      return isPasswordProvider() || isBootstrappedAdmin();
     }
 
     function hasAdminDoc() {
       return isVerifiedUser() &&
-        isPasswordProvider() &&
+        isAuthorizedAdminProvider() &&
         exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
@@ -211,12 +215,12 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(userId);
     }
 
-    // 5. Authorized Admin / Manager / Viewer Registry (Zero Self-Escalation, Password Auth Only)
+    // 5. Authorized Admin / Manager / Viewer Registry (Zero Self-Escalation)
     match /admins/{adminId} {
-      allow get: if isValidId(adminId) && (isPasswordProvider() && isOwner(adminId) || isAnyTeamMember());
+      allow get: if isValidId(adminId) && ((isAuthorizedAdminProvider() && isOwner(adminId)) || isAnyTeamMember());
       allow list: if isAnyTeamMember();
       allow create: if isValidId(adminId) &&
-        isPasswordProvider() &&
+        isAuthorizedAdminProvider() &&
         isValidAdminMember(incoming()) &&
         incoming().createdAt == request.time &&
         ((isBootstrappedAdmin() && isOwner(adminId)) || (isAdmin() && incoming().role in ['manager', 'viewer']));
