@@ -66,17 +66,17 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
   return (
     <div className="space-y-6 pb-12">
       {/* Top CMS Section Switcher */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-[#F0D6C4] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-lg font-bold text-[#0E1E25]">
+          <h2 className="font-display text-lg font-bold text-[#231109]">
             ویب سائٹ کسٹمائزر (Website & Theme CMS)
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-[#7D5A4A] mt-0.5">
             لوگو، کلر تھیم، ہیرو بینر، آفر کارڈز اور فوٹر نمبر یہاں سے براہِ راست تبدیل کریں
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-[#F8FAFC] p-1 rounded-xl border border-slate-200">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-[#FFF9F5] p-1 rounded-xl border border-[#F0D6C4]">
           {subTabs.map((t) => {
             const Icon = t.icon;
             const active = cmsTab === t.id;
@@ -86,10 +86,10 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                 type="button"
                 onClick={() => setCmsTab(t.id)}
                 className={`min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
-                  active ? 'bg-[#0E1E25] text-white' : 'text-slate-600 hover:text-[#0E1E25]'
+                  active ? 'bg-[#231109] text-white' : 'text-[#5C3D2E] hover:text-[#231109]'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${active ? 'text-[#00AD9F]' : 'text-slate-400'}`} />
+                <Icon className={`w-3.5 h-3.5 ${active ? 'text-[#EA580C]' : 'text-[#9A7563]'}`} />
                 <span>{t.label}</span>
               </button>
             );
@@ -101,15 +101,15 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
       {cmsTab === 'branding' && (
         <div className="space-y-6">
           {/* Theme Color Picker */}
-          <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div className="bg-white rounded-xl border border-[#F0D6C4] p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#0E1E25]">
+                <h3 className="font-display text-sm font-bold text-[#231109]">
                   Theme Color Presets (ویب سائٹ تھیم کلر)
                 </h3>
-                <p className="text-xs text-slate-500">ایک کلک میں پوری ویب سائٹ کا پرائمری اور ایکسنٹ رنگ منتخب کریں</p>
+                <p className="text-xs text-[#7D5A4A]">ایک کلک میں پوری ویب سائٹ کا پرائمری اور ایکسنٹ رنگ منتخب کریں</p>
               </div>
-              <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-[#F8FAFC] text-xs font-semibold cursor-pointer">
+              <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-semibold cursor-pointer">
                 <span>Custom Primary:</span>
                 <input
                   type="color"
@@ -133,8 +133,8 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                     }}
                     className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
                       isSelected
-                        ? 'border-[#00AD9F] bg-[#00AD9F]/5 ring-1 ring-[#00AD9F]'
-                        : 'border-slate-200 bg-white hover:border-slate-300'
+                        ? 'border-[#EA580C] bg-[#EA580C]/5 ring-1 ring-[#EA580C]'
+                        : 'border-[#F0D6C4] bg-white hover:border-[#E6C4AE]'
                     }`}
                   >
                     <div className="flex -space-x-1.5 shrink-0">
@@ -147,7 +147,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                         style={{ backgroundColor: preset.accent }}
                       />
                     </div>
-                    <span className="text-xs font-semibold text-[#0E1E25] leading-snug">{preset.name}</span>
+                    <span className="text-xs font-semibold text-[#231109] leading-snug">{preset.name}</span>
                   </button>
                 );
               })}
@@ -155,14 +155,14 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
           </div>
 
           {/* Store Identity & Logo Studio */}
-          <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
-            <h3 className="font-display text-sm font-bold text-[#0E1E25] border-b border-slate-100 pb-3">
+          <div className="bg-white rounded-xl border border-[#F0D6C4] p-5 sm:p-6 space-y-5">
+            <h3 className="font-display text-sm font-bold text-[#231109] border-b border-[#F5E2D4] pb-3">
               Store Name, Logo & Top Announcement Bar
             </h3>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* Logo Box + Upload */}
-              <div className="lg:col-span-4 bg-[#F8FAFC] border border-slate-200 rounded-xl p-5 flex flex-col items-center justify-center space-y-4">
+              <div className="lg:col-span-4 bg-[#FFF9F5] border border-[#F0D6C4] rounded-xl p-5 flex flex-col items-center justify-center space-y-4">
                 <div
                   className={`${
                     siteConfig.logoSize === 'sm'
@@ -176,7 +176,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                       : siteConfig.logoShape === 'square'
                       ? 'rounded-none'
                       : 'rounded-2xl'
-                  } flex items-center justify-center text-white font-bold overflow-hidden border border-slate-200 shadow-xs`}
+                  } flex items-center justify-center text-white font-bold overflow-hidden border border-[#F0D6C4] shadow-xs`}
                   style={{ backgroundColor: siteConfig.logoBgColor || primaryColor }}
                 >
                   {siteConfig.logoDisplayMode === 'text' ? (
@@ -204,8 +204,8 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 w-full">
-                  <label className="flex-1 min-h-[40px] px-3 py-2 rounded-lg bg-[#0E1E25] hover:bg-slate-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
-                    <Camera className="w-3.5 h-3.5 text-[#00AD9F]" />
+                  <label className="flex-1 min-h-[40px] px-3 py-2 rounded-lg bg-[#2A1208] hover:bg-[#3B190B] text-white font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <Camera className="w-3.5 h-3.5 text-orange-300" />
                     <span>Upload Logo</span>
                     <input
                       type="file"
@@ -232,11 +232,11 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                         logoSize: 'md',
                         logoText: 'SH',
                         logoSubBadgeText: 'e',
-                        logoBgColor: '#064E3B',
+                        logoBgColor: '#9A3412',
                       });
                       showToast('لوگو اصلی حالت میں بحال ہو گیا!');
                     }}
-                    className="min-h-[40px] px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                    className="min-h-[40px] px-3 py-2 rounded-lg border border-[#F0D6C4] bg-white hover:bg-[#FFF9F5] text-[#5C3D2E] text-xs font-semibold flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset</span>
@@ -255,8 +255,8 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                       title={preset.name}
                       className={`w-8 h-8 rounded-lg overflow-hidden border cursor-pointer ${
                         siteConfig.logoImageUrl === preset.url
-                          ? 'border-[#00AD9F] ring-2 ring-[#00AD9F]/30'
-                          : 'border-slate-300'
+                          ? 'border-[#EA580C] ring-2 ring-[#EA580C]/30'
+                          : 'border-[#E6C4AE]'
                       }`}
                     >
                       <img src={preset.url} alt={preset.name} className="w-full h-full object-cover" />
@@ -269,18 +269,18 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
               <div className="lg:col-span-8 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                    <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                       Store Name (ویب سائٹ کا نام)
                     </label>
                     <input
                       type="text"
                       value={siteConfig.storeName}
                       onChange={(e) => updateSite({ storeName: e.target.value })}
-                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white text-sm font-bold text-[#0E1E25] focus:outline-none focus:border-[#00AD9F]"
+                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-sm font-bold text-[#231109] focus:outline-none focus:border-[#EA580C]"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                    <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                       Store Tagline (سب ٹائٹل)
                     </label>
                     <input
@@ -292,14 +292,14 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                           storeTaglineUr: e.target.value,
                         })
                       }
-                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-[#00AD9F]"
+                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-xs font-medium text-[#231109] focus:outline-none focus:border-[#EA580C]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                    <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                       Top Announcement Bar Text
                     </label>
                     <input
@@ -311,11 +311,11 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                           topBarAnnouncementUr: e.target.value,
                         })
                       }
-                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs"
+                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                    <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                       Delivery Location Text
                     </label>
                     <input
@@ -327,13 +327,13 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                           deliveryLocationTextUr: e.target.value,
                         })
                       }
-                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs"
+                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                  <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                     Custom Logo URL
                   </label>
                   <input
@@ -350,17 +350,17 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                       })
                     }
                     placeholder="https://... or /uploads/..."
-                    className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs font-mono"
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-mono"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
-                  <div className="inline-flex bg-[#F8FAFC] border border-slate-200 rounded-lg p-1">
+                  <div className="inline-flex bg-[#FFF9F5] border border-[#F0D6C4] rounded-lg p-1">
                     <button
                       type="button"
                       onClick={() => updateSite({ logoDisplayMode: 'image' })}
                       className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer ${
-                        siteConfig.logoDisplayMode !== 'text' ? 'bg-[#0E1E25] text-white' : 'text-slate-600'
+                        siteConfig.logoDisplayMode !== 'text' ? 'bg-[#231109] text-white' : 'text-[#5C3D2E]'
                       }`}
                     >
                       Image
@@ -369,21 +369,21 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                       type="button"
                       onClick={() => updateSite({ logoDisplayMode: 'text' })}
                       className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer ${
-                        siteConfig.logoDisplayMode === 'text' ? 'bg-[#0E1E25] text-white' : 'text-slate-600'
+                        siteConfig.logoDisplayMode === 'text' ? 'bg-[#231109] text-white' : 'text-[#5C3D2E]'
                       }`}
                     >
                       Monogram
                     </button>
                   </div>
 
-                  <div className="inline-flex bg-[#F8FAFC] border border-slate-200 rounded-lg p-1">
+                  <div className="inline-flex bg-[#FFF9F5] border border-[#F0D6C4] rounded-lg p-1">
                     {(['rounded', 'circle', 'square'] as const).map((shape) => (
                       <button
                         key={shape}
                         type="button"
                         onClick={() => updateSite({ logoShape: shape })}
                         className={`px-2.5 py-1 rounded-md font-semibold capitalize cursor-pointer ${
-                          (siteConfig.logoShape || 'rounded') === shape ? 'bg-[#0E1E25] text-white' : 'text-slate-600'
+                          (siteConfig.logoShape || 'rounded') === shape ? 'bg-[#231109] text-white' : 'text-[#5C3D2E]'
                         }`}
                       >
                         {shape}
@@ -391,14 +391,14 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                     ))}
                   </div>
 
-                  <div className="inline-flex bg-[#F8FAFC] border border-slate-200 rounded-lg p-1">
+                  <div className="inline-flex bg-[#FFF9F5] border border-[#F0D6C4] rounded-lg p-1">
                     {(['sm', 'md', 'lg'] as const).map((sz) => (
                       <button
                         key={sz}
                         type="button"
                         onClick={() => updateSite({ logoSize: sz })}
                         className={`px-2.5 py-1 rounded-md font-semibold uppercase cursor-pointer ${
-                          (siteConfig.logoSize || 'md') === sz ? 'bg-[#0E1E25] text-white' : 'text-slate-600'
+                          (siteConfig.logoSize || 'md') === sz ? 'bg-[#231109] text-white' : 'text-[#5C3D2E]'
                         }`}
                       >
                         {sz}
@@ -406,8 +406,8 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                     ))}
                   </div>
 
-                  <label className="inline-flex items-center gap-1.5 bg-[#F8FAFC] border border-slate-200 rounded-lg px-2.5 py-1 cursor-pointer">
-                    <span className="text-slate-600 font-semibold">Logo BG</span>
+                  <label className="inline-flex items-center gap-1.5 bg-[#FFF9F5] border border-[#F0D6C4] rounded-lg px-2.5 py-1 cursor-pointer">
+                    <span className="text-[#5C3D2E] font-semibold">Logo BG</span>
                     <input
                       type="color"
                       value={siteConfig.logoBgColor || primaryColor}
@@ -425,15 +425,15 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
       {/* SUB-TAB 2: HERO & PROMOS */}
       {cmsTab === 'hero-promos' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div className="bg-white rounded-xl border border-[#F0D6C4] p-5 sm:p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F5E2D4] pb-4">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#0E1E25]">
+                <h3 className="font-display text-sm font-bold text-[#231109]">
                   Main Hero Banner (ہیرو بینر)
                 </h3>
-                <p className="text-xs text-slate-500">اسٹور کے فرنٹ پیج کی بڑی سرخی اور بیک گراؤنڈ امیج</p>
+                <p className="text-xs text-[#7D5A4A]">اسٹور کے فرنٹ پیج کی بڑی سرخی اور بیک گراؤنڈ امیج</p>
               </div>
-              <label className="min-h-[40px] px-4 py-2 rounded-xl bg-[#00AD9F] hover:bg-[#059688] text-[#0E1E25] font-bold text-xs flex items-center gap-2 cursor-pointer">
+              <label className="min-h-[40px] px-4 py-2 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white font-bold text-xs flex items-center gap-2 cursor-pointer transition-colors">
                 <Camera className="w-4 h-4" />
                 <span>Upload Hero Image</span>
                 <input
@@ -454,7 +454,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <div className="lg:col-span-4 space-y-3">
-                <div className="aspect-[16/10] rounded-xl overflow-hidden border border-slate-200 bg-[#0E1E25]">
+                <div className="aspect-[16/10] rounded-xl overflow-hidden border border-[#F0D6C4] bg-[#231109]">
                   <img
                     src={siteConfig.heroBgImageUrl}
                     alt="Hero preview"
@@ -462,44 +462,44 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-500 block mb-1">Hero Badge</label>
+                  <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">Hero Badge</label>
                   <input
                     type="text"
                     value={siteConfig.heroBadgeEn}
                     onChange={(e) =>
                       updateSite({ heroBadgeEn: e.target.value, heroBadgeUr: e.target.value })
                     }
-                    className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs font-semibold"
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-semibold"
                   />
                 </div>
               </div>
 
               <div className="lg:col-span-8 space-y-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Hero Headline</label>
+                  <label className="text-xs font-semibold text-[#5C3D2E] block mb-1">Hero Headline</label>
                   <textarea
                     rows={2}
                     value={siteConfig.heroTitleEn}
                     onChange={(e) =>
                       updateSite({ heroTitleEn: e.target.value, heroTitleUr: e.target.value })
                     }
-                    className="w-full p-3 rounded-xl border border-slate-200 bg-[#F8FAFC] text-sm font-bold text-[#0E1E25]"
+                    className="w-full p-3 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-sm font-bold text-[#231109]"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Hero Subtitle</label>
+                  <label className="text-xs font-semibold text-[#5C3D2E] block mb-1">Hero Subtitle</label>
                   <textarea
                     rows={2}
                     value={siteConfig.heroSubtitleEn}
                     onChange={(e) =>
                       updateSite({ heroSubtitleEn: e.target.value, heroSubtitleUr: e.target.value })
                     }
-                    className="w-full p-3 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs text-slate-700"
+                    className="w-full p-3 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs text-[#5C3D2E]"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 block mb-1">Primary Button Label</label>
+                    <label className="text-xs font-semibold text-[#5C3D2E] block mb-1">Primary Button Label</label>
                     <input
                       type="text"
                       value={siteConfig.heroPrimaryBtnEn}
@@ -509,11 +509,11 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                           heroPrimaryBtnUr: e.target.value,
                         })
                       }
-                      className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs font-semibold"
+                      className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-semibold"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 block mb-1">Soaps Catalog Heading</label>
+                    <label className="text-xs font-semibold text-[#5C3D2E] block mb-1">Soaps Catalog Heading</label>
                     <input
                       type="text"
                       value={siteConfig.soapsSectionHeadingEn}
@@ -523,7 +523,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                           soapsSectionHeadingUr: e.target.value,
                         })
                       }
-                      className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs font-semibold"
+                      className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-semibold"
                     />
                   </div>
                 </div>
@@ -539,11 +539,11 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
             ]).map((card) => {
               const promo = siteConfig[card.key];
               return (
-                <div key={card.key} className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h4 className="font-display text-sm font-bold text-[#0E1E25]">{card.title}</h4>
-                    <label className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#0E1E25] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                      <Camera className="w-3.5 h-3.5 text-[#00AD9F]" />
+                <div key={card.key} className="bg-white rounded-xl border border-[#F0D6C4] p-5 space-y-3">
+                  <div className="flex items-center justify-between border-b border-[#F5E2D4] pb-3">
+                    <h4 className="font-display text-sm font-bold text-[#231109]">{card.title}</h4>
+                    <label className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#231109] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                      <Camera className="w-3.5 h-3.5 text-[#EA580C]" />
                       <span>Photo</span>
                       <input
                         type="file"
@@ -569,7 +569,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                         updateSite({ [card.key]: { ...promo, badgeEn: e.target.value, badgeUr: e.target.value } })
                       }
                       placeholder="Badge"
-                      className="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8FAFC] text-xs font-semibold"
+                      className="px-3 py-2 rounded-lg border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-semibold"
                     />
                     <input
                       type="text"
@@ -578,7 +578,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                         updateSite({ [card.key]: { ...promo, priceText: e.target.value } })
                       }
                       placeholder="Price tag"
-                      className="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8FAFC] text-xs font-mono font-bold"
+                      className="px-3 py-2 rounded-lg border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-mono font-bold"
                     />
                   </div>
                   <input
@@ -588,7 +588,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                       updateSite({ [card.key]: { ...promo, titleEn: e.target.value, titleUr: e.target.value } })
                     }
                     placeholder="Title"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-[#F8FAFC] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-lg border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-bold"
                   />
                   <input
                     type="text"
@@ -597,7 +597,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                       updateSite({ [card.key]: { ...promo, subtitleEn: e.target.value, subtitleUr: e.target.value } })
                     }
                     placeholder="Subtitle"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-[#F8FAFC] text-xs"
+                    className="w-full px-3 py-2 rounded-lg border border-[#F0D6C4] bg-[#FFF9F5] text-xs"
                   />
                 </div>
               );
@@ -609,14 +609,14 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
       {/* SUB-TAB 3: TRUST BADGES & MID BANNERS */}
       {cmsTab === 'banners-trust' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4">
-            <h3 className="font-display text-sm font-bold text-[#0E1E25]">
+          <div className="bg-white rounded-xl border border-[#F0D6C4] p-5 sm:p-6 space-y-4">
+            <h3 className="font-display text-sm font-bold text-[#231109]">
               4 Service Guarantee Badges
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {siteConfig.trustBadges.map((badge, idx) => (
-                <div key={idx} className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#0E1E25] text-[#00AD9F] flex items-center justify-center">
+                <div key={idx} className="p-3.5 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4] space-y-2">
+                  <div className="w-8 h-8 rounded-lg bg-[#231109] text-[#EA580C] flex items-center justify-center">
                     {idx === 0 ? (
                       <Truck className="w-4 h-4" />
                     ) : idx === 1 ? (
@@ -635,7 +635,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                       updated[idx] = { ...updated[idx], titleEn: e.target.value, titleUr: e.target.value };
                       updateSite({ trustBadges: updated });
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold text-xs text-[#0E1E25]"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#F0D6C4] bg-white font-bold text-xs text-[#231109]"
                   />
                   <input
                     type="text"
@@ -645,22 +645,22 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                       updated[idx] = { ...updated[idx], subtitle: e.target.value };
                       updateSite({ trustBadges: updated });
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] text-slate-600"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#F0D6C4] bg-white text-[11px] text-[#5C3D2E]"
                   />
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4">
-            <h3 className="font-display text-sm font-bold text-[#0E1E25]">
+          <div className="bg-white rounded-xl border border-[#F0D6C4] p-5 sm:p-6 space-y-4">
+            <h3 className="font-display text-sm font-bold text-[#231109]">
               3 Mid-Page Promotional Banners
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {siteConfig.midBanners.map((banner, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-2.5">
+                <div key={idx} className="p-4 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4] space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono font-bold text-slate-400">BANNER 0{idx + 1}</span>
+                    <span className="text-[11px] font-mono font-bold text-[#9A7563]">BANNER 0{idx + 1}</span>
                     <input
                       type="text"
                       value={banner.badge}
@@ -669,7 +669,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                         updated[idx] = { ...updated[idx], badge: e.target.value };
                         updateSite({ midBanners: updated });
                       }}
-                      className="w-28 px-2 py-1 rounded border border-slate-200 bg-white text-[11px] font-bold"
+                      className="w-28 px-2 py-1 rounded border border-[#F0D6C4] bg-white text-[11px] font-bold"
                     />
                   </div>
                   <input
@@ -680,7 +680,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                       updated[idx] = { ...updated[idx], title: e.target.value };
                       updateSite({ midBanners: updated });
                     }}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-bold text-[#0E1E25]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#F0D6C4] bg-white text-xs font-bold text-[#231109]"
                   />
                   <input
                     type="text"
@@ -690,7 +690,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                       updated[idx] = { ...updated[idx], subtitle: e.target.value };
                       updateSite({ midBanners: updated });
                     }}
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-600"
+                    className="w-full px-3 py-1.5 rounded-lg border border-[#F0D6C4] bg-white text-xs text-[#5C3D2E]"
                   />
                   <input
                     type="text"
@@ -700,7 +700,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                       updated[idx] = { ...updated[idx], priceText: e.target.value };
                       updateSite({ midBanners: updated });
                     }}
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono font-bold text-[#008C80]"
+                    className="w-full px-3 py-1.5 rounded-lg border border-[#F0D6C4] bg-white text-xs font-mono font-bold text-[#C2410C]"
                   />
                 </div>
               ))}
@@ -711,28 +711,28 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
 
       {/* SUB-TAB 4: FOOTER & CONTACT */}
       {cmsTab === 'footer' && (
-        <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
-          <h3 className="font-display text-sm font-bold text-[#0E1E25] border-b border-slate-100 pb-3">
+        <div className="bg-white rounded-xl border border-[#F0D6C4] p-5 sm:p-6 space-y-5">
+          <h3 className="font-display text-sm font-bold text-[#231109] border-b border-[#F5E2D4] pb-3">
             Footer Contact, Store Address & Copyright
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                 Primary WhatsApp Helpline Number
               </label>
               <div className="relative">
-                <PhoneCall className="w-4 h-4 text-[#00AD9F] absolute left-3 top-1/2 -translate-y-1/2" />
+                <PhoneCall className="w-4 h-4 text-[#EA580C] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={shopNumber}
                   onChange={(e) => onUpdateShopNumber && onUpdateShopNumber(e.target.value)}
-                  className="w-full min-h-[42px] pl-10 pr-3 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] font-mono text-sm font-bold"
+                  className="w-full min-h-[42px] pl-10 pr-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] font-mono text-sm font-bold"
                 />
               </div>
-              <p className="text-[11px] text-slate-500 mt-1.5">
+              <p className="text-[11px] text-[#7D5A4A] mt-1.5">
                 Active Store Lines:{' '}
-                <span className="font-mono font-semibold text-[#008C80]">
+                <span className="font-mono font-semibold text-[#C2410C]">
                   {getStoreWhatsAppLines(shopNumber)
                     .map((l) => l.display)
                     .join(' & ')}
@@ -741,22 +741,22 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                 Official Store Email
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#00AD9F] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[#EA580C] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={shopEmail}
                   onChange={(e) => onUpdateShopEmail && onUpdateShopEmail(e.target.value)}
-                  className="w-full min-h-[42px] pl-10 pr-3 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] font-mono text-xs font-semibold"
+                  className="w-full min-h-[42px] pl-10 pr-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] font-mono text-xs font-semibold"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                 Footer Top Banner Headline
               </label>
               <input
@@ -768,27 +768,27 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                     footerBannerTitleUr: e.target.value,
                   })
                 }
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs font-semibold"
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-semibold"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                 Dispatch Location & Hours
               </label>
               <div className="relative">
-                <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <MapPin className="w-4 h-4 text-[#9A7563] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={siteConfig.footerAddress}
                   onChange={(e) => updateSite({ footerAddress: e.target.value })}
-                  className="w-full min-h-[42px] pl-10 pr-3 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs"
+                  className="w-full min-h-[42px] pl-10 pr-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs"
                 />
               </div>
             </div>
 
             <div className="md:col-span-2">
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                 Footer Brand Description
               </label>
               <textarea
@@ -800,22 +800,22 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                     footerAboutUr: e.target.value,
                   })
                 }
-                className="w-full p-3 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs text-slate-700"
+                className="w-full p-3 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs text-[#5C3D2E]"
               />
             </div>
 
             {/* Official Social Media Accounts (TikTok, Instagram, Facebook) */}
-            <div className="md:col-span-2 bg-[#F8FAFC] rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div className="md:col-span-2 bg-[#FFF9F5] rounded-xl border border-[#F0D6C4] p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0D6C4] pb-3">
                 <div>
-                  <h4 className="font-display text-sm font-bold text-[#0E1E25]">
+                  <h4 className="font-display text-sm font-bold text-[#231109]">
                     Official Social Media Accounts (سوشل میڈیا لنکس)
                   </h4>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-[11px] text-[#7D5A4A] mt-0.5">
                     اپنا TikTok، Instagram اور Facebook لنک یا @username درج کریں — ویب سائٹ کے تمام بٹن خودکار اپڈیٹ ہو جائیں گے
                   </p>
                 </div>
-                <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-[#0E1E25] text-[#00AD9F]">
+                <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-[#231109] text-[#EA580C]">
                   3 Channels Connected
                 </span>
               </div>
@@ -836,13 +836,13 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                       : 'https://www.facebook.com/shmiraclenaturals';
 
                   return (
-                    <div key={profile.id} className="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+                    <div key={profile.id} className="bg-white rounded-xl border border-[#F0D6C4] p-3.5 space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${profile.badgeClass}`}>
                             <SocialPlatformIcon platform={profile.id} className="w-3.5 h-3.5" />
                           </span>
-                          <span className="text-xs font-bold text-[#0E1E25]">
+                          <span className="text-xs font-bold text-[#231109]">
                             {profile.labelEn} ({profile.labelUr})
                           </span>
                         </div>
@@ -850,7 +850,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                             profile.isConfigured
                               ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-slate-100 text-slate-500'
+                              : 'bg-[#FFF1E6] text-[#7D5A4A]'
                           }`}
                         >
                           {profile.isConfigured ? 'Linked ✓' : 'Default'}
@@ -862,18 +862,18 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                         value={siteConfig[fieldKey] || ''}
                         onChange={(e) => updateSite({ [fieldKey]: e.target.value })}
                         placeholder={placeholder}
-                        className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-slate-200 focus:border-[#00AD9F] focus:outline-none bg-[#F8FAFC] text-xs font-mono text-slate-800"
+                        className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-[#F0D6C4] focus:border-[#EA580C] focus:outline-none bg-[#FFF9F5] text-xs font-mono text-[#231109]"
                       />
 
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-slate-400 truncate max-w-[160px] font-mono">
+                        <span className="text-[#9A7563] truncate max-w-[160px] font-mono">
                           {profile.href}
                         </span>
                         <a
                           href={profile.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-bold text-[#008C80] hover:text-[#0E1E25] shrink-0"
+                          className="inline-flex items-center gap-1 font-bold text-[#C2410C] hover:text-[#231109] shrink-0"
                         >
                           <span>Test</span>
                           <ExternalLink className="w-3 h-3" />
@@ -886,14 +886,14 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                 Copyright Notice
               </label>
               <input
                 type="text"
                 value={siteConfig.footerCopyright}
                 onChange={(e) => updateSite({ footerCopyright: e.target.value })}
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs"
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs"
               />
             </div>
 
@@ -901,7 +901,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
               <button
                 type="button"
                 onClick={onSaveAndExit}
-                className="w-full min-h-[42px] rounded-xl bg-[#00AD9F] hover:bg-[#059688] text-[#0E1E25] font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[42px] rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <Save className="w-4 h-4" />
                 <span>تبدیلیاں محفوظ کریں اور سٹور دیکھیں</span>

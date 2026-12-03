@@ -191,23 +191,23 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-6 pb-16">
       {/* Top Action Header */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white border border-[#F0D6C4] rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           {onCancel && (
             <button
               type="button"
               onClick={onCancel}
-              className="min-h-[40px] px-3.5 py-2 rounded-lg border border-slate-200 hover:border-slate-300 bg-[#F8FAFC] text-slate-700 hover:text-[#0E1E25] text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[40px] px-3.5 py-2 rounded-lg border border-[#F0D6C4] hover:border-[#E6C4AE] bg-[#FFF9F5] text-[#5C3D2E] hover:text-[#231109] text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>تمام پروڈکٹس (All Products)</span>
             </button>
           )}
           <div>
-            <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00AD9F] block">
+            <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#C2410C] block">
               {mode === 'edit' ? 'Product Studio · Edit' : 'Product Studio · Create'}
             </span>
-            <h1 className="font-display text-lg sm:text-xl font-bold text-[#0E1E25]">
+            <h1 className="font-display text-lg sm:text-xl font-bold text-[#231109]">
               {mode === 'edit' ? 'پروڈکٹ ایڈٹ کریں (Edit Product)' : 'نیا پروڈکٹ پبلش کریں (New Product)'}
             </h1>
           </div>
@@ -218,7 +218,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
             <button
               type="button"
               onClick={onCloseAdmin}
-              className="min-h-[40px] px-3.5 py-2 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[40px] px-3.5 py-2 rounded-lg border border-[#F0D6C4] text-[#5C3D2E] hover:text-[#231109] hover:bg-[#FFF9F5] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               <span>Close Console</span>
@@ -226,7 +226,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
           )}
           <button
             type="submit"
-            className="min-h-[40px] px-5 py-2 rounded-lg bg-[#00AD9F] hover:bg-[#059688] text-[#0E1E25] font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-colors shadow-2xs"
+            className="min-h-[40px] px-5 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-colors shadow-2xs"
           >
             <Save className="w-4 h-4" />
             <span>{mode === 'edit' ? 'اپڈیٹ محفوظ کریں (Update)' : 'پبلش کریں (Publish)'}</span>
@@ -239,10 +239,10 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
         {/* Left Main Editor (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
           {/* Card 1: Titles & Permalink */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+          <div className="bg-white border border-[#F0D6C4] rounded-xl p-5 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                   Product Title (English)
                 </label>
                 <input
@@ -258,12 +258,12 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                     }
                   }}
                   placeholder="e.g. Neem & Aloe Vera Acne Soap"
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white text-sm font-semibold text-[#0E1E25] focus:outline-none focus:border-[#00AD9F]"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-sm font-semibold text-[#231109] focus:outline-none focus:border-[#EA580C]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                   پروڈکٹ کا نام (Urdu)
                 </label>
                 <input
@@ -272,30 +272,30 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                   value={values.nameUrdu}
                   onChange={(e) => setValues({ ...values, nameUrdu: e.target.value })}
                   placeholder="مثلاً: نیم اور ایلوویرا صابن"
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white text-sm font-bold text-[#0E1E25] font-urdu focus:outline-none focus:border-[#00AD9F]"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-sm font-bold text-[#231109] font-urdu focus:outline-none focus:border-[#EA580C]"
                 />
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400">URL Slug:</span>
-              <span className="font-mono text-slate-700 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F5E2D4] text-xs text-[#7D5A4A]">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#9A7563]">URL Slug:</span>
+              <span className="font-mono text-[#5C3D2E] bg-[#FFF9F5] border border-[#F0D6C4] px-2.5 py-1 rounded-lg">
                 /product/
                 {isEditingSlug ? (
                   <input
                     type="text"
                     value={customSlug}
                     onChange={(e) => setCustomSlug(e.target.value)}
-                    className="ml-1 px-1.5 py-0.5 bg-white border border-[#00AD9F] rounded text-xs text-slate-900 focus:outline-none"
+                    className="ml-1 px-1.5 py-0.5 bg-white border border-[#EA580C] rounded text-xs text-[#231109] focus:outline-none"
                   />
                 ) : (
-                  <strong className="text-[#0E1E25]">{customSlug}</strong>
+                  <strong className="text-[#231109]">{customSlug}</strong>
                 )}
               </span>
               <button
                 type="button"
                 onClick={() => setIsEditingSlug(!isEditingSlug)}
-                className="px-2.5 py-1 text-xs font-semibold text-[#008C80] hover:text-[#0E1E25] border border-slate-200 rounded-lg bg-white cursor-pointer"
+                className="px-2.5 py-1 text-xs font-semibold text-[#C2410C] hover:text-[#231109] border border-[#F0D6C4] rounded-lg bg-white cursor-pointer"
               >
                 {isEditingSlug ? 'Apply Slug' : 'Edit Slug'}
               </button>
@@ -303,23 +303,23 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
           </div>
 
           {/* Card 2: Descriptions & Benefits */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="bg-white border border-[#F0D6C4] rounded-xl p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#F5E2D4] pb-3">
               <div>
-                <h2 className="font-display text-sm font-bold text-[#0E1E25]">
+                <h2 className="font-display text-sm font-bold text-[#231109]">
                   پروڈکٹ کی تفصیل اور فوائد (Descriptions & Botanical Benefits)
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[#7D5A4A] mt-0.5">
                   کسٹمرز کو پروڈکٹ پیج پر واضح اردو اور انگلش تفصیل نظر آئے گی
                 </p>
               </div>
-              <span className="text-[11px] font-mono tabular-nums text-slate-400">
+              <span className="text-[11px] font-mono tabular-nums text-[#9A7563]">
                 {(values.benefitUrdu + ' ' + values.benefitEnglish).trim().split(/\s+/).filter(Boolean).length} words
               </span>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                 اردو تفصیل اور فوائد (Urdu Description)
               </label>
               <textarea
@@ -328,12 +328,12 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                 value={values.benefitUrdu}
                 onChange={(e) => setValues({ ...values, benefitUrdu: e.target.value })}
                 placeholder="یہاں پروڈکٹ کے تمام قدرتی فوائد، اجزاء اور طریقہ استعمال اردو میں لکھیں..."
-                className="w-full min-h-[130px] p-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white text-sm text-[#0E1E25] leading-relaxed font-urdu focus:outline-none focus:border-[#00AD9F] resize-y"
+                className="w-full min-h-[130px] p-3.5 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-sm text-[#231109] leading-relaxed font-urdu focus:outline-none focus:border-[#EA580C] resize-y"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                 English Description & Key Benefits
               </label>
               <textarea
@@ -341,22 +341,22 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                 value={values.benefitEnglish}
                 onChange={(e) => setValues({ ...values, benefitEnglish: e.target.value })}
                 placeholder="Describe natural ingredients, skin benefits, and usage instructions in English..."
-                className="w-full min-h-[115px] p-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white text-sm text-[#0E1E25] leading-relaxed focus:outline-none focus:border-[#00AD9F] resize-y"
+                className="w-full min-h-[115px] p-3.5 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-sm text-[#231109] leading-relaxed focus:outline-none focus:border-[#EA580C] resize-y"
               />
             </div>
           </div>
 
           {/* Card 3: Structured Product Data Tabs */}
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-[#F8FAFC]">
-              <h2 className="font-display text-sm font-bold text-[#0E1E25]">
+          <div className="bg-white border border-[#F0D6C4] rounded-xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#F0D6C4] flex items-center justify-between bg-[#FFF9F5]">
+              <h2 className="font-display text-sm font-bold text-[#231109]">
                 Pricing, Inventory & Specifications
               </h2>
-              <span className="text-[11px] font-mono text-slate-500">PKR Store Currency</span>
+              <span className="text-[11px] font-mono text-[#7D5A4A]">PKR Store Currency</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 min-h-[260px]">
-              <div className="md:col-span-4 bg-[#F8FAFC] border-b md:border-b-0 md:border-r border-slate-200 p-2 flex md:flex-col gap-1 overflow-x-auto no-scrollbar">
+              <div className="md:col-span-4 bg-[#FFF9F5] border-b md:border-b-0 md:border-r border-[#F0D6C4] p-2 flex md:flex-col gap-1 overflow-x-auto no-scrollbar">
                 {dataTabs.map((tab) => {
                   const Icon = tab.icon;
                   const active = productDataTab === tab.id;
@@ -367,11 +367,11 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                       onClick={() => setProductDataTab(tab.id)}
                       className={`px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-2 whitespace-nowrap cursor-pointer transition-colors ${
                         active
-                          ? 'bg-[#0E1E25] text-white'
-                          : 'text-slate-600 hover:bg-slate-200/60 hover:text-slate-900'
+                          ? 'bg-[#2A1208] text-white'
+                          : 'text-[#5C3D2E] hover:bg-[#FFF1E6] hover:text-[#231109]'
                       }`}
                     >
-                      <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#00AD9F]' : 'text-slate-400'}`} />
+                      <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-orange-300' : 'text-[#9A7563]'}`} />
                       <span>{tab.label}</span>
                     </button>
                   );
@@ -383,7 +383,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                        <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                           Regular Price (₨ PKR)
                         </label>
                         <input
@@ -398,12 +398,12 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                               pricePkr: prev.salePricePkr && prev.salePricePkr > 0 ? prev.salePricePkr : reg,
                             }));
                           }}
-                          className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] font-mono font-bold tabular-nums text-sm text-[#0E1E25] focus:outline-none focus:border-[#00AD9F]"
+                          className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] font-mono font-bold tabular-nums text-sm text-[#231109] focus:outline-none focus:border-[#EA580C]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                        <label className="text-xs font-semibold text-[#5C3D2E] block mb-1.5">
                           Sale Price (₨ PKR — Optional)
                         </label>
                         <input
@@ -419,7 +419,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                             }));
                           }}
                           placeholder="Leave blank if no discount"
-                          className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] font-mono font-bold tabular-nums text-sm text-[#008C80] focus:outline-none focus:border-[#00AD9F]"
+                          className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] font-mono font-bold tabular-nums text-sm text-[#C2410C] focus:outline-none focus:border-[#EA580C]"
                         />
                       </div>
                     </div>
@@ -436,8 +436,8 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                         Sale price (₨{salePrice}) should be strictly lower than Regular price (₨{regPrice}).
                       </div>
                     ) : (
-                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-                        Active storefront checkout price: <strong className="font-mono tabular-nums text-[#0E1E25]">Rs. {regPrice.toLocaleString()}</strong>
+                      <div className="p-3 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4] text-xs text-[#5C3D2E]">
+                        Active storefront checkout price: <strong className="font-mono tabular-nums text-[#231109]">Rs. {regPrice.toLocaleString()}</strong>
                       </div>
                     )}
                   </div>
@@ -446,47 +446,47 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                 {productDataTab === 'inventory' && (
                   <div className="space-y-4 text-xs">
                     <div>
-                      <label className="font-semibold text-slate-700 block mb-1.5">Product SKU</label>
+                      <label className="font-semibold text-[#5C3D2E] block mb-1.5">Product SKU</label>
                       <input
                         type="text"
                         value={sku}
                         onChange={(e) => setSku(e.target.value)}
-                        className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 font-mono text-sm"
+                        className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4] font-mono text-sm"
                       />
                     </div>
 
-                    <label className="flex items-center gap-2.5 cursor-pointer text-slate-700 font-medium">
+                    <label className="flex items-center gap-2.5 cursor-pointer text-[#5C3D2E] font-medium">
                       <input
                         type="checkbox"
                         checked={manageStock}
                         onChange={(e) => setManageStock(e.target.checked)}
-                        className="w-4 h-4 accent-[#00AD9F]"
+                        className="w-4 h-4 accent-[#EA580C]"
                       />
                       <span>Track unit stock quantity</span>
                     </label>
 
                     {manageStock && (
                       <div>
-                        <label className="font-semibold text-slate-700 block mb-1.5">Available Units</label>
+                        <label className="font-semibold text-[#5C3D2E] block mb-1.5">Available Units</label>
                         <input
                           type="number"
                           value={stockQty}
                           onChange={(e) => setStockQty(Number(e.target.value))}
-                          className="w-36 min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 font-mono font-bold tabular-nums"
+                          className="w-36 min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4] font-mono font-bold tabular-nums"
                         />
                       </div>
                     )}
 
                     <div>
-                      <label className="font-semibold text-slate-700 block mb-1.5">Stock Availability</label>
-                      <div className="inline-flex rounded-xl border border-slate-200 p-1 bg-[#F8FAFC]">
+                      <label className="font-semibold text-[#5C3D2E] block mb-1.5">Stock Availability</label>
+                      <div className="inline-flex rounded-xl border border-[#F0D6C4] p-1 bg-[#FFF9F5]">
                         <button
                           type="button"
                           onClick={() => setStockStatus('instock')}
                           className={`px-4 py-2 rounded-lg text-xs font-bold cursor-pointer ${
                             stockStatus === 'instock'
-                              ? 'bg-[#0E1E25] text-white'
-                              : 'text-slate-600 hover:text-slate-900'
+                              ? 'bg-[#2A1208] text-white'
+                              : 'text-[#5C3D2E] hover:text-[#231109]'
                           }`}
                         >
                           In Stock (دستیاب)
@@ -497,7 +497,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                           className={`px-4 py-2 rounded-lg text-xs font-bold cursor-pointer ${
                             stockStatus === 'outofstock'
                               ? 'bg-rose-600 text-white'
-                              : 'text-slate-600 hover:text-slate-900'
+                              : 'text-[#5C3D2E] hover:text-[#231109]'
                           }`}
                         >
                           Out of Stock (ختم)
@@ -510,18 +510,18 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                 {productDataTab === 'shipping' && (
                   <div className="space-y-4 text-xs">
                     <div>
-                      <label className="font-semibold text-slate-700 block mb-1.5">Pack Size / Weight</label>
+                      <label className="font-semibold text-[#5C3D2E] block mb-1.5">Pack Size / Weight</label>
                       <input
                         type="text"
                         value={values.sizeOrWeight}
                         onChange={(e) => setValues({ ...values, sizeOrWeight: e.target.value })}
                         placeholder="e.g. 100g Bar or 250ml"
-                        className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                        className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4] text-sm"
                       />
                     </div>
                     <div>
-                      <label className="font-semibold text-slate-700 block mb-1.5">Courier Class</label>
-                      <select className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs font-medium">
+                      <label className="font-semibold text-[#5C3D2E] block mb-1.5">Courier Class</label>
+                      <select className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-medium">
                         <option>Pakistan Nationwide COD (TCS / Leopards / Trax)</option>
                         <option>Same-Day Express Karachi Dispatch</option>
                       </select>
@@ -532,7 +532,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                 {productDataTab === 'attributes' && (
                   <div className="space-y-3 text-xs">
                     {customFields.map((cf, index) => (
-                      <div key={cf.id} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-3 rounded-xl bg-[#F8FAFC] border border-slate-200">
+                      <div key={cf.id} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-3 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4]">
                         <input
                           type="text"
                           value={cf.name}
@@ -541,7 +541,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                             updated[index] = { ...updated[index], name: e.target.value };
                             setCustomFields(updated);
                           }}
-                          className="sm:col-span-5 px-2.5 py-2 rounded-lg border border-slate-200 bg-white font-semibold"
+                          className="sm:col-span-5 px-2.5 py-2 rounded-lg border border-[#F0D6C4] bg-white font-semibold"
                         />
                         <input
                           type="text"
@@ -551,7 +551,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                             updated[index] = { ...updated[index], value: e.target.value };
                             setCustomFields(updated);
                           }}
-                          className="sm:col-span-6 px-2.5 py-2 rounded-lg border border-slate-200 bg-white"
+                          className="sm:col-span-6 px-2.5 py-2 rounded-lg border border-[#F0D6C4] bg-white"
                         />
                         <button
                           type="button"
@@ -568,14 +568,14 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                         value={newCfName}
                         onChange={(e) => setNewCfName(e.target.value)}
                         placeholder="Attribute label"
-                        className="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                        className="sm:col-span-5 px-3 py-2 rounded-xl border border-[#F0D6C4] text-xs"
                       />
                       <input
                         type="text"
                         value={newCfValue}
                         onChange={(e) => setNewCfValue(e.target.value)}
                         placeholder="Value"
-                        className="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                        className="sm:col-span-5 px-3 py-2 rounded-xl border border-[#F0D6C4] text-xs"
                       />
                       <button
                         type="button"
@@ -588,7 +588,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                           setNewCfName('');
                           setNewCfValue('');
                         }}
-                        className="sm:col-span-2 px-3 py-2 rounded-xl bg-[#0E1E25] text-white font-semibold text-xs cursor-pointer"
+                        className="sm:col-span-2 px-3 py-2 rounded-xl bg-[#2A1208] text-white font-semibold text-xs cursor-pointer"
                       >
                         Add
                       </button>
@@ -599,20 +599,20 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                 {productDataTab === 'linked' && (
                   <div className="space-y-3 text-xs">
                     <div>
-                      <label className="font-semibold text-slate-700 block mb-1">Recommended Pairing</label>
+                      <label className="font-semibold text-[#5C3D2E] block mb-1">Recommended Pairing</label>
                       <input
                         type="text"
                         defaultValue="SH Miracle Herbal Hair Oil"
-                        className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200"
+                        className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4]"
                       />
                     </div>
                     <div>
-                      <label className="font-semibold text-slate-700 block mb-1">Storefront Badge Text</label>
+                      <label className="font-semibold text-[#5C3D2E] block mb-1">Storefront Badge Text</label>
                       <input
                         type="text"
                         value={values.badge}
                         onChange={(e) => setValues({ ...values, badge: e.target.value })}
-                        className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200"
+                        className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4]"
                       />
                     </div>
                   </div>
@@ -621,20 +621,20 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                 {productDataTab === 'advanced' && (
                   <div className="space-y-3 text-xs">
                     <div>
-                      <label className="font-semibold text-slate-700 block mb-1">Tags (comma separated)</label>
+                      <label className="font-semibold text-[#5C3D2E] block mb-1">Tags (comma separated)</label>
                       <div className="flex items-center gap-2">
                         <input
                           type="text"
                           value={values.tags}
                           onChange={(e) => setValues({ ...values, tags: e.target.value })}
-                          className="flex-1 min-h-[42px] px-3 py-2 rounded-xl border border-slate-200"
+                          className="flex-1 min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4]"
                         />
                         <input
                           type="text"
                           value={tagInput}
                           onChange={(e) => setTagInput(e.target.value)}
                           placeholder="+ Tag"
-                          className="w-28 min-h-[42px] px-3 py-2 rounded-xl border border-slate-200"
+                          className="w-28 min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4]"
                         />
                         <button
                           type="button"
@@ -646,7 +646,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                             }));
                             setTagInput('');
                           }}
-                          className="min-h-[42px] px-3 rounded-xl bg-slate-100 border border-slate-200 font-semibold cursor-pointer"
+                          className="min-h-[42px] px-3 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4] text-[#231109] font-semibold cursor-pointer"
                         >
                           Add
                         </button>
@@ -662,13 +662,13 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
         {/* Right Publish, Image & Category Sidebar (4 cols) */}
         <div className="lg:col-span-4 space-y-6">
           {/* Product Featured Image */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+          <div className="bg-white border border-[#F0D6C4] rounded-xl p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-sm font-bold text-[#0E1E25]">
+              <h2 className="font-display text-sm font-bold text-[#231109]">
                 Product Image (تصویر)
               </h2>
               {values.imageUrl && (
-                <span className="text-[11px] font-semibold text-[#008C80] flex items-center gap-1">
+                <span className="text-[11px] font-semibold text-[#C2410C] flex items-center gap-1">
                   <Check className="w-3.5 h-3.5" /> Ready
                 </span>
               )}
@@ -676,7 +676,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
 
             {values.imageUrl ? (
               <div className="space-y-3">
-                <div className="aspect-[4/3] bg-[#F8FAFC] border border-slate-200 rounded-xl overflow-hidden flex items-center justify-center">
+                <div className="aspect-[4/3] bg-[#FFF9F5] border border-[#F0D6C4] rounded-xl overflow-hidden flex items-center justify-center">
                   <img
                     src={getValidProductImageUrl(values.imageUrl, values.category)}
                     alt="Product preview"
@@ -685,8 +685,8 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <label className="min-h-[40px] flex-1 px-3 py-2 rounded-lg bg-[#0E1E25] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-slate-800">
-                    <Camera className="w-3.5 h-3.5 text-[#00AD9F]" />
+                  <label className="min-h-[40px] flex-1 px-3 py-2 rounded-lg bg-[#2A1208] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#3B190B]">
+                    <Camera className="w-3.5 h-3.5 text-orange-300" />
                     <span>Replace Image</span>
                     <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
                   </label>
@@ -700,9 +700,9 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                 </div>
               </div>
             ) : (
-              <label className="w-full h-44 border border-dashed border-slate-300 hover:border-[#00AD9F] bg-[#F8FAFC] rounded-xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors p-4 text-center">
-                <ImageIcon className="w-8 h-8 text-slate-400" />
-                <span className="text-xs font-semibold text-[#0E1E25]">
+              <label className="w-full h-44 border border-dashed border-[#E6C4AE] hover:border-[#EA580C] bg-[#FFF9F5] rounded-xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors p-4 text-center">
+                <ImageIcon className="w-8 h-8 text-[#9A7563]" />
+                <span className="text-xs font-semibold text-[#231109]">
                   تصویر اپلوڈ کریں (Upload JPG / PNG)
                 </span>
                 <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
@@ -710,7 +710,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
             )}
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+              <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">
                 Direct Image URL
               </label>
               <input
@@ -718,19 +718,19 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                 value={values.imageUrl}
                 onChange={(e) => setValues({ ...values, imageUrl: e.target.value })}
                 placeholder="https://... or /uploads/..."
-                className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-slate-200 bg-[#F8FAFC] text-xs font-mono"
+                className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-mono"
               />
             </div>
           </div>
 
           {/* Categories Checklist */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <div className="bg-white border border-[#F0D6C4] rounded-xl p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-sm font-bold text-[#0E1E25]">Category (کیٹیگری)</h2>
+              <h2 className="font-display text-sm font-bold text-[#231109]">Category (کیٹیگری)</h2>
               <button
                 type="button"
                 onClick={() => setShowAddCatInline(!showAddCatInline)}
-                className="text-xs font-semibold text-[#008C80] hover:text-[#0E1E25] flex items-center gap-1 cursor-pointer"
+                className="text-xs font-semibold text-[#C2410C] hover:text-[#231109] flex items-center gap-1 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>New</span>
@@ -738,13 +738,13 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
             </div>
 
             {showAddCatInline && (
-              <div className="p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl space-y-2">
+              <div className="p-3 bg-[#FFF9F5] border border-[#F0D6C4] rounded-xl space-y-2">
                 <input
                   type="text"
                   value={inlineCatNameEn}
                   onChange={(e) => setInlineCatNameEn(e.target.value)}
                   placeholder="English name"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs"
+                  className="w-full px-3 py-2 rounded-lg border border-[#F0D6C4] bg-white text-xs"
                 />
                 <input
                   type="text"
@@ -752,19 +752,19 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                   value={inlineCatNameUr}
                   onChange={(e) => setInlineCatNameUr(e.target.value)}
                   placeholder="اردو نام"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-urdu"
+                  className="w-full px-3 py-2 rounded-lg border border-[#F0D6C4] bg-white text-xs font-urdu"
                 />
                 <button
                   type="button"
                   onClick={handleCreateInlineCategory}
-                  className="w-full py-2 rounded-lg bg-[#0E1E25] text-white text-xs font-semibold cursor-pointer"
+                  className="w-full py-2 rounded-lg bg-[#2A1208] text-white text-xs font-semibold cursor-pointer"
                 >
                   Create Category
                 </button>
               </div>
             )}
 
-            <div className="max-h-56 overflow-y-auto border border-slate-200 rounded-xl p-2 space-y-1 bg-[#F8FAFC]">
+            <div className="max-h-56 overflow-y-auto border border-[#F0D6C4] rounded-xl p-2 space-y-1 bg-[#FFF9F5]">
               {categories.map((cat) => {
                 const isChecked = values.category === cat.id;
                 return (
@@ -772,8 +772,8 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                     key={cat.id}
                     className={`flex items-center gap-2.5 p-2 rounded-lg text-xs cursor-pointer transition-colors ${
                       isChecked
-                        ? 'bg-[#0E1E25] text-white font-semibold'
-                        : 'text-slate-700 hover:bg-white'
+                        ? 'bg-[#2A1208] text-white font-semibold'
+                        : 'text-[#5C3D2E] hover:bg-white'
                     }`}
                   >
                     <input
@@ -781,7 +781,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                       name="wp_product_cat"
                       checked={isChecked}
                       onChange={() => setValues({ ...values, category: cat.id })}
-                      className="accent-[#00AD9F] cursor-pointer"
+                      className="accent-[#EA580C] cursor-pointer"
                     />
                     <span className="truncate">
                       {cat.labelUrdu} ({cat.labelEnglish})
@@ -793,10 +793,10 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
           </div>
 
           {/* Visibility & Delete Meta Box */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-            <div className="flex items-center justify-between text-xs text-slate-600">
-              <span className="flex items-center gap-1.5 font-semibold text-[#0E1E25]">
-                <Eye className="w-4 h-4 text-[#00AD9F]" />
+          <div className="bg-white border border-[#F0D6C4] rounded-xl p-5 space-y-4">
+            <div className="flex items-center justify-between text-xs text-[#5C3D2E]">
+              <span className="flex items-center gap-1.5 font-semibold text-[#231109]">
+                <Eye className="w-4 h-4 text-[#EA580C]" />
                 <span>Storefront Status</span>
               </span>
               <button
@@ -813,7 +813,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
             </div>
 
             {onDelete && (
-              <div className="pt-3 border-t border-slate-100">
+              <div className="pt-3 border-t border-[#F5E2D4]">
                 {!confirmTrash ? (
                   <button
                     type="button"
@@ -835,7 +835,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmTrash(false)}
-                      className="min-h-[40px] px-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold cursor-pointer"
+                      className="min-h-[40px] px-3 rounded-xl border border-[#F0D6C4] text-[#5C3D2E] text-xs font-semibold cursor-pointer"
                     >
                       Cancel
                     </button>

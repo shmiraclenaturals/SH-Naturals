@@ -4,8 +4,10 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signOut,
   sendEmailVerification,
+  sendPasswordResetEmail,
   User,
 } from 'firebase/auth';
 import {
@@ -14,9 +16,14 @@ import {
   getDocFromServer,
   setDoc,
   getDoc,
+  getDocs,
+  collection,
+  updateDoc,
+  deleteDoc,
   serverTimestamp,
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
+import type { AdminRole, TeamMemberInfo } from './utils/adminAuthApi';
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -136,6 +143,23 @@ export async function verifyAdminAccess(user: User | null): Promise<boolean> {
   }
 }
 
+export async function getAdminRoleFromFirestore(uid: string, email: string): Promise<AdminRole> {
+  try {
+    const snap = await getDoc(doc(db, 'admins', uid));
+    if (snap.exists()) {
+      const role = snap.data()?.role;
+      if (role === 'owner' || role === 'manager' || role === 'viewer') return role;
+      if (role === 'admin') return 'owner';
+    }
+  } catch {
+    // Fallback to bootstrapped check
+  }
+  if ((email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL) {
+    return 'owner';
+  }
+  return 'viewer';
+}
+
 export async function signInCustomerWithGoogle(): Promise<User> {
   const result = await signInWithPopup(auth, googleProvider);
   return result.user;
@@ -149,8 +173,20 @@ export async function signInAdminWithEmailPassword(
   return result.user;
 }
 
+export async function createAdminWithEmailPassword(
+  email: string,
+  password: string
+): Promise<User> {
+  const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  return result.user;
+}
+
 export async function sendAdminVerificationEmail(user: User): Promise<void> {
   await sendEmailVerification(user);
+}
+
+export async function sendAdminPasswordResetEmail(email: string): Promise<void> {
+  await sendPasswordResetEmail(auth, email.trim());
 }
 
 export async function signOutFirebaseUser(): Promise<void> {
@@ -161,27 +197,80 @@ export async function createTeamMemberInFirebaseOptional(
   email: string,
   password: string,
   role: 'manager' | 'viewer'
-): Promise<void> {
+): Promise<{ uid?: string; created: boolean }> {
   try {
     const { initializeApp: initSecondaryApp, getApps, deleteApp } = await import('firebase/app');
-    const { getAuth: getSecAuth, createUserWithEmailAndPassword, signOut: signOutSec } = await import('firebase/auth');
+    const { getAuth: getSecAuth, createUserWithEmailAndPassword: createSecUser, signOut: signOutSec } = await import('firebase/auth');
     const existing = getApps().find((a) => a.name === 'TeamInviteWorker');
     const workerApp = existing || initSecondaryApp(firebaseConfig, 'TeamInviteWorker');
     try {
       const workerAuth = getSecAuth(workerApp);
-      const cred = await createUserWithEmailAndPassword(workerAuth, email.trim(), password);
-      if (cred.user?.uid && auth.currentUser) {
-        await setDoc(doc(db, 'admins', cred.user.uid), {
+      const cred = await createSecUser(workerAuth, email.trim(), password);
+      const uid = cred.user?.uid;
+      if (uid && auth.currentUser) {
+        await setDoc(doc(db, 'admins', uid), {
           email: email.trim().toLowerCase(),
           role,
           createdAt: serverTimestamp(),
         }).catch(() => {});
+        await sendEmailVerification(cred.user).catch(() => {});
       }
       await signOutSec(workerAuth).catch(() => {});
+      return { uid, created: Boolean(uid) };
     } finally {
       await deleteApp(workerApp).catch(() => {});
     }
   } catch {
-    // Email/Password may not be enabled in Firebase Console yet; server scrypt auth still handles team invites
+    return { created: false };
   }
+}
+
+export async function listTeamMembersFromFirestore(): Promise<{
+  owner: { email: string; name: string; role: 'owner'; envLocked: boolean };
+  members: TeamMemberInfo[];
+}> {
+  const ownerEmail = auth.currentUser?.email || AUTHORIZED_ADMIN_EMAIL;
+  const members: TeamMemberInfo[] = [];
+  try {
+    const snap = await getDocs(collection(db, 'admins'));
+    snap.docs.forEach((d) => {
+      const data = d.data() as { email?: string; role?: string; createdAt?: any };
+      const r = data.role;
+      const e = (data.email || '').trim();
+      if (r === 'manager' || r === 'viewer') {
+        const createdMs =
+          typeof data.createdAt?.toMillis === 'function' ? data.createdAt.toMillis() : Date.now();
+        members.push({
+          id: d.id,
+          name: e.split('@')[0] || 'Team Member',
+          email: e,
+          role: r,
+          createdAt: createdMs,
+          createdBy: ownerEmail,
+        });
+      }
+    });
+  } catch {
+    // ignore if offline or viewer
+  }
+  return {
+    owner: {
+      email: ownerEmail,
+      name: auth.currentUser?.displayName || 'Store Owner',
+      role: 'owner',
+      envLocked: true,
+    },
+    members,
+  };
+}
+
+export async function updateAdminMemberRoleInFirestore(
+  uid: string,
+  role: 'manager' | 'viewer'
+): Promise<void> {
+  await updateDoc(doc(db, 'admins', uid), { role });
+}
+
+export async function deleteAdminMemberInFirestore(uid: string): Promise<void> {
+  await deleteDoc(doc(db, 'admins', uid));
 }

@@ -134,9 +134,9 @@ export interface SiteConfig {
 }
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
-  // Theme Colors (Matched to SH Miracle Logo: Deep Forest Emerald, Mint & Gold Glow)
-  primaryColor: '#065F46',
-  accentColor: '#052E24',
+  // Theme Colors (Warm Saffron Burnt Orange & Deep Espresso Cream)
+  primaryColor: '#C2410C',
+  accentColor: '#2A1208',
 
   // 1. Header & Branding
   storeName: 'SH Miracle Naturals',
@@ -148,7 +148,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   logoShape: 'rounded',
   logoSize: 'md',
   logoDisplayMode: 'image',
-  logoBgColor: '#064E3B',
+  logoBgColor: '#9A3412',
   topBarAnnouncementEn: '100% Pure Organic & Handcrafted Herbal Products',
   topBarAnnouncementUr: '100% خالص آرگینک اور قدرتی ہربل مصنوعات',
   topBarPromoBadgeEn: '⚡ Cash On Delivery Nationwide Across Pakistan',
@@ -246,7 +246,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       priceText: 'Order at Rs. 250',
       emoji: '☕',
       targetCategory: 'brightening',
-      bgGradient: 'from-[#EDF6F0] to-white',
+      bgGradient: 'from-[#FFF1E6] to-white',
     },
     {
       badge: '18 Herbs + 15 Oils',
@@ -255,7 +255,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       priceText: 'Order at Rs. 650',
       emoji: '🌿',
       targetCategory: 'oils',
-      bgGradient: 'from-[#042018] to-[#064E3B]',
+      bgGradient: 'from-[#2A1208] to-[#9A3412]',
     },
     {
       badge: 'Royal Care',
@@ -264,7 +264,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       priceText: 'Order at Rs. 260',
       emoji: '🌺',
       targetCategory: 'moisture',
-      bgGradient: 'from-emerald-50 to-white',
+      bgGradient: 'from-orange-50 to-white',
     },
   ],
 

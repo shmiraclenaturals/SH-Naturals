@@ -51,11 +51,11 @@ export const SoapCard: React.FC<SoapCardProps> = ({
   };
 
   return (
-    <article className="bg-white rounded-2xl border border-[#D8EAE0] hover:border-brand transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(6,78,59,0.18)] flex flex-col justify-between overflow-hidden group">
+    <article className="bg-white rounded-2xl border border-[#F0D6C4] hover:border-brand transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(194,65,12,0.18)] flex flex-col justify-between overflow-hidden group">
       {/* Product Image Surface */}
       <div
         onClick={() => onSelect(soap)}
-        className="relative aspect-[4/3] w-full overflow-hidden bg-[#EDF6F0] cursor-pointer border-b border-[#EDF6F0]"
+        className="relative aspect-[4/3] w-full overflow-hidden bg-[#FFF1E6] cursor-pointer border-b border-[#FFF1E6]"
       >
         <img
           src={displayImage}
@@ -74,7 +74,7 @@ export const SoapCard: React.FC<SoapCardProps> = ({
             </span>
           ) : (
             discountPercent > 0 && (
-              <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-wide bg-[#052E24]/92 text-emerald-300 px-2 py-0.5 rounded-md border border-amber-300/35">
+              <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-wide bg-[#2A1208]/92 text-orange-300 px-2 py-0.5 rounded-md border border-amber-300/35">
                 -{discountPercent}%
               </span>
             )
@@ -92,7 +92,7 @@ export const SoapCard: React.FC<SoapCardProps> = ({
             className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors shadow-xs border cursor-pointer ${
               isCompared
                 ? 'bg-brand text-white border-brand'
-                : 'bg-white/92 hover:bg-brand text-[#1E4235] hover:text-white border-[#D8EAE0] backdrop-blur-xs'
+                : 'bg-white/92 hover:bg-brand text-[#5C3D2E] hover:text-white border-[#F0D6C4] backdrop-blur-xs'
             }`}
             title={isUrdu ? 'موازنہ کریں' : 'Compare'}
             aria-label={isUrdu ? 'موازنہ کریں' : 'Compare'}
@@ -106,7 +106,7 @@ export const SoapCard: React.FC<SoapCardProps> = ({
             className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors shadow-xs border cursor-pointer ${
               copied
                 ? 'bg-amber-500 text-white border-amber-500'
-                : 'bg-white/92 hover:bg-[#052E24] text-[#1E4235] hover:text-white border-[#D8EAE0] backdrop-blur-xs'
+                : 'bg-white/92 hover:bg-[#2A1208] text-[#5C3D2E] hover:text-white border-[#F0D6C4] backdrop-blur-xs'
             }`}
             title={copied ? (isUrdu ? 'لنک کاپی ہو گیا!' : 'Link Copied!') : (isUrdu ? 'شیئر کریں' : 'Share Product')}
             aria-label={isUrdu ? 'شیئر کریں' : 'Share Product'}
@@ -120,8 +120,8 @@ export const SoapCard: React.FC<SoapCardProps> = ({
       <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
         <div className="space-y-1.5">
           {/* Plain Metadata Line */}
-          <div className="flex items-center justify-between gap-2 text-[11px] text-[#4E6B60] font-medium tabular-nums">
-            <span className="font-mono text-[#4E6B60]">{soap.weightGrams}g</span>
+          <div className="flex items-center justify-between gap-2 text-[11px] text-[#7D5A4A] font-medium tabular-nums">
+            <span className="font-mono text-[#7D5A4A]">{soap.weightGrams}g</span>
             <span className={soap.inStock !== false ? 'text-brand font-semibold' : 'text-rose-600 font-semibold'}>
               {soap.inStock !== false ? (isUrdu ? 'دستیاب' : 'In Stock') : (isUrdu ? 'اسٹاک ختم' : 'Sold Out')}
             </span>
@@ -130,41 +130,41 @@ export const SoapCard: React.FC<SoapCardProps> = ({
           {/* Product Title */}
           <h3
             onClick={() => onSelect(soap)}
-            className="font-display text-[14px] sm:text-[16px] font-bold text-[#07271D] group-hover:text-brand transition-colors cursor-pointer leading-snug line-clamp-2 sm:line-clamp-1"
+            className="font-display text-[14px] sm:text-[16px] font-bold text-[#231109] group-hover:text-brand transition-colors cursor-pointer leading-snug line-clamp-2 sm:line-clamp-1"
           >
             {isUrdu ? soap.nameUrdu : soap.nameEnglish}
           </h3>
-          <p className="text-[11px] sm:text-xs text-[#4E6B60] font-urdu truncate">
+          <p className="text-[11px] sm:text-xs text-[#7D5A4A] font-urdu truncate">
             {isUrdu ? soap.nameEnglish : soap.nameUrdu}
           </p>
 
           {/* Compact Rating Line */}
           <div className="flex items-center gap-1 pt-0.5 tabular-nums">
             <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
-            <span className="text-[11px] sm:text-xs font-bold text-[#07271D]">{ratingValue.toFixed(1)}</span>
-            <span className="text-[11px] text-[#4E6B60]">· {reviewCount.toLocaleString()}+</span>
+            <span className="text-[11px] sm:text-xs font-bold text-[#231109]">{ratingValue.toFixed(1)}</span>
+            <span className="text-[11px] text-[#7D5A4A]">· {reviewCount.toLocaleString()}+</span>
           </div>
 
           {/* Short Benefit Line */}
-          <p className="hidden sm:line-clamp-2 text-xs text-[#3B574D] leading-relaxed pt-0.5">
+          <p className="hidden sm:line-clamp-2 text-xs text-[#5C3D2E] leading-relaxed pt-0.5">
             {isUrdu ? soap.shortBenefitUrdu : soap.shortBenefitEnglish}
           </p>
         </div>
 
         {/* Pricing + Action Bar */}
-        <div className="pt-2.5 border-t border-[#EDF6F0] space-y-2.5">
+        <div className="pt-2.5 border-t border-[#FFF1E6] space-y-2.5">
           <div className="flex items-baseline justify-between gap-1 tabular-nums">
             <div className="flex items-baseline gap-1.5 flex-wrap">
               <span className="font-sans text-base sm:text-lg font-extrabold text-brand">
                 Rs. {soap.pricePkr}
               </span>
               {regularPrice > soap.pricePkr && (
-                <span className="text-[11px] sm:text-xs text-[#7FA092] line-through font-medium">
+                <span className="text-[11px] sm:text-xs text-[#9A7563] line-through font-medium">
                   Rs. {regularPrice}
                 </span>
               )}
             </div>
-            <span className="hidden sm:inline font-mono text-[10px] font-semibold uppercase tracking-wider text-[#4E6B60]">
+            <span className="hidden sm:inline font-mono text-[10px] font-semibold uppercase tracking-wider text-[#7D5A4A]">
               COD
             </span>
           </div>
@@ -176,9 +176,9 @@ export const SoapCard: React.FC<SoapCardProps> = ({
               onClick={() => onAddToCart(soap)}
               className={`flex-1 min-h-[42px] px-2.5 sm:px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors ${
                 soap.inStock === false
-                  ? 'bg-[#EDF6F0] text-[#7FA092] border border-[#D8EAE0] cursor-not-allowed'
+                  ? 'bg-[#FFF1E6] text-[#9A7563] border border-[#F0D6C4] cursor-not-allowed'
                   : isInCart
-                  ? 'bg-[#052E24] text-white cursor-pointer'
+                  ? 'bg-[#2A1208] text-white cursor-pointer'
                   : 'bg-brand bg-brand-hover text-white cursor-pointer'
               }`}
             >
@@ -186,12 +186,12 @@ export const SoapCard: React.FC<SoapCardProps> = ({
                 <span>{isUrdu ? 'اسٹاک ختم' : 'Unavailable'}</span>
               ) : isInCart ? (
                 <>
-                  <Check className="w-3.5 h-3.5 shrink-0 text-emerald-300" />
+                  <Check className="w-3.5 h-3.5 shrink-0 text-orange-300" />
                   <span>{isUrdu ? 'منتخب شدہ' : 'Selected'}</span>
                 </>
               ) : (
                 <>
-                  <ShoppingBag className="w-3.5 h-3.5 shrink-0 text-emerald-100" />
+                  <ShoppingBag className="w-3.5 h-3.5 shrink-0 text-orange-100" />
                   <span>{isUrdu ? 'آرڈر کریں' : 'Order'}</span>
                 </>
               )}
@@ -200,7 +200,7 @@ export const SoapCard: React.FC<SoapCardProps> = ({
             <button
               type="button"
               onClick={() => onSelect(soap)}
-              className="w-10 min-h-[42px] rounded-xl bg-[#EDF6F0] hover:bg-[#052E24] text-[#07271D] hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              className="w-10 min-h-[42px] rounded-xl bg-[#FFF1E6] hover:bg-[#2A1208] text-[#231109] hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
               title={isUrdu ? 'مکمل تفصیل دیکھیں' : 'View Product Details'}
               aria-label={isUrdu ? 'مکمل تفصیل دیکھیں' : 'View Product Details'}
             >

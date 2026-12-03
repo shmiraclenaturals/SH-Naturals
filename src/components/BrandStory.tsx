@@ -65,8 +65,8 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
   return (
     <section id="miracle-story" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
 
-      {/* 1. SH MIRACLE CRAFT STUDIO (Matched to Logo Forest Emerald, Mint & Gold Accent) */}
-      <div className="bg-[#052E24] bg-obsidian-glow text-white rounded-2xl sm:rounded-3xl border border-[#0E543E] p-5 sm:p-8 space-y-6 shadow-[0_20px_44px_-18px_rgba(4,32,24,0.48)]">
+      {/* 1. SH MIRACLE CRAFT STUDIO (Espresso & Warm Saffron Orange Glow) */}
+      <div className="bg-[#2A1208] bg-obsidian-glow text-white rounded-2xl sm:rounded-3xl border border-[#9A3412]/70 p-5 sm:p-8 space-y-6 shadow-[0_20px_44px_-18px_rgba(42,18,8,0.48)]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pb-6 border-b border-white/12">
           <div className="lg:col-span-7 space-y-3">
             <p className="text-xs font-bold tracking-wide text-amber-300">
@@ -77,7 +77,7 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
                 ? 'SH Miracle برانڈ تعارف اور ویڈیو وائس اوور'
                 : 'Why Every Formulation Carries the Name Miracle'}
             </h2>
-            <p className="text-xs sm:text-sm text-emerald-100/85 leading-relaxed max-w-xl">
+            <p className="text-xs sm:text-sm text-orange-100/85 leading-relaxed max-w-xl">
               {isUrdu
                 ? 'ہماری ہر پروڈکٹ خالص جڑی بوٹیوں اور کولڈ پروسیس طریقے سے تیار کی جاتی ہے۔ پارٹ 1، 2 اور 3 سنیں یا دیکھیں۔'
                 : 'Discover how 18 native botanicals, cold-pressed oils, and steam-distilled hydrosols work together across every handcrafted batch.'}
@@ -89,7 +89,7 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
                 onClick={handleToggleAudio}
                 className={`min-h-[44px] px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-colors cursor-pointer ${
                   isPlaying
-                    ? 'bg-white text-[#052E24]'
+                    ? 'bg-white text-[#2A1208]'
                     : 'bg-brand bg-brand-hover text-white border border-amber-300/35'
                 }`}
               >
@@ -107,7 +107,7 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-amber-300/25 bg-[#042018]">
+            <div className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-amber-300/25 bg-[#1C0D06]">
               <img
                 src={LOCKED_SITE_IMAGES.brandCraftStudioUrl}
                 alt="SH Miracle Naturals Cold-Process Apothecary Studio"
@@ -130,8 +130,8 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
                 onClick={() => setActiveScriptIndex(idx)}
                 className={`cursor-pointer rounded-2xl p-4 transition-colors border flex flex-col justify-between gap-3 ${
                   isActive
-                    ? 'bg-[#064E3B]/80 border-amber-300/75'
-                    : 'bg-white/5 border-white/15 hover:border-emerald-300/45'
+                    ? 'bg-[#9A3412]/70 border-amber-300/75'
+                    : 'bg-white/5 border-white/15 hover:border-orange-300/45'
                 }`}
               >
                 <div>
@@ -139,8 +139,8 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
                     <span className="text-[11px] font-bold text-amber-300">
                       {isUrdu ? `پارٹ 0${script.part} · ${script.badge}` : `Part 0${script.part} · ${script.badge}`}
                     </span>
-                    <span className="font-mono text-[11px] text-emerald-200/80 flex items-center gap-1">
-                      {script.videoUrl && <Video className="w-3.5 h-3.5 text-emerald-300" />}
+                    <span className="font-mono text-[11px] text-orange-200/80 flex items-center gap-1">
+                      {script.videoUrl && <Video className="w-3.5 h-3.5 text-orange-300" />}
                       <span>0{script.part}</span>
                     </span>
                   </div>
@@ -170,17 +170,17 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
                       )}
                     </div>
                   ) : (
-                    <p className="text-xs text-emerald-100/85 leading-relaxed mb-2">
+                    <p className="text-xs text-orange-100/85 leading-relaxed mb-2">
                       {isUrdu ? script.visualUrdu : script.visualEnglish}
                     </p>
                   )}
                 </div>
 
-                <div className="text-xs sm:text-sm bg-[#042018]/80 p-3.5 rounded-xl border border-emerald-400/20">
-                  <span className="text-emerald-300 text-[11px] font-bold block mb-1">
+                <div className="text-xs sm:text-sm bg-[#1C0D06]/80 p-3.5 rounded-xl border border-orange-400/20">
+                  <span className="text-orange-300 text-[11px] font-bold block mb-1">
                     {isUrdu ? script.speaker : 'Narration'}
                   </span>
-                  <p className="text-emerald-50 font-medium leading-relaxed">
+                  <p className="text-orange-50 font-medium leading-relaxed">
                     "{isUrdu ? script.audioUrdu : script.audioEnglish}"
                   </p>
                 </div>
@@ -191,18 +191,18 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
       </div>
 
       {/* 2. BOTANICAL INGREDIENTS MATRIX */}
-      <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#D8EAE0] p-5 sm:p-7 space-y-5 shadow-[0_2px_10px_-4px_rgba(6,78,59,0.06)]">
-        <div className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-[#EDF6F0]">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#F0D6C4] p-5 sm:p-7 space-y-5 shadow-[0_2px_10px_-4px_rgba(194,65,12,0.06)]">
+        <div className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-[#FFF1E6]">
           <div>
             <p className="text-xs font-bold text-brand">
               100% Chemical & Sulfate Free
             </p>
-            <h3 className="font-display text-xl sm:text-2xl font-bold text-[#07271D] flex items-center gap-2 mt-0.5">
+            <h3 className="font-display text-xl sm:text-2xl font-bold text-[#231109] flex items-center gap-2 mt-0.5">
               <Leaf className="w-5 h-5 text-brand" />
               <span>{isUrdu ? 'خالص قدرتی جڑی بوٹیاں اور اجزاء' : 'Pure Botanical Ingredients We Use'}</span>
             </h3>
           </div>
-          <span className="text-xs font-semibold text-[#4E6B60]">
+          <span className="text-xs font-semibold text-[#7D5A4A]">
             Lab Tested · Cold-Pressed
           </span>
         </div>
@@ -219,13 +219,13 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
           ].map((herb, index) => (
             <div
               key={index}
-              className="p-3.5 rounded-xl bg-[#F4FAF6] hover:bg-brand-soft border border-[#D8EAE0] hover:border-brand transition-colors text-center"
+              className="p-3.5 rounded-xl bg-[#FFF9F5] hover:bg-brand-soft border border-[#F0D6C4] hover:border-brand transition-colors text-center"
             >
               <div className="text-2xl mb-1.5" aria-hidden="true">{herb.emoji}</div>
-              <h4 className="font-display font-bold text-xs text-[#07271D]">
+              <h4 className="font-display font-bold text-xs text-[#231109]">
                 {isUrdu ? herb.nameUrdu : herb.nameEn}
               </h4>
-              <p className="text-[11px] text-[#4E6B60] mt-1 line-clamp-2">
+              <p className="text-[11px] text-[#7D5A4A] mt-1 line-clamp-2">
                 {isUrdu ? herb.descUrdu : herb.descEn}
               </p>
             </div>

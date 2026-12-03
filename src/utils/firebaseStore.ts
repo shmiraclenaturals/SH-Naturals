@@ -62,6 +62,63 @@ export interface PersistedStorePayload {
   updatedBy?: string;
 }
 
+export const GUEST_ORDERS_STORAGE_KEY = 'sh_miracle_guest_orders_v1';
+
+export function loadLocalGuestOrders(): CustomerOrder[] {
+  try {
+    const raw = localStorage.getItem(GUEST_ORDERS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveLocalGuestOrder(order: CustomerOrder): void {
+  try {
+    const list = loadLocalGuestOrders();
+    const filtered = list.filter((o) => o.id !== order.id && o.orderNumber !== order.orderNumber);
+    localStorage.setItem(GUEST_ORDERS_STORAGE_KEY, JSON.stringify([order, ...filtered].slice(0, 200)));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function updateLocalGuestOrderStatus(orderId: string, status: OrderStatus): boolean {
+  try {
+    const list = loadLocalGuestOrders();
+    let changed = false;
+    const next = list.map((o) => {
+      if (o.id === orderId || o.orderNumber === orderId) {
+        changed = true;
+        return { ...o, status, updatedAtMs: Date.now() };
+      }
+      return o;
+    });
+    if (changed) {
+      localStorage.setItem(GUEST_ORDERS_STORAGE_KEY, JSON.stringify(next));
+    }
+    return changed;
+  } catch {
+    return false;
+  }
+}
+
+export function deleteLocalGuestOrder(orderId: string): boolean {
+  try {
+    const list = loadLocalGuestOrders();
+    const next = list.filter((o) => o.id !== orderId && o.orderNumber !== orderId);
+    if (next.length !== list.length) {
+      localStorage.setItem(GUEST_ORDERS_STORAGE_KEY, JSON.stringify(next));
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export function getTodayDateKey(): string {
   const now = new Date();
   const y = now.getFullYear();
@@ -115,7 +172,7 @@ export function formatFirestoreDateTime(createdAt: any, createdAtMs?: number): s
   return 'Just now';
 }
 
-// Ensure any oversized inline data:image/ URLs are uploaded to /uploads/ or replaced safely before Firestore 1MB storage
+// Ensure oversized inline data:image/ URLs are uploaded to /uploads/ or kept safely within Firestore limits
 async function ensureFirestoreSafeUrl(
   rawUrl?: string,
   fallbackUrl?: string,
@@ -130,22 +187,30 @@ async function ensureFirestoreSafeUrl(
     if (trimmed.length < 18000) {
       return trimmed;
     }
-    try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
-      const res = await fetch('/api/upload-image', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ dataUrl: trimmed, key: keyHint }),
-      });
-      if (res.ok) {
-        const json = await res.json();
-        if (json?.url && !String(json.url).startsWith('data:')) {
-          return String(json.url);
+    if (adminToken && adminToken !== 'firebase-static') {
+      try {
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        };
+        const res = await fetch('/api/upload-image', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ dataUrl: trimmed, key: keyHint }),
+        });
+        const isJson = (res.headers.get('content-type') || '').toLowerCase().includes('application/json');
+        if (res.ok && isJson) {
+          const json = await res.json();
+          if (json?.url && !String(json.url).startsWith('data:')) {
+            return String(json.url);
+          }
         }
+      } catch {
+        // fall through cleanly
       }
-    } catch {
-      // fall through to fallback
+    }
+    if (trimmed.length < 90000) {
+      return trimmed;
     }
     return fallbackUrl || '';
   }
@@ -254,7 +319,6 @@ export async function saveStoreStateToFirestore(
 }
 
 export async function fetchStoreStateFromFirestore(): Promise<PersistedStorePayload | null> {
-  const docPath = 'store/public';
   try {
     const snap = await getDoc(doc(db, 'store', 'public'));
     if (!snap.exists()) return null;
@@ -296,7 +360,6 @@ export async function placeOrderInFirestore(input: {
   const isVerifiedGoogleUser = Boolean(user && user.emailVerified);
 
   const orderId = `ord-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  const path = `orders/${orderId}`;
   const cleanItems = input.items.slice(0, 50).map((it) => ({
     productId: String(it.productId).slice(0, 64),
     nameEnglish: String(it.nameEnglish).slice(0, 120),
@@ -309,6 +372,7 @@ export async function placeOrderInFirestore(input: {
         : '',
   }));
 
+  const nowMs = Date.now();
   const docData: Record<string, any> = {
     orderNumber: String(input.orderNumber).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32),
     customerUid: isVerifiedGoogleUser ? user!.uid : 'guest',
@@ -359,16 +423,31 @@ export async function placeOrderInFirestore(input: {
         ...docData,
       }),
     });
-    serverOk = res.ok;
+    const isJson = (res.headers.get('content-type') || '').toLowerCase().includes('application/json');
+    serverOk = res.ok && isJson;
   } catch {
-    // ignore if offline
+    // ignore if offline or static CDN
   }
 
   if (!firestoreOk && !serverOk) {
-    if (input.paymentMethod === 'WhatsApp') {
-      return orderId;
-    }
-    handleFirestoreError(new Error('Could not record order'), OperationType.CREATE, path);
+    saveLocalGuestOrder({
+      id: orderId,
+      orderNumber: docData.orderNumber,
+      customerUid: docData.customerUid,
+      customerEmail: docData.customerEmail,
+      customerName: docData.customerName,
+      customerPhone: docData.customerPhone,
+      customerCity: docData.customerCity,
+      customerAddress: docData.customerAddress,
+      specialInstructions: docData.specialInstructions,
+      paymentMethod: input.paymentMethod,
+      status: 'pending',
+      totalAmountPkr: docData.totalAmountPkr,
+      dateKey: docData.dateKey,
+      items: cleanItems,
+      createdAtMs: nowMs,
+      updatedAtMs: nowMs,
+    });
   }
   return orderId;
 }

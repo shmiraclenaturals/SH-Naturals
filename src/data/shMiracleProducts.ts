@@ -1,4 +1,5 @@
 import type { ProductReview } from './soaps';
+import { STUDIO_VISUALS } from '../utils/studioVisuals';
 
 export interface MiracleProduct {
   id: string;
@@ -58,7 +59,7 @@ export const SH_MIRACLE_PRODUCTS: MiracleProduct[] = [
     accentColor: '#15803d',
     bgGradient: 'from-emerald-950/20 via-emerald-900/10 to-amber-950/10',
     popular: true,
-    imageUrl: 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.promoHerbalShampoo
   },
   {
     id: 'miracle-hair-oil',
@@ -89,7 +90,7 @@ export const SH_MIRACLE_PRODUCTS: MiracleProduct[] = [
     accentColor: '#b45309',
     bgGradient: 'from-amber-950/20 via-amber-900/10 to-emerald-950/10',
     popular: true,
-    imageUrl: 'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.miracleHerbalHairOilDrops
   },
   {
     id: 'miracle-rose-water',
@@ -120,7 +121,7 @@ export const SH_MIRACLE_PRODUCTS: MiracleProduct[] = [
     accentColor: '#be123c',
     bgGradient: 'from-rose-950/20 via-rose-900/10 to-amber-950/10',
     popular: true,
-    imageUrl: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.miracleSkincareRosePearlSet
   },
   {
     id: 'miracle-glycerin',
@@ -150,7 +151,7 @@ export const SH_MIRACLE_PRODUCTS: MiracleProduct[] = [
     emoji: '💧',
     accentColor: '#0369a1',
     bgGradient: 'from-sky-950/20 via-sky-900/10 to-emerald-950/10',
-    imageUrl: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.miracleSkincareRosePearlSet
   },
   {
     id: 'miracle-multani-mitti',
@@ -180,7 +181,7 @@ export const SH_MIRACLE_PRODUCTS: MiracleProduct[] = [
     emoji: '🏺',
     accentColor: '#854d0e',
     bgGradient: 'from-amber-950/20 via-stone-900/10 to-emerald-950/10',
-    imageUrl: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapCharcoalClayDetox
   },
   {
     id: 'miracle-coffee-rice-soap',
@@ -211,7 +212,7 @@ export const SH_MIRACLE_PRODUCTS: MiracleProduct[] = [
     accentColor: '#78350f',
     bgGradient: 'from-amber-950/20 via-amber-900/10 to-emerald-950/10',
     popular: true,
-    imageUrl: 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapBrighteningSaffronCoffee
   },
   {
     id: 'miracle-skin-white-soap',
@@ -241,7 +242,7 @@ export const SH_MIRACLE_PRODUCTS: MiracleProduct[] = [
     emoji: '🧼',
     accentColor: '#d97706',
     bgGradient: 'from-amber-950/20 via-amber-800/10 to-emerald-950/10',
-    imageUrl: 'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapCreamyMilkHoney
   },
   {
     id: 'miracle-white-pearl-cream',
@@ -272,7 +273,7 @@ export const SH_MIRACLE_PRODUCTS: MiracleProduct[] = [
     accentColor: '#c026d3',
     bgGradient: 'from-fuchsia-950/20 via-pink-900/10 to-amber-950/10',
     popular: true,
-    imageUrl: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.miracleSkincareRosePearlSet
   }
 ];
 

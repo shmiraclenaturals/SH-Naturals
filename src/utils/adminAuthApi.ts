@@ -22,9 +22,40 @@ export interface AdminAuthStatus {
   claimed: boolean;
   envConfigured: boolean;
   defaultEmail?: string;
+  staticMode?: boolean;
+}
+
+export class BackendUnavailableError extends Error {
+  status: number;
+  constructor(status = 404, message = 'Server API is unavailable in static hosting mode') {
+    super(message);
+    this.name = 'BackendUnavailableError';
+    this.status = status;
+  }
+}
+
+export function isBackendUnavailableError(err: unknown): boolean {
+  if (err instanceof BackendUnavailableError) return true;
+  if (err instanceof TypeError) return true;
+  const msg = err instanceof Error ? err.message : String(err || '');
+  return (
+    msg.includes('(404)') ||
+    msg.includes('Failed to fetch') ||
+    msg.includes('NetworkError')
+  );
 }
 
 async function parseJsonResponse<T>(res: Response): Promise<T> {
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  const isJson = contentType.includes('application/json');
+
+  if (res.status === 404 || res.status === 405 || res.status === 502 || res.status === 503 || !isJson) {
+    throw new BackendUnavailableError(
+      res.status || 404,
+      `Backend API route unavailable (${res.status})`
+    );
+  }
+
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error((data as any)?.error || `Request failed (${res.status})`);
@@ -33,8 +64,20 @@ async function parseJsonResponse<T>(res: Response): Promise<T> {
 }
 
 export async function getAdminAuthStatus(): Promise<AdminAuthStatus> {
-  const res = await fetch('/api/admin/auth/status', { cache: 'no-store' });
-  return parseJsonResponse<AdminAuthStatus>(res);
+  try {
+    const res = await fetch('/api/admin/auth/status', { cache: 'no-store' });
+    return await parseJsonResponse<AdminAuthStatus>(res);
+  } catch (err) {
+    if (isBackendUnavailableError(err)) {
+      return {
+        claimed: true,
+        envConfigured: false,
+        defaultEmail: 'alijang6629@gmail.com',
+        staticMode: true,
+      };
+    }
+    throw err;
+  }
 }
 
 export async function claimMasterAdmin(
@@ -128,6 +171,7 @@ export async function deleteTeamMember(token: string, memberId: string): Promise
 }
 
 export async function fetchServerOrders(token: string): Promise<CustomerOrder[]> {
+  if (!token || token === 'firebase-static') return [];
   const res = await fetch('/api/admin/orders', {
     headers: { Authorization: `Bearer ${token}` },
     cache: 'no-store',
@@ -141,6 +185,7 @@ export async function updateServerOrderStatus(
   orderId: string,
   status: OrderStatus
 ): Promise<void> {
+  if (!token || token === 'firebase-static') return;
   const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
     method: 'PATCH',
     headers: {
@@ -153,6 +198,7 @@ export async function updateServerOrderStatus(
 }
 
 export async function deleteServerOrder(token: string, orderId: string): Promise<void> {
+  if (!token || token === 'firebase-static') return;
   const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },

@@ -257,13 +257,13 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
 
         {/* Welcome Proactive Tooltip */}
         {showPromptBanner && !isOpen && (
-          <div className="bg-[#052E24] bg-obsidian-glow text-white p-3.5 rounded-2xl shadow-xl border border-[#0E543E] text-xs max-w-[260px] flex items-start gap-2.5 relative">
+          <div className="bg-[#2A1208] bg-obsidian-glow text-white p-3.5 rounded-2xl shadow-xl border border-[#4A2312] text-xs max-w-[260px] flex items-start gap-2.5 relative">
             <Bot className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-emerald-300">
+              <p className="font-bold text-orange-300">
                 {isUrdu ? '24/7 AI کنسلٹنٹ دستیاب ہے!' : '24/7 Herbal Skin Consultant'}
               </p>
-              <p className="text-[11px] text-emerald-100/80 leading-snug mt-0.5">
+              <p className="text-[11px] text-orange-100/80 leading-snug mt-0.5">
                 {isUrdu
                   ? 'جلد یا بالوں کے مسائل پوچھیں یا واٹس ایپ پر فوری آرڈر بک کروائیں'
                   : 'Ask skin or hair questions or prepare your WhatsApp order.'}
@@ -272,7 +272,7 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
             <button
               type="button"
               onClick={() => setShowPromptBanner(false)}
-              className="text-emerald-200/70 hover:text-white p-1 cursor-pointer"
+              className="text-orange-200/70 hover:text-white p-1 cursor-pointer"
               aria-label="Dismiss tip"
             >
               <X className="w-3.5 h-3.5" />
@@ -287,7 +287,7 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
             setIsOpen(!isOpen);
             setShowPromptBanner(false);
           }}
-          className="relative group bg-[#052E24] hover:bg-[#064E3B] text-white min-h-[48px] px-3.5 sm:px-4 py-3 rounded-2xl shadow-xl border border-amber-300/45 hover:border-amber-300 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          className="relative group bg-[#2A1208] hover:bg-[#9A3412] text-white min-h-[48px] px-3.5 sm:px-4 py-3 rounded-2xl shadow-xl border border-amber-300/45 hover:border-amber-300 transition-colors flex items-center justify-center gap-2 cursor-pointer"
           aria-label={isUrdu ? 'AI کنسلٹنٹ کھولیں' : 'Open Herbal AI Consultant'}
         >
           <Bot className="w-5 h-5 text-amber-300" />
@@ -299,11 +299,11 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
 
       {/* AI Agent Chat Modal */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-end sm:justify-center p-0 sm:p-4 bg-[#042018]/70 backdrop-blur-xs">
-          <div className="bg-white w-full sm:w-[460px] h-[86vh] sm:h-[640px] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#D8EAE0] flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-end sm:justify-center p-0 sm:p-4 bg-[#1C0D06]/70 backdrop-blur-xs">
+          <div className="bg-white w-full sm:w-[460px] h-[86vh] sm:h-[640px] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#F0D6C4] flex flex-col overflow-hidden">
 
             {/* Obsidian Modal Header */}
-            <div className="bg-[#052E24] bg-obsidian-glow text-white p-4 border-b border-[#0E543E] flex items-center justify-between shrink-0">
+            <div className="bg-[#2A1208] bg-obsidian-glow text-white p-4 border-b border-[#4A2312] flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center">
                   <Bot className="w-5 h-5 text-amber-300" />
@@ -312,7 +312,7 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                   <h3 className="font-display font-bold text-sm sm:text-base text-white">
                     {isUrdu ? 'SH Miracle کنسلٹنٹ' : 'SH Miracle Herbal Consultant'}
                   </h3>
-                  <p className="text-[11px] text-emerald-200/80">
+                  <p className="text-[11px] text-orange-200/80">
                     {isUrdu ? '24/7 جلد و بالوں کا مشورہ اور واٹس ایپ آرڈر' : '24/7 Skin, Haircare & WhatsApp Assistant'}
                   </p>
                 </div>
@@ -329,14 +329,14 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
             </div>
 
             {/* Sub-Header Tabs */}
-            <div className="bg-[#EDF6F0] p-2 border-b border-[#D8EAE0] grid grid-cols-3 gap-1.5 shrink-0 text-xs font-bold">
+            <div className="bg-[#FFF1E6] p-2 border-b border-[#F0D6C4] grid grid-cols-3 gap-1.5 shrink-0 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setActiveTab('chat')}
                 className={`min-h-[40px] py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   activeTab === 'chat'
                     ? 'bg-brand text-white shadow-2xs'
-                    : 'text-[#3B574D] hover:bg-[#D8EAE0]/70'
+                    : 'text-[#5C3D2E] hover:bg-[#F0D6C4]/70'
                 }`}
               >
                 <Bot className="w-3.5 h-3.5" />
@@ -349,7 +349,7 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                 className={`min-h-[40px] py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   activeTab === 'whatsapp'
                     ? 'bg-brand text-white shadow-2xs'
-                    : 'text-[#3B574D] hover:bg-[#D8EAE0]/70'
+                    : 'text-[#5C3D2E] hover:bg-[#F0D6C4]/70'
                 }`}
               >
                 <MessageCircle className={`w-3.5 h-3.5 ${activeTab === 'whatsapp' ? 'text-white' : 'text-brand'}`} />
@@ -362,7 +362,7 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                 className={`min-h-[40px] py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   activeTab === 'setup'
                     ? 'bg-brand text-white shadow-2xs'
-                    : 'text-[#3B574D] hover:bg-[#D8EAE0]/70'
+                    : 'text-[#5C3D2E] hover:bg-[#F0D6C4]/70'
                 }`}
               >
                 <Zap className={`w-3.5 h-3.5 ${activeTab === 'setup' ? 'text-white' : 'text-brand'}`} />
@@ -372,9 +372,9 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
 
             {/* TAB 1: AI Chat & Instant Support */}
             {activeTab === 'chat' && (
-              <div className="flex-1 flex flex-col justify-between overflow-hidden bg-[#F4FAF6]">
+              <div className="flex-1 flex flex-col justify-between overflow-hidden bg-[#FFF9F5]">
                 <div className="flex-1 p-4 overflow-y-auto space-y-3">
-                  <div className="bg-[#EDF6F0] border border-[#D8EAE0] rounded-xl p-2 text-center text-[11px] text-[#3B574D] flex items-center justify-center gap-1.5">
+                  <div className="bg-[#FFF1E6] border border-[#F0D6C4] rounded-xl p-2 text-center text-[11px] text-[#5C3D2E] flex items-center justify-center gap-1.5">
                     <Languages className="w-4 h-4 text-brand shrink-0" />
                     <span>
                       {isUrdu
@@ -394,11 +394,11 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                         className={`max-w-[85%] rounded-2xl p-3.5 text-xs sm:text-sm leading-relaxed ${
                           msg.sender === 'user'
                             ? 'bg-brand text-white rounded-br-none shadow-xs'
-                            : 'bg-white text-[#07271D] rounded-bl-none border border-[#D8EAE0] shadow-2xs'
+                            : 'bg-white text-[#231109] rounded-bl-none border border-[#F0D6C4] shadow-2xs'
                         }`}
                       >
                         {msg.sender === 'agent' && (
-                          <div className="flex items-center gap-1.5 text-[10px] font-bold text-brand mb-1 pb-1 border-b border-[#E8F2EC]">
+                          <div className="flex items-center gap-1.5 text-[10px] font-bold text-brand mb-1 pb-1 border-b border-[#F5E2D4]">
                             <Sparkles className="w-3 h-3 text-brand" />
                             <span>{isUrdu ? 'SH Miracle کنسلٹنٹ' : 'SH Miracle Consultant'}</span>
                           </div>
@@ -406,7 +406,7 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                         <p className="whitespace-pre-line">{msg.text}</p>
 
                         {msg.extractedOrder && (msg.extractedOrder.customerName || msg.extractedOrder.name) && (
-                          <div className="mt-3 bg-[#F4FAF6] p-2.5 rounded-xl border border-[#D8EAE0] text-xs text-[#07271D] space-y-1">
+                          <div className="mt-3 bg-[#FFF9F5] p-2.5 rounded-xl border border-[#F0D6C4] text-xs text-[#231109] space-y-1">
                             <p className="font-bold flex items-center gap-1 text-brand">
                               <CheckCircle2 className="w-4 h-4 text-brand" />
                               <span>{isUrdu ? 'آرڈر تفصیلات تیار ہیں:' : 'Order Summary Ready:'}</span>
@@ -432,7 +432,7 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                           </div>
                         )}
 
-                        <span className={`block text-[9px] text-right mt-1 font-mono ${msg.sender === 'user' ? 'text-emerald-100' : 'text-[#6B8B7E]'}`}>
+                        <span className={`block text-[9px] text-right mt-1 font-mono ${msg.sender === 'user' ? 'text-orange-100' : 'text-[#9A7563]'}`}>
                           {msg.time}
                         </span>
                       </div>
@@ -440,7 +440,7 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                   ))}
 
                   {isTyping && (
-                    <div className="flex items-center gap-2 text-[#3B574D] text-xs bg-white p-3 rounded-2xl border border-[#D8EAE0] max-w-[160px]">
+                    <div className="flex items-center gap-2 text-[#5C3D2E] text-xs bg-white p-3 rounded-2xl border border-[#F0D6C4] max-w-[160px]">
                       <Bot className="w-4 h-4 text-brand animate-spin" />
                       <span>{isUrdu ? 'جواب تیار ہو رہا ہے...' : 'Thinking...'}</span>
                     </div>
@@ -450,13 +450,13 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                 </div>
 
                 {/* Quick Prompts */}
-                <div className="p-2 bg-[#EDF6F0] border-t border-[#D8EAE0] overflow-x-auto flex gap-1.5 text-xs no-scrollbar shrink-0">
+                <div className="p-2 bg-[#FFF1E6] border-t border-[#F0D6C4] overflow-x-auto flex gap-1.5 text-xs no-scrollbar shrink-0">
                   {quickPrompts.map((qp, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => handleSendMessage(qp)}
-                      className="whitespace-nowrap min-h-[34px] px-3 py-1 rounded-lg bg-white hover:border-brand text-[#07271D] border border-[#D8EAE0] text-[11px] font-medium transition-colors cursor-pointer"
+                      className="whitespace-nowrap min-h-[34px] px-3 py-1 rounded-lg bg-white hover:border-brand text-[#231109] border border-[#F0D6C4] text-[11px] font-medium transition-colors cursor-pointer"
                     >
                       {qp}
                     </button>
@@ -464,14 +464,14 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                 </div>
 
                 {/* Input Bar */}
-                <div className="p-3 bg-white border-t border-[#D8EAE0] flex items-center gap-2 shrink-0">
+                <div className="p-3 bg-white border-t border-[#F0D6C4] flex items-center gap-2 shrink-0">
                   <input
                     type="text"
                     value={inputMessage}
                     onChange={(e) => setInputMessage(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                     placeholder={isUrdu ? 'اپنا سوال لکھیں...' : 'Ask about soaps, skin, or ordering...'}
-                    className="flex-1 min-h-[44px] py-2 px-3.5 rounded-xl bg-[#F4FAF6] border border-[#D8EAE0] focus:border-brand text-xs sm:text-sm text-[#07271D] placeholder:text-[#6B8B7E] outline-none"
+                    className="flex-1 min-h-[44px] py-2 px-3.5 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4] focus:border-brand text-xs sm:text-sm text-[#231109] placeholder:text-[#9A7563] outline-none"
                   />
                   <button
                     type="button"
@@ -488,22 +488,22 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
 
             {/* TAB 2: WhatsApp Direct Order Form */}
             {activeTab === 'whatsapp' && (
-              <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 bg-[#F4FAF6] text-xs sm:text-sm text-[#07271D]">
-                <div className="bg-[#052E24] bg-obsidian-glow text-white p-4 rounded-2xl border border-[#0E543E]">
+              <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 bg-[#FFF9F5] text-xs sm:text-sm text-[#231109]">
+                <div className="bg-[#2A1208] bg-obsidian-glow text-white p-4 rounded-2xl border border-[#4A2312]">
                   <div className="flex items-center gap-2 text-base font-bold text-amber-300">
-                    <MessageCircle className="w-5 h-5 text-emerald-300" />
+                    <MessageCircle className="w-5 h-5 text-orange-300" />
                     <span>{isUrdu ? 'براہ راست واٹس ایپ آرڈر فارم' : 'Direct WhatsApp Order'}</span>
                   </div>
-                  <p className="text-xs text-emerald-100/80 mt-1">
+                  <p className="text-xs text-orange-100/80 mt-1">
                     {isUrdu
                       ? `فارم پر کریں، آپ کا آرڈر براہ راست ہمارے واٹس ایپ نمبرز (${numbersSummary}) پر کھل جائے گا۔`
                       : `Fill your delivery details and send to WhatsApp (${numbersSummary}).`}
                   </p>
                 </div>
 
-                <div className="space-y-3 bg-white p-4 rounded-2xl border border-[#D8EAE0]">
+                <div className="space-y-3 bg-white p-4 rounded-2xl border border-[#F0D6C4]">
                   <div>
-                    <label className="block font-bold text-[#07271D] mb-1 flex items-center gap-1">
+                    <label className="block font-bold text-[#231109] mb-1 flex items-center gap-1">
                       <User className="w-3.5 h-3.5 text-brand" />
                       <span>{isUrdu ? 'آپ کا نام:' : 'Full Name:'}</span>
                     </label>
@@ -512,12 +512,12 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                       value={orderDetails.name}
                       onChange={(e) => setOrderDetails({ ...orderDetails, name: e.target.value })}
                       placeholder="e.g. Ayesha Khan"
-                      className="w-full min-h-[42px] p-2.5 rounded-xl bg-[#F4FAF6] border border-[#D8EAE0] focus:border-brand text-xs outline-none"
+                      className="w-full min-h-[42px] p-2.5 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4] focus:border-brand text-xs outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-bold text-[#07271D] mb-1 flex items-center gap-1">
+                    <label className="block font-bold text-[#231109] mb-1 flex items-center gap-1">
                       <Phone className="w-3.5 h-3.5 text-brand" />
                       <span>{isUrdu ? 'فون نمبر:' : 'Phone / WhatsApp Number:'}</span>
                     </label>
@@ -526,12 +526,12 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                       value={orderDetails.phone}
                       onChange={(e) => setOrderDetails({ ...orderDetails, phone: e.target.value })}
                       placeholder="03001234567"
-                      className="w-full min-h-[42px] p-2.5 rounded-xl bg-[#F4FAF6] border border-[#D8EAE0] focus:border-brand text-xs font-mono outline-none"
+                      className="w-full min-h-[42px] p-2.5 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4] focus:border-brand text-xs font-mono outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-bold text-[#07271D] mb-1 flex items-center gap-1">
+                    <label className="block font-bold text-[#231109] mb-1 flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 text-brand" />
                       <span>{isUrdu ? 'مکمل پتہ اور شہر:' : 'Delivery Address & City:'}</span>
                     </label>
@@ -540,12 +540,12 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                       value={orderDetails.address}
                       onChange={(e) => setOrderDetails({ ...orderDetails, address: e.target.value })}
                       placeholder="House #, Street, Area, City"
-                      className="w-full min-h-[42px] p-2.5 rounded-xl bg-[#F4FAF6] border border-[#D8EAE0] focus:border-brand text-xs outline-none"
+                      className="w-full min-h-[42px] p-2.5 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4] focus:border-brand text-xs outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-bold text-[#07271D] mb-1 flex items-center gap-1">
+                    <label className="block font-bold text-[#231109] mb-1 flex items-center gap-1">
                       <ShoppingBag className="w-3.5 h-3.5 text-brand" />
                       <span>{isUrdu ? 'مطلوبہ پراڈکٹس اور تعداد:' : 'Selected Products & Quantities:'}</span>
                     </label>
@@ -554,7 +554,7 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                       value={orderDetails.items}
                       onChange={(e) => setOrderDetails({ ...orderDetails, items: e.target.value })}
                       placeholder="e.g. 2x Coffee & Rice Soap, 1x SH Miracle Shampoo"
-                      className="w-full p-2.5 rounded-xl bg-[#F4FAF6] border border-[#D8EAE0] focus:border-brand text-xs outline-none"
+                      className="w-full p-2.5 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4] focus:border-brand text-xs outline-none"
                     />
                   </div>
                 </div>
@@ -569,10 +569,10 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                       className={`w-full min-h-[44px] py-2.5 px-4 rounded-xl font-extrabold flex items-center justify-center gap-2 transition-colors text-xs sm:text-sm ${
                         line.id === 'primary'
                           ? 'bg-brand bg-brand-hover text-white'
-                          : 'bg-white hover:bg-brand-soft text-[#07271D] border border-[#D8EAE0]'
+                          : 'bg-white hover:bg-brand-soft text-[#231109] border border-[#F0D6C4]'
                       }`}
                     >
-                      <MessageCircle className={`w-4 h-4 shrink-0 ${line.id === 'primary' ? 'text-emerald-100' : 'text-brand'}`} />
+                      <MessageCircle className={`w-4 h-4 shrink-0 ${line.id === 'primary' ? 'text-orange-100' : 'text-brand'}`} />
                       <span className="tabular-nums">
                         {isUrdu
                           ? `واٹس ایپ پر بھیجیں: ${line.display}`
@@ -587,21 +587,21 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
 
             {/* TAB 3: WhatsApp Contact Info */}
             {activeTab === 'setup' && (
-              <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 bg-[#F4FAF6] text-xs sm:text-sm text-[#07271D]">
-                <div className="bg-[#052E24] bg-obsidian-glow text-white p-4 rounded-2xl border border-[#0E543E]">
+              <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 bg-[#FFF9F5] text-xs sm:text-sm text-[#231109]">
+                <div className="bg-[#2A1208] bg-obsidian-glow text-white p-4 rounded-2xl border border-[#4A2312]">
                   <h4 className="font-bold text-sm text-amber-300 flex items-center gap-1.5">
-                    <Zap className="w-4 h-4 text-emerald-300" />
+                    <Zap className="w-4 h-4 text-orange-300" />
                     <span>{isUrdu ? 'دکان کے آفیشل واٹس ایپ نمبرز' : 'Official Store WhatsApp Helplines'}</span>
                   </h4>
-                  <p className="text-xs text-emerald-100/80 mt-1">
+                  <p className="text-xs text-orange-100/80 mt-1">
                     {isUrdu
                       ? 'تمام کسٹمرز کے آرڈرز اور استفسارات ان آفیشل نمبرز پر موصول ہوتے ہیں۔'
                       : 'Both official customer care lines are active 24/7 for orders and inquiries.'}
                   </p>
                 </div>
 
-                <div className="bg-white p-4 rounded-2xl border border-[#D8EAE0] space-y-3">
-                  <p className="font-bold text-[#07271D] text-xs">
+                <div className="bg-white p-4 rounded-2xl border border-[#F0D6C4] space-y-3">
+                  <p className="font-bold text-[#231109] text-xs">
                     {isUrdu ? 'براہ راست رابطہ کریں:' : 'Direct Click-to-Chat Helplines:'}
                   </p>
                   <div className="grid grid-cols-1 gap-2">
@@ -611,13 +611,13 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                         href={buildWhatsAppUrl(line.raw)}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F4FAF6] hover:bg-brand-soft border border-[#D8EAE0] hover:border-brand transition-colors"
+                        className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FFF9F5] hover:bg-brand-soft border border-[#F0D6C4] hover:border-brand transition-colors"
                       >
                         <div>
-                          <span className="block text-[11px] font-semibold text-[#4E6B60]">
+                          <span className="block text-[11px] font-semibold text-[#7D5A4A]">
                             {isUrdu ? line.labelUr : line.labelEn}
                           </span>
-                          <span className="font-mono font-bold text-sm text-[#07271D] tabular-nums">
+                          <span className="font-mono font-bold text-sm text-[#231109] tabular-nums">
                             {line.display}
                           </span>
                         </div>
@@ -629,8 +629,8 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                     ))}
                   </div>
 
-                  <div className="pt-2 border-t border-[#E8F2EC] space-y-1.5">
-                    <label className="block text-xs font-bold text-[#07271D]">
+                  <div className="pt-2 border-t border-[#F5E2D4] space-y-1.5">
+                    <label className="block text-xs font-bold text-[#231109]">
                       {isUrdu ? 'بنیادی واٹس ایپ نمبر تبدیل کریں:' : 'Primary Business Number:'}
                     </label>
                     <input
@@ -638,16 +638,16 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                       value={shopNumber}
                       onChange={(e) => onUpdateShopNumber && onUpdateShopNumber(e.target.value)}
                       placeholder={PRIMARY_WHATSAPP_NUMBER}
-                      className="w-full min-h-[42px] p-2.5 rounded-xl bg-[#F4FAF6] border border-[#D8EAE0] focus:border-brand font-mono text-sm outline-none"
+                      className="w-full min-h-[42px] p-2.5 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4] focus:border-brand font-mono text-sm outline-none"
                     />
-                    <p className="text-[11px] text-[#4E6B60]">
+                    <p className="text-[11px] text-[#7D5A4A]">
                       Primary format: <strong className="font-mono text-brand">+{formattedPhone}</strong>
                     </p>
                   </div>
                 </div>
 
-                <div className="bg-white p-4 rounded-2xl border border-[#D8EAE0] space-y-2.5">
-                  <p className="font-bold text-[#07271D] text-xs">
+                <div className="bg-white p-4 rounded-2xl border border-[#F0D6C4] space-y-2.5">
+                  <p className="font-bold text-[#231109] text-xs">
                     {isUrdu ? 'ہمارے آفیشل سوشل میڈیا اکاؤنٹس:' : 'Official Social Media Accounts:'}
                   </p>
                   <div className="grid grid-cols-3 gap-2">
@@ -666,12 +666,12 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                   </div>
                 </div>
 
-                <div className="bg-white p-4 rounded-2xl border border-[#D8EAE0] space-y-2">
-                  <h5 className="font-bold text-[#07271D] flex items-center gap-1.5">
+                <div className="bg-white p-4 rounded-2xl border border-[#F0D6C4] space-y-2">
+                  <h5 className="font-bold text-[#231109] flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-brand" />
                     <span>{isUrdu ? 'اسسٹنٹ کی خصوصیات:' : 'Consultant Features:'}</span>
                   </h5>
-                  <ul className="space-y-1.5 text-xs text-[#3B574D] list-disc list-inside">
+                  <ul className="space-y-1.5 text-xs text-[#5C3D2E] list-disc list-inside">
                     <li>Replies in English, Urdu, and Roman Urdu</li>
                     <li>Tailored soap and hair care routines for your skin type</li>
                     <li>Instant WhatsApp order preparation</li>

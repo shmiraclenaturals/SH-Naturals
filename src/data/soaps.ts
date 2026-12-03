@@ -1,3 +1,5 @@
+import { STUDIO_VISUALS } from '../utils/studioVisuals';
+
 export interface StoreCategoryItem {
   id: string;
   labelUrdu: string;
@@ -78,7 +80,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'نیم گرم پانی سے چہرہ گیلا کریں، صابن سے جھاگ بنا کر 1 سے 2 منٹ مساج کریں اور صاف پانی سے دھو لیں۔',
     howToUseEnglish: 'Wet skin with lukewarm water. Work soap into a creamy lather, gently massage for 1-2 minutes, then rinse thoroughly.',
-    imageUrl: 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapBrighteningSaffronCoffee
   },
   {
     id: 2,
@@ -105,7 +107,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'صبح اور شام باقاعدگی سے استعمال کریں۔ چہرے اور جسم پر ہلکے ہاتھوں سے لگائیں۔',
     howToUseEnglish: 'Use daily morning and evening. Gently wash face and body to lock in essential skin hydration.',
-    imageUrl: 'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapHerbalNeemAloe
   },
   {
     id: 3,
@@ -132,7 +134,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'جھاگ بنا کر دانوں والے حصوں پر 30 سیکنڈ لگا رہنے دیں تاکہ جڑی بوٹیوں کے اثرات جذب ہوں، پھر دھو لیں۔',
     howToUseEnglish: 'Apply foam gently on acne spots, let sit for 30 seconds to absorb herbal actives, then wash off.',
-    imageUrl: 'https://images.unsplash.com/photo-1627435601361-ec25f5b1d0e5?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapHerbalNeemAloe
   },
   {
     id: 4,
@@ -159,7 +161,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'روزانہ نہاتے وقت یا چہرہ دھوتے وقت استعمال کریں۔ فوری تازگی اور نرمی محسوس کریں۔',
     howToUseEnglish: 'Ideal for daily wash. Experience immediate bloom freshness and silkiness.',
-    imageUrl: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.miracleSkincareRosePearlSet
   },
   {
     id: 5,
@@ -186,7 +188,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'جھاگ سے چہرے اور ہاتھوں پر نرم مساج کریں۔ سردیوں اور سال بھر خشک جلد کے لیے بہترین ہے۔',
     howToUseEnglish: 'Massage rich milk foam over face and body. Perfect for dry winter or year-round hydration.',
-    imageUrl: 'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapCreamyMilkHoney
   },
   {
     id: 6,
@@ -213,7 +215,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'صبح اور رات کو چہرہ دھوئیں۔ مسلسل استعمال سے جلد پر قدرتی سنہری چمک نمایاں ہوتی ہے۔',
     howToUseEnglish: 'Wash daily morning and night for enhanced skin glow and luminous clarity.',
-    imageUrl: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapBrighteningSaffronCoffee
   },
   {
     id: 7,
@@ -240,7 +242,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'جھاگ بنائیں اور چہرے اور گردن پر گول دائروں میں مساج کریں، پھر دھولیں۔',
     howToUseEnglish: 'Lather up during bath or shower for long-lasting smoothness and lipid protection.',
-    imageUrl: 'https://images.unsplash.com/photo-1546554137-f86b9593a222?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapCreamyMilkHoney
   },
   {
     id: 8,
@@ -267,7 +269,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'ناک، ماتھے اور چکنے حصوں پر توجہ دیں، 1 منٹ بعد ٹھنڈے پانی سے دھو لیں تاکہ مسام بند ہو جائیں۔',
     howToUseEnglish: 'Focus on T-zone and oily areas. Lather thoroughly and rinse with cool water to tighten clean pores.',
-    imageUrl: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapCharcoalClayDetox
   },
   {
     id: 9,
@@ -294,7 +296,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'دن میں دو مرتبہ استعمال کریں تاکہ ٹیننگ ختم ہو اور اندرونی چمک سامنے آئے۔',
     howToUseEnglish: 'Use twice daily to dissolve tanned dead skin and reveal radiant fresh skin underneath.',
-    imageUrl: 'https://images.unsplash.com/photo-1517282009859-f000ec3b26fe?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapBrighteningSaffronCoffee
   },
   {
     id: 10,
@@ -321,7 +323,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'صبح کے وقت چہرہ دھونے کے لیے بہترین تاکہ سارا دن تروتازگی برقرار رہے۔',
     howToUseEnglish: 'Ideal morning wash to wake up skin cells and protect against urban oxidative stress.',
-    imageUrl: 'https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.promoOrganicSoaps
   },
   {
     id: 11,
@@ -348,7 +350,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'متاثرہ سیاہ حصوں پر جھاگ لگا کر 1 منٹ چھوڑیں اور پھر دھو لیں۔',
     howToUseEnglish: 'Leave lather on affected dark areas for 1 minute before rinsing thoroughly.',
-    imageUrl: 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapBrighteningSaffronCoffee
   },
   {
     id: 12,
@@ -375,7 +377,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'روزمرہ استعمال کریں، تمام عمر کے افراد کے لیے یکساں مفید ہے۔',
     howToUseEnglish: 'Gently lather for a smooth, satin finish suitable for all ages.',
-    imageUrl: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapCreamyMilkHoney
   },
   {
     id: 13,
@@ -402,7 +404,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'ہلکے ہاتھوں سے جھاگ لگائیں اور ٹھنڈے پانی سے دھوئیں۔',
     howToUseEnglish: 'Lather gently and rinse with cold water to tighten skin pores and enhance firmness.',
-    imageUrl: 'https://images.unsplash.com/photo-1627435601361-ec25f5b1d0e5?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapHerbalNeemAloe
   },
   {
     id: 14,
@@ -429,7 +431,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'گرمیوں کے موسم میں چہرے کو سکون اور تروتازگی دینے کے لیے دن میں دو بار استعمال کریں۔',
     howToUseEnglish: 'Must-have for summer wash routine to instant cool down tired facial skin.',
-    imageUrl: 'https://images.unsplash.com/photo-1449339854873-750e6913301b?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapHerbalNeemAloe
   },
   {
     id: 15,
@@ -456,7 +458,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'چہرے پر ہلکے ہاتھوں مساج کریں اور صندل کی مدہوش کن قدرتی خوشبو محسوس کریں۔',
     howToUseEnglish: 'Massage gently over skin to release calming sandalwood aroma and skin evening actives.',
-    imageUrl: 'https://images.unsplash.com/photo-1546554137-f86b9593a222?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.promoOrganicSoaps
   },
   {
     id: 16,
@@ -483,7 +485,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'جھاگ کو چہرے پر 1 منٹ لگا رہنے دیں تاکہ تیل اچھی طرح جذب ہو جائے، پھر دھو لیں۔',
     howToUseEnglish: 'Allow clay lather to rest on face for 60 seconds to absorb excess skin oils efficiently.',
-    imageUrl: 'https://images.unsplash.com/photo-1600857062241-98e5dba7f214?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapCharcoalClayDetox
   },
   {
     id: 17,
@@ -510,7 +512,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'رات کو سونے سے پہلے چہرہ دھوئیں تاکہ رات بھر مسام جراثیم سے پاک رہیں۔',
     howToUseEnglish: 'Wash face every evening before sleep to keep pores clear of acne bacteria all night.',
-    imageUrl: 'https://images.unsplash.com/photo-1627435601361-ec25f5b1d0e5?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapHerbalNeemAloe
   },
   {
     id: 18,
@@ -537,7 +539,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'شام یا رات کے وقت نہانے کے لیے بہترین تاکہ پرسکون نیند آئے۔',
     howToUseEnglish: 'Perfect for nighttime bath routine to calm senses and prepare for restful sleep.',
-    imageUrl: 'https://images.unsplash.com/photo-1528722828814-77b9b83aafb2?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.brandCraftStudio
   },
   {
     id: 19,
@@ -564,7 +566,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'جلد پر ہلکے ہاتھ سے ملیں، جو کے باریک زرات مردہ جلد کو چھیلے بغیر صاف کرتے ہیں۔',
     howToUseEnglish: 'Gently glide over skin. Natural oat particles buff away dry flakes safely.',
-    imageUrl: 'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.soapCreamyMilkHoney
   },
   {
     id: 20,
@@ -591,7 +593,7 @@ export const SOAP_VARIANTS: SoapVariant[] = [
     weightGrams: 100,
     howToUseUrdu: 'چہرے کے علاوہ سیاہ گردن اور کہنیوں پر لگائیں اور 1 منٹ بعد دھو لیں۔',
     howToUseEnglish: 'Apply daily on face or dark body spots for clear, oil-free citrus freshness.',
-    imageUrl: 'https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?w=600&auto=format&fit=crop&q=80'
+    imageUrl: STUDIO_VISUALS.promoOrganicSoaps
   }
 ];
 

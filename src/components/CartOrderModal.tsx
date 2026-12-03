@@ -307,38 +307,38 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-[#042018]/70 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-[#1C0D06]/70 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl max-w-2xl w-full max-h-[94vh] overflow-y-auto shadow-2xl border border-[#D8EAE0] p-5 sm:p-7 relative text-[#07271D]"
+        className="bg-white rounded-3xl max-w-2xl w-full max-h-[94vh] overflow-y-auto shadow-2xl border border-[#F0D6C4] p-5 sm:p-7 relative text-[#231109]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-[#EDF6F0] hover:bg-[#D8EAE0] text-[#07271D] flex items-center justify-center transition-all border border-[#D8EAE0] cursor-pointer"
+          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-[#FFF1E6] hover:bg-[#F0D6C4] text-[#231109] flex items-center justify-center transition-all border border-[#F0D6C4] cursor-pointer"
           title="بند کریں (Close)"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#D8EAE0] mb-5 pr-12">
+        <div className="flex items-center justify-between pb-4 border-b border-[#F0D6C4] mb-5 pr-12">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-brand text-white flex items-center justify-center shadow-sm shrink-0">
-              <ShoppingBag className="w-6 h-6 text-emerald-100" />
+              <ShoppingBag className="w-6 h-6 text-orange-100" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-lg sm:text-xl font-bold font-display text-[#07271D]">
+                <h3 className="text-lg sm:text-xl font-bold font-display text-[#231109]">
                   {isUrdu ? 'کسٹمر ڈیٹیلز اور آرڈر کنفرمیشن' : 'Customer Details & Order Checkout'}
                 </h3>
                 <span className="text-[11px] font-bold text-brand font-sans">
                   · COD Available
                 </span>
               </div>
-              <p className="text-xs text-[#4E6B60] font-urdu mt-0.5">
+              <p className="text-xs text-[#7D5A4A] font-urdu mt-0.5">
                 {isUrdu
                   ? 'اپنی ڈیلیوری تفصیلات درج کریں اور بغیر سائن ان کے براہ راست آرڈر بک کریں (گوگل سائن ان اختیاری ہے)'
                   : 'Enter your delivery details & book directly via COD or WhatsApp — Google Sign-In is optional.'}
@@ -367,12 +367,12 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
               <span className="inline-block text-xs font-mono font-bold text-brand bg-brand-soft px-3 py-1 rounded-lg border border-brand-soft tabular-nums">
                 {isUrdu ? `آرڈر نمبر: #${orderNumber}` : `Order #${orderNumber}`}
               </span>
-              <h4 className="text-2xl font-bold font-display text-[#07271D] pt-2 font-urdu">
+              <h4 className="text-2xl font-bold font-display text-[#231109] pt-2 font-urdu">
                 {isUrdu
                   ? 'مبارک ہو! آپ کا آرڈر کامیابی سے موصول ہو گیا ہے'
                   : 'Thank You! Your Order Has Been Placed'}
               </h4>
-              <p className="text-xs sm:text-sm text-[#3B574D] max-w-md mx-auto font-urdu">
+              <p className="text-xs sm:text-sm text-[#5C3D2E] max-w-md mx-auto font-urdu">
                 {isUrdu
                   ? `جناب ${customerName} صاحب! آپ کا آرڈر ہمارے ڈیش بورڈ میں محفوظ ہو گیا ہے۔ ہماری ٹیم پارسل کیش آن ڈیلیوری پر 2 سے 3 دن میں روانہ کر دے گی۔`
                   : `Dear ${customerName}! Your order has been saved to our store system. We will dispatch your parcel via Cash On Delivery within 2-3 business days.`}
@@ -388,10 +388,10 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                   className={`w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-colors ${
                     line.id === 'primary'
                       ? 'bg-brand bg-brand-hover text-white'
-                      : 'bg-white hover:bg-brand-soft text-[#07271D] border border-[#D8EAE0]'
+                      : 'bg-white hover:bg-brand-soft text-[#231109] border border-[#F0D6C4]'
                   }`}
                 >
-                  <MessageCircle className={`w-4 h-4 shrink-0 ${line.id === 'primary' ? 'text-emerald-100' : 'text-brand'}`} />
+                  <MessageCircle className={`w-4 h-4 shrink-0 ${line.id === 'primary' ? 'text-orange-100' : 'text-brand'}`} />
                   <span className="tabular-nums">
                     {isUrdu
                       ? `واٹس ایپ رسید: ${line.display}`
@@ -407,7 +407,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                   onClearCart();
                   onClose();
                 }}
-                className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-[#052E24] hover:bg-[#064E3B] text-white font-bold text-xs cursor-pointer"
+                className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-[#2A1208] hover:bg-[#9A3412] text-white font-bold text-xs cursor-pointer"
               >
                 {isUrdu ? 'مزید شاپنگ کریں' : 'Continue Shopping'}
               </button>
@@ -415,8 +415,8 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
           </div>
         ) : cartItems.length === 0 ? (
           /* EMPTY CART SCREEN */
-          <div className="text-center py-12 text-[#4E6B60] space-y-3">
-            <ShoppingBag className="w-12 h-12 text-[#B5D4C3] mx-auto" />
+          <div className="text-center py-12 text-[#7D5A4A] space-y-3">
+            <ShoppingBag className="w-12 h-12 text-[#E6C4AE] mx-auto" />
             <p className="font-urdu">
               {isUrdu
                 ? 'آپ کی ٹوکری خالی ہے۔ کسی بھی پروڈکٹ پر کلک کر کے آرڈر شروع کریں۔'
@@ -441,14 +441,14 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
 
             {/* OPTIONAL GOOGLE SIGN-IN BANNER (NEVER REQUIRED FOR ORDERING) */}
             {!currentUser || !currentUser.emailVerified ? (
-              <div className="bg-[#F4FAF6] border border-[#D8EAE0] rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="bg-[#FFF9F5] border border-[#F0D6C4] rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-[#052E24] text-amber-300 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#2A1208] text-amber-300 flex items-center justify-center shrink-0">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="text-xs sm:text-sm font-bold text-[#07271D]">
+                      <h4 className="text-xs sm:text-sm font-bold text-[#231109]">
                         {isUrdu
                           ? 'گوگل اکاؤنٹ سے سائن ان (اختیاری)'
                           : 'Sign in with Google (Optional)'}
@@ -457,7 +457,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                         {isUrdu ? 'بغیر سائن ان آرڈر کھلا ہے' : 'Guest Checkout Enabled'}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#3B574D] mt-0.5 leading-snug">
+                    <p className="text-[11px] text-[#5C3D2E] mt-0.5 leading-snug">
                       {isUrdu
                         ? 'سائن ان کے بغیر بھی نیچے فارم بھر کر آرڈر کر سکتے ہیں، یا تیزی سے تفصیلات بھرنے کے لیے گوگل سے سائن ان کریں۔'
                         : 'No login required — place your order directly below, or sign in with Google to save your details.'}
@@ -469,7 +469,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                   type="button"
                   disabled={isSigningIn}
                   onClick={handleCustomerGoogleLogin}
-                  className="shrink-0 min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-[#EDF6F0] border border-[#D8EAE0] text-[#07271D] font-bold text-xs shadow-2xs transition-colors cursor-pointer disabled:opacity-60"
+                  className="shrink-0 min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-[#FFF1E6] border border-[#F0D6C4] text-[#231109] font-bold text-xs shadow-2xs transition-colors cursor-pointer disabled:opacity-60"
                 >
                   <LogIn className="w-4 h-4 text-brand" />
                   <span>
@@ -499,7 +499,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#07271D] truncate">
+                    <p className="text-xs font-bold text-[#231109] truncate">
                       {currentUser.displayName || 'Google Customer'}
                     </p>
                     <p className="text-[11px] text-brand truncate font-mono">
@@ -514,10 +514,10 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
             )}
 
             {/* CUSTOMER DETAILS FORM (Always unlocked for Guest & Signed-in Customers) */}
-            <div className="bg-[#F4FAF6] p-4 sm:p-5 rounded-3xl border border-[#D8EAE0] space-y-3.5">
-              <div className="flex items-center justify-between border-b border-[#D8EAE0] pb-2">
+            <div className="bg-[#FFF9F5] p-4 sm:p-5 rounded-3xl border border-[#F0D6C4] space-y-3.5">
+              <div className="flex items-center justify-between border-b border-[#F0D6C4] pb-2">
                 <h4
-                  className={`text-xs sm:text-sm font-bold text-[#07271D] flex items-center gap-1.5 ${
+                  className={`text-xs sm:text-sm font-bold text-[#231109] flex items-center gap-1.5 ${
                     isUrdu ? 'font-urdu' : 'font-sans'
                   }`}
                 >
@@ -540,14 +540,14 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label
-                    className={`text-[11px] font-bold text-[#3B574D] block ${
+                    className={`text-[11px] font-bold text-[#5C3D2E] block ${
                       isUrdu ? 'font-urdu' : 'font-sans'
                     }`}
                   >
                     {isUrdu ? 'آپ کا پورا نام: *' : 'Full Name: *'}
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-[#6B8B7E] absolute left-3 top-3" />
+                    <User className="w-4 h-4 text-[#9A7563] absolute left-3 top-3" />
                     <input
                       type="text"
                       required
@@ -557,21 +557,21 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                         setCustomerName(e.target.value);
                         if (validationError) setValidationError('');
                       }}
-                      className="w-full min-h-[42px] pl-9 pr-3 py-2 text-xs bg-white rounded-xl border border-[#D8EAE0] focus:outline-none focus:border-brand font-medium text-[#07271D]"
+                      className="w-full min-h-[42px] pl-9 pr-3 py-2 text-xs bg-white rounded-xl border border-[#F0D6C4] focus:outline-none focus:border-brand font-medium text-[#231109]"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
                   <label
-                    className={`text-[11px] font-bold text-[#3B574D] block ${
+                    className={`text-[11px] font-bold text-[#5C3D2E] block ${
                       isUrdu ? 'font-urdu' : 'font-sans'
                     }`}
                   >
                     {isUrdu ? 'موبائل یا واٹس ایپ نمبر: *' : 'Mobile / WhatsApp Number: *'}
                   </label>
                   <div className="relative">
-                    <Phone className="w-4 h-4 text-[#6B8B7E] absolute left-3 top-3" />
+                    <Phone className="w-4 h-4 text-[#9A7563] absolute left-3 top-3" />
                     <input
                       type="tel"
                       required
@@ -581,27 +581,27 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                         setCustomerPhone(e.target.value);
                         if (validationError) setValidationError('');
                       }}
-                      className="w-full min-h-[42px] pl-9 pr-3 py-2 text-xs bg-white rounded-xl border border-[#D8EAE0] focus:outline-none focus:border-brand font-mono font-bold text-[#07271D]"
+                      className="w-full min-h-[42px] pl-9 pr-3 py-2 text-xs bg-white rounded-xl border border-[#F0D6C4] focus:outline-none focus:border-brand font-mono font-bold text-[#231109]"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
                   <label
-                    className={`text-[11px] font-bold text-[#3B574D] block ${
+                    className={`text-[11px] font-bold text-[#5C3D2E] block ${
                       isUrdu ? 'font-urdu' : 'font-sans'
                     }`}
                   >
                     {isUrdu ? 'شہر کا نام:' : 'City / Town: *'}
                   </label>
                   <div className="relative">
-                    <Building2 className="w-4 h-4 text-[#6B8B7E] absolute left-3 top-3" />
+                    <Building2 className="w-4 h-4 text-[#9A7563] absolute left-3 top-3" />
                     <input
                       type="text"
                       placeholder={isUrdu ? 'لاہور، کراچی، اسلام آباد' : 'e.g. Lahore, Karachi, Islamabad'}
                       value={customerCity}
                       onChange={(e) => setCustomerCity(e.target.value)}
-                      className={`w-full min-h-[42px] pl-9 pr-3 py-2 text-xs bg-white rounded-xl border border-[#D8EAE0] focus:outline-none focus:border-brand font-medium text-[#07271D] ${
+                      className={`w-full min-h-[42px] pl-9 pr-3 py-2 text-xs bg-white rounded-xl border border-[#F0D6C4] focus:outline-none focus:border-brand font-medium text-[#231109] ${
                         isUrdu ? 'font-urdu' : 'font-sans'
                       }`}
                     />
@@ -610,14 +610,14 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
 
                 <div className="space-y-1">
                   <label
-                    className={`text-[11px] font-bold text-[#3B574D] block ${
+                    className={`text-[11px] font-bold text-[#5C3D2E] block ${
                       isUrdu ? 'font-urdu' : 'font-sans'
                     }`}
                   >
                     {isUrdu ? 'مکمل گھر یا دکان کا پتہ: *' : 'Complete Delivery Address: *'}
                   </label>
                   <div className="relative">
-                    <MapPin className="w-4 h-4 text-[#6B8B7E] absolute left-3 top-3" />
+                    <MapPin className="w-4 h-4 text-[#9A7563] absolute left-3 top-3" />
                     <input
                       type="text"
                       required
@@ -629,7 +629,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                         setCustomerAddress(e.target.value);
                         if (validationError) setValidationError('');
                       }}
-                      className="w-full min-h-[42px] pl-9 pr-3 py-2 text-xs bg-white rounded-xl border border-[#D8EAE0] focus:outline-none focus:border-brand font-medium text-[#07271D]"
+                      className="w-full min-h-[42px] pl-9 pr-3 py-2 text-xs bg-white rounded-xl border border-[#F0D6C4] focus:outline-none focus:border-brand font-medium text-[#231109]"
                     />
                   </div>
                 </div>
@@ -645,7 +645,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                   }
                   value={specialInstructions}
                   onChange={(e) => setSpecialInstructions(e.target.value)}
-                  className={`w-full min-h-[40px] px-3 py-1.5 text-xs bg-white rounded-xl border border-[#D8EAE0] focus:outline-none focus:border-brand text-[#3B574D] ${
+                  className={`w-full min-h-[40px] px-3 py-1.5 text-xs bg-white rounded-xl border border-[#F0D6C4] focus:outline-none focus:border-brand text-[#5C3D2E] ${
                     isUrdu ? 'font-urdu' : 'font-sans'
                   }`}
                 />
@@ -655,7 +655,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
             {/* ORDERED ITEMS LIST */}
             <div className="space-y-2">
               <div
-                className={`flex items-center justify-between text-xs font-bold text-[#07271D] ${
+                className={`flex items-center justify-between text-xs font-bold text-[#231109] ${
                   isUrdu ? 'font-urdu' : 'font-sans'
                 }`}
               >
@@ -664,7 +664,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                     ? `منتخب کردہ مصنوعات (${cartItems.length} آئٹمز):`
                     : `Ordered Products (${cartItems.length} items):`}
                 </span>
-                <span className="text-[11px] text-[#4E6B60] font-mono">
+                <span className="text-[11px] text-[#7D5A4A] font-mono">
                   {isUrdu ? 'تعداد کم یا زیادہ کریں' : 'Adjust Quantity'}
                 </span>
               </div>
@@ -673,10 +673,10 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                 {cartItems.map(({ soap, quantity }) => (
                   <div
                     key={soap.id}
-                    className="bg-[#F4FAF6] rounded-2xl p-2.5 border border-[#D8EAE0] flex items-center justify-between gap-3"
+                    className="bg-[#FFF9F5] rounded-2xl p-2.5 border border-[#F0D6C4] flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-11 h-11 rounded-xl bg-white border border-[#D8EAE0] flex items-center justify-center shrink-0 overflow-hidden text-xl">
+                      <div className="w-11 h-11 rounded-xl bg-white border border-[#F0D6C4] flex items-center justify-center shrink-0 overflow-hidden text-xl">
                         <img
                           src={getValidProductImageUrl(
                             soap.imageUrl,
@@ -691,10 +691,10 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                         />
                       </div>
                       <div className="min-w-0">
-                        <h5 className="font-bold text-xs sm:text-sm text-[#07271D] truncate">
+                        <h5 className="font-bold text-xs sm:text-sm text-[#231109] truncate">
                           {isUrdu ? soap.nameUrdu : soap.nameEnglish}
                         </h5>
-                        <span className="text-xs text-[#4E6B60] font-sans tabular-nums">
+                        <span className="text-xs text-[#7D5A4A] font-sans tabular-nums">
                           Rs. {soap.pricePkr} × {quantity} ={' '}
                           <strong className="text-brand">
                             Rs. {soap.pricePkr * quantity}
@@ -704,20 +704,20 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <div className="flex items-center bg-white rounded-xl border border-[#D8EAE0] p-0.5 shadow-2xs">
+                      <div className="flex items-center bg-white rounded-xl border border-[#F0D6C4] p-0.5 shadow-2xs">
                         <button
                           onClick={() => onUpdateQuantity(soap.id, quantity - 1)}
-                          className="p-1.5 hover:bg-[#EDF6F0] text-[#07271D] rounded-lg cursor-pointer"
+                          className="p-1.5 hover:bg-[#FFF1E6] text-[#231109] rounded-lg cursor-pointer"
                           title="Decrease"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="px-2 font-bold text-xs font-mono tabular-nums text-[#07271D]">
+                        <span className="px-2 font-bold text-xs font-mono tabular-nums text-[#231109]">
                           {quantity}
                         </span>
                         <button
                           onClick={() => onUpdateQuantity(soap.id, quantity + 1)}
-                          className="p-1.5 hover:bg-[#EDF6F0] text-[#07271D] rounded-lg cursor-pointer"
+                          className="p-1.5 hover:bg-[#FFF1E6] text-[#231109] rounded-lg cursor-pointer"
                           title="Increase"
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -726,7 +726,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
 
                       <button
                         onClick={() => onRemoveItem(soap.id)}
-                        className="p-1.5 text-[#6B8B7E] hover:text-rose-600 rounded-lg hover:bg-rose-50 cursor-pointer"
+                        className="p-1.5 text-[#9A7563] hover:text-rose-600 rounded-lg hover:bg-rose-50 cursor-pointer"
                         title="Remove item"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -738,7 +738,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
             </div>
 
             {/* OBSIDIAN TOTAL BILL & COD BADGE */}
-            <div className="bg-[#052E24] bg-obsidian-glow text-white p-4 rounded-2xl border border-[#0E543E] flex items-center justify-between gap-3 shadow-sm">
+            <div className="bg-[#2A1208] bg-obsidian-glow text-white p-4 rounded-2xl border border-[#4A2312] flex items-center justify-between gap-3 shadow-sm">
               <div>
                 <span
                   className={`text-xs text-amber-300 block ${
@@ -754,7 +754,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
 
               <div className="text-right">
                 <span
-                  className={`inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300 ${
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-bold text-orange-300 ${
                     isUrdu ? 'font-urdu' : 'font-sans'
                   }`}
                 >
@@ -762,7 +762,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                   <span>{isUrdu ? 'کیش آن ڈیلیوری (COD)' : 'Cash On Delivery (COD)'}</span>
                 </span>
                 <span
-                  className={`block text-[10px] text-emerald-100/80 mt-0.5 ${
+                  className={`block text-[10px] text-orange-100/80 mt-0.5 ${
                     isUrdu ? 'font-urdu' : 'font-sans'
                   }`}
                 >
@@ -780,7 +780,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                   onClick={() => submitCustomerOrder('WhatsApp')}
                   className="w-full min-h-[48px] py-3 px-4 rounded-2xl bg-brand bg-brand-hover text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
                 >
-                  <Send className="w-4 h-4 text-emerald-100" />
+                  <Send className="w-4 h-4 text-orange-100" />
                   <span className={isUrdu ? 'font-urdu' : 'font-sans'}>
                     {isSubmitting
                       ? isUrdu
@@ -796,7 +796,7 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => submitCustomerOrder('COD')}
-                  className="w-full min-h-[48px] py-3 px-4 rounded-2xl bg-[#052E24] hover:bg-[#064E3B] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+                  className="w-full min-h-[48px] py-3 px-4 rounded-2xl bg-[#2A1208] hover:bg-[#9A3412] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
                 >
                   <Check className="w-4 h-4 text-amber-300" />
                   <span className={isUrdu ? 'font-urdu' : 'font-sans'}>
@@ -811,12 +811,12 @@ export const CartOrderModal: React.FC<CartOrderModalProps> = ({
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4E6B60] px-1 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7D5A4A] px-1 pt-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span>{isUrdu ? 'آفیشل ہیلپ لائن:' : 'WhatsApp Helplines:'}</span>
                   {whatsappLines.map((line, index) => (
                     <React.Fragment key={line.id}>
-                      {index > 0 && <span className="text-[#CDE3D7]">•</span>}
+                      {index > 0 && <span className="text-[#E6C4AE]">•</span>}
                       <a
                         href={buildWhatsAppUrl(line.raw)}
                         target="_blank"

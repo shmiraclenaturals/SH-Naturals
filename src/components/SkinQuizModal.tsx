@@ -58,31 +58,31 @@ export const SkinQuizModal: React.FC<SkinQuizModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#042018]/70 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C0D06]/70 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-[#D8EAE0] relative text-[#07271D]"
+        className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-[#F0D6C4] relative text-[#231109]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#EDF6F0] hover:bg-[#D8EAE0] text-[#07271D] flex items-center justify-center transition-all cursor-pointer"
+          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#FFF1E6] hover:bg-[#F0D6C4] text-[#231109] flex items-center justify-center transition-all cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#D8EAE0]">
+        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0D6C4]">
           <div className="w-12 h-12 rounded-2xl bg-brand-soft border border-brand-soft flex items-center justify-center text-brand">
             <Sparkles className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-xl font-bold font-display text-[#07271D]">
+            <h3 className="text-xl font-bold font-display text-[#231109]">
               {isUrdu ? 'سکن کوئز - جلد کی قسم کے مطابق صابن' : 'Herbal Skin Quiz - Find Your Ideal Soap'}
             </h3>
-            <p className="text-xs text-[#4E6B60]">
+            <p className="text-xs text-[#7D5A4A]">
               {isUrdu
                 ? '2 آسان سوالات کے جواب دیں اور اپنے لیے بہترین ہربل صابن پائیں'
                 : 'Answer 2 simple questions to find the perfect botanical bar for your skin'}
@@ -93,7 +93,7 @@ export const SkinQuizModal: React.FC<SkinQuizModalProps> = ({
         {/* Step 1: Skin Type */}
         {step === 1 && (
           <div className="space-y-4">
-            <h4 className="text-base font-bold text-[#07271D]">
+            <h4 className="text-base font-bold text-[#231109]">
               {isUrdu ? '1. آپ کی جلد کی قسم کیسی ہے؟ (Skin Type)' : '1. What is your primary skin type?'}
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -111,12 +111,12 @@ export const SkinQuizModal: React.FC<SkinQuizModalProps> = ({
                   }}
                   className={`p-3.5 rounded-2xl border text-left transition-all hover:border-brand hover:bg-brand-soft cursor-pointer ${
                     selectedSkinType === item.id
-                      ? 'border-brand bg-brand-soft text-[#07271D] font-bold'
-                      : 'border-[#D8EAE0] bg-[#F4FAF6] text-[#07271D]'
+                      ? 'border-brand bg-brand-soft text-[#231109] font-bold'
+                      : 'border-[#F0D6C4] bg-[#FFF9F5] text-[#231109]'
                   }`}
                 >
                   <div className="text-sm font-bold">{isUrdu ? item.titleUrdu : item.titleEn}</div>
-                  <div className="text-xs text-[#4E6B60] mt-0.5">{isUrdu ? item.descUrdu : item.descEn}</div>
+                  <div className="text-xs text-[#7D5A4A] mt-0.5">{isUrdu ? item.descUrdu : item.descEn}</div>
                 </button>
               ))}
             </div>
@@ -127,7 +127,7 @@ export const SkinQuizModal: React.FC<SkinQuizModalProps> = ({
         {step === 2 && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-base font-bold text-[#07271D]">
+              <h4 className="text-base font-bold text-[#231109]">
                 {isUrdu ? '2. آپ کا بنیادی مقصد کیا ہے؟' : '2. What is your main skincare goal?'}
               </h4>
               <button
@@ -151,9 +151,9 @@ export const SkinQuizModal: React.FC<SkinQuizModalProps> = ({
                     setSelectedGoal(item.id);
                     setStep(3);
                   }}
-                  className="p-3.5 rounded-2xl border border-[#D8EAE0] bg-[#F4FAF6] hover:border-brand hover:bg-brand-soft text-left transition-all cursor-pointer"
+                  className="p-3.5 rounded-2xl border border-[#F0D6C4] bg-[#FFF9F5] hover:border-brand hover:bg-brand-soft text-left transition-all cursor-pointer"
                 >
-                  <div className="text-sm font-bold text-[#07271D]">{isUrdu ? item.titleUrdu : item.titleEn}</div>
+                  <div className="text-sm font-bold text-[#231109]">{isUrdu ? item.titleUrdu : item.titleEn}</div>
                 </button>
               ))}
             </div>
@@ -163,14 +163,14 @@ export const SkinQuizModal: React.FC<SkinQuizModalProps> = ({
         {/* Step 3: Results */}
         {step === 3 && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[#D8EAE0]">
+            <div className="flex items-center justify-between pb-2 border-b border-[#F0D6C4]">
               <h4 className="text-base font-bold text-brand flex items-center gap-1.5">
                 <CheckCircle className="w-5 h-5 text-brand" />
                 <span>{isUrdu ? 'آپ کی جلد کے لیے بہترین تجویز کردہ صابن:' : 'Recommended Soaps For Your Skin:'}</span>
               </h4>
               <button
                 onClick={handleReset}
-                className="text-xs font-semibold text-[#4E6B60] hover:text-brand flex items-center gap-1 cursor-pointer"
+                className="text-xs font-semibold text-[#7D5A4A] hover:text-brand flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{isUrdu ? 'دوبارہ ٹیسٹ کریں' : 'Retake Quiz'}</span>
@@ -186,17 +186,17 @@ export const SkinQuizModal: React.FC<SkinQuizModalProps> = ({
                       onSelectSoap(soap);
                       onClose();
                     }}
-                    className="p-4 rounded-2xl border border-[#D8EAE0] bg-[#F4FAF6] hover:bg-brand-soft hover:border-brand cursor-pointer transition-all flex items-center justify-between gap-3 group"
+                    className="p-4 rounded-2xl border border-[#F0D6C4] bg-[#FFF9F5] hover:bg-brand-soft hover:border-brand cursor-pointer transition-all flex items-center justify-between gap-3 group"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="text-3xl p-2 bg-white rounded-xl shadow-2xs border border-[#D8EAE0]">
+                      <span className="text-3xl p-2 bg-white rounded-xl shadow-2xs border border-[#F0D6C4]">
                         {soap.emoji}
                       </span>
                       <div>
-                        <h5 className="font-bold font-display text-[#07271D] text-sm group-hover:text-brand">
+                        <h5 className="font-bold font-display text-[#231109] text-sm group-hover:text-brand">
                           {isUrdu ? soap.nameUrdu : soap.nameEnglish}
                         </h5>
-                        <p className="text-xs text-[#3B574D] font-medium">
+                        <p className="text-xs text-[#5C3D2E] font-medium">
                           {isUrdu ? soap.shortBenefitUrdu : soap.shortBenefitEnglish}
                         </p>
                       </div>
@@ -205,7 +205,7 @@ export const SkinQuizModal: React.FC<SkinQuizModalProps> = ({
                   </div>
                 ))
               ) : (
-                <div className="text-center py-6 text-[#4E6B60] text-sm">
+                <div className="text-center py-6 text-[#7D5A4A] text-sm">
                   {isUrdu ? 'کوئی صابن نہیں ملا' : 'No exact match found. Please try another selection.'}
                 </div>
               )}

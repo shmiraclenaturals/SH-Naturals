@@ -112,12 +112,12 @@ export const HomePage: React.FC<HomePageProps> = ({
       : LOCKED_SITE_IMAGES.bottomRightPromoImageUrl;
 
   return (
-    <div className="bg-[#F4FAF6] space-y-10 sm:space-y-14 pb-12 sm:pb-16">
+    <div className="bg-[#FFF9F5] space-y-10 sm:space-y-14 pb-12 sm:pb-16">
 
       {/* =====================================================================
-          1. LOGO-MATCHED BOTANICAL PEARL HERO + FOREST EMERALD SPOTLIGHTS
+          1. WARM CREAM & SAFFRON ORANGE HERO + ESPRESSO SPOTLIGHTS
       ===================================================================== */}
-      <section className="bg-gradient-to-b from-white via-[#F4FAF6] to-[#EDF6F0]/75 bg-studio-pearl border-b border-[#D8EAE0]">
+      <section className="bg-gradient-to-b from-white via-[#FFF9F5] to-[#FFF1E6]/75 bg-studio-pearl border-b border-[#F0D6C4]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-14 space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Column: High-Contrast Editorial Headline, CTAs & Metrics */}
@@ -127,11 +127,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                   {isUrdu ? siteConfig.heroBadgeUr : siteConfig.heroBadgeEn}
                 </p>
 
-                <h1 className="font-display text-3xl sm:text-5xl lg:text-[52px] font-bold tracking-tight leading-[1.1] text-[#07271D] text-balance">
+                <h1 className="font-display text-3xl sm:text-5xl lg:text-[52px] font-bold tracking-tight leading-[1.1] text-[#231109] text-balance">
                   {isUrdu ? siteConfig.heroTitleUr : siteConfig.heroTitleEn}
                 </h1>
 
-                <p className="text-sm sm:text-base text-[#3B574D] leading-relaxed max-w-xl">
+                <p className="text-sm sm:text-base text-[#5C3D2E] leading-relaxed max-w-xl">
                   {isUrdu ? siteConfig.heroSubtitleUr : siteConfig.heroSubtitleEn}
                 </p>
               </div>
@@ -151,7 +151,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     type="button"
                     onClick={onOpenQuiz}
-                    className="min-h-[50px] px-5 py-3 rounded-xl bg-white hover:bg-[#EDF6F0] text-[#07271D] border border-[#CDE3D7] hover:border-brand font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="min-h-[50px] px-5 py-3 rounded-xl bg-white hover:bg-[#FFF1E6] text-[#231109] border border-[#E5C3AC] hover:border-brand font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
                     <span>{isUrdu ? siteConfig.heroSecondaryBtnUr : siteConfig.heroSecondaryBtnEn}</span>
@@ -159,22 +159,22 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
 
                 {/* Crisp Editorial Metrics */}
-                <div className="pt-5 border-t border-[#D8EAE0] grid grid-cols-3 gap-4 tabular-nums">
+                <div className="pt-5 border-t border-[#F0D6C4] grid grid-cols-3 gap-4 tabular-nums">
                   <div>
-                    <div className="font-display text-xl sm:text-2xl font-bold text-[#07271D]">28+</div>
-                    <div className="text-[11px] sm:text-xs text-[#4E6B60]">
+                    <div className="font-display text-xl sm:text-2xl font-bold text-[#231109]">28+</div>
+                    <div className="text-[11px] sm:text-xs text-[#7D5A4A]">
                       {isUrdu ? 'ہربل فارمولیشنز' : 'Herbal Formulas'}
                     </div>
                   </div>
                   <div>
                     <div className="font-display text-xl sm:text-2xl font-bold text-brand">100%</div>
-                    <div className="text-[11px] sm:text-xs text-[#4E6B60]">
+                    <div className="text-[11px] sm:text-xs text-[#7D5A4A]">
                       {isUrdu ? 'خالص قدرتی اجزاء' : 'Pure Botanical'}
                     </div>
                   </div>
                   <div>
-                    <div className="font-display text-xl sm:text-2xl font-bold text-[#07271D]">2–3 Days</div>
-                    <div className="text-[11px] sm:text-xs text-[#4E6B60]">
+                    <div className="font-display text-xl sm:text-2xl font-bold text-[#231109]">2–3 Days</div>
+                    <div className="text-[11px] sm:text-xs text-[#7D5A4A]">
                       {isUrdu ? 'پاکستان بھر COD' : 'COD Nationwide'}
                     </div>
                   </div>
@@ -184,8 +184,8 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* Right Column: Clean White Framed Botanical Showcase */}
             <div className="lg:col-span-5">
-              <div className="bg-white p-2 sm:p-2.5 rounded-3xl border border-[#CDE3D7] shadow-[0_20px_44px_-22px_rgba(6,78,59,0.22)]">
-                <div className="relative aspect-[4/3] sm:aspect-[5/4] lg:aspect-[4/4.2] rounded-2xl overflow-hidden bg-[#EDF6F0]">
+              <div className="bg-white p-2 sm:p-2.5 rounded-3xl border border-[#E5C3AC] shadow-[0_20px_44px_-22px_rgba(194,65,12,0.22)]">
+                <div className="relative aspect-[4/3] sm:aspect-[5/4] lg:aspect-[4/4.2] rounded-2xl overflow-hidden bg-[#FFF1E6]">
                   <img
                     src={resolvedHeroImage}
                     alt={siteConfig.storeName}
@@ -197,7 +197,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     }}
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#042018]/92 via-[#064E3B]/65 to-transparent p-4 sm:p-5 flex items-end justify-between gap-3">
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1C0D06]/92 via-[#9A3412]/65 to-transparent p-4 sm:p-5 flex items-end justify-between gap-3">
                     <div>
                       <p className="text-[11px] font-semibold tracking-wide text-amber-300">
                         {isUrdu ? 'خالص کولڈ پروسیس اسٹوڈیو' : 'Small-Batch Cold Process'}
@@ -209,7 +209,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigateToProducts('all')}
-                      className="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-300 text-[#052E24] text-xs font-bold transition-colors shrink-0 cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-white hover:bg-orange-200 text-[#2A1208] text-xs font-bold transition-colors shrink-0 cursor-pointer"
                     >
                       {isUrdu ? 'دیکھیں →' : 'Explore →'}
                     </button>
@@ -224,20 +224,20 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Haircare Spotlight */}
             <div
               onClick={() => onNavigateToProducts(siteConfig.topRightPromo.targetCategory || 'shampoos')}
-              className="rounded-2xl bg-white border border-[#D8EAE0] hover:border-brand p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer group transition-all shadow-[0_3px_14px_-6px_rgba(6,78,59,0.08)]"
+              className="rounded-2xl bg-white border border-[#F0D6C4] hover:border-brand p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer group transition-all shadow-[0_3px_14px_-6px_rgba(194,65,12,0.08)]"
             >
               <div className="space-y-1.5 min-w-0">
                 <p className="text-[11px] font-bold text-brand">
                   {isUrdu ? siteConfig.topRightPromo.badgeUr : siteConfig.topRightPromo.badgeEn}
                 </p>
-                <h3 className="font-display text-base sm:text-lg font-bold text-[#07271D] leading-snug">
+                <h3 className="font-display text-base sm:text-lg font-bold text-[#231109] leading-snug">
                   {isUrdu ? siteConfig.topRightPromo.titleUr : siteConfig.topRightPromo.titleEn}
                 </h3>
-                <p className="text-xs text-[#3B574D] line-clamp-1">
+                <p className="text-xs text-[#5C3D2E] line-clamp-1">
                   {isUrdu ? siteConfig.topRightPromo.subtitleUr : siteConfig.topRightPromo.subtitleEn}
                 </p>
                 <div className="pt-1 flex items-center gap-3 tabular-nums">
-                  <span className="font-sans text-sm font-extrabold text-[#07271D]">
+                  <span className="font-sans text-sm font-extrabold text-[#231109]">
                     {siteConfig.topRightPromo.priceText}
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand group-hover:translate-x-0.5 transition-transform">
@@ -246,7 +246,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </span>
                 </div>
               </div>
-              <div className="w-24 h-20 sm:w-28 sm:h-24 rounded-xl overflow-hidden border border-[#D8EAE0] shrink-0 bg-[#EDF6F0]">
+              <div className="w-24 h-20 sm:w-28 sm:h-24 rounded-xl overflow-hidden border border-[#F0D6C4] shrink-0 bg-[#FFF1E6]">
                 <img
                   src={resolvedTopPromoImage}
                   alt={siteConfig.topRightPromo.titleEn}
@@ -264,20 +264,20 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Organic Soaps Spotlight */}
             <div
               onClick={() => onNavigateToProducts(siteConfig.bottomRightPromo.targetCategory || 'soaps')}
-              className="rounded-2xl bg-white border border-[#D8EAE0] hover:border-brand p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer group transition-all shadow-[0_3px_14px_-6px_rgba(6,78,59,0.08)]"
+              className="rounded-2xl bg-white border border-[#F0D6C4] hover:border-brand p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer group transition-all shadow-[0_3px_14px_-6px_rgba(194,65,12,0.08)]"
             >
               <div className="space-y-1.5 min-w-0">
                 <p className="text-[11px] font-bold text-brand">
                   {isUrdu ? siteConfig.bottomRightPromo.badgeUr : siteConfig.bottomRightPromo.badgeEn}
                 </p>
-                <h3 className="font-display text-base sm:text-lg font-bold text-[#07271D] leading-snug">
+                <h3 className="font-display text-base sm:text-lg font-bold text-[#231109] leading-snug">
                   {isUrdu ? siteConfig.bottomRightPromo.titleUr : siteConfig.bottomRightPromo.titleEn}
                 </h3>
-                <p className="text-xs text-[#3B574D] line-clamp-1">
+                <p className="text-xs text-[#5C3D2E] line-clamp-1">
                   {isUrdu ? siteConfig.bottomRightPromo.subtitleUr : siteConfig.bottomRightPromo.subtitleEn}
                 </p>
                 <div className="pt-1 flex items-center gap-3 tabular-nums">
-                  <span className="font-sans text-sm font-extrabold text-[#07271D]">
+                  <span className="font-sans text-sm font-extrabold text-[#231109]">
                     {siteConfig.bottomRightPromo.priceText}
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand group-hover:translate-x-0.5 transition-transform">
@@ -286,7 +286,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </span>
                 </div>
               </div>
-              <div className="w-24 h-20 sm:w-28 sm:h-24 rounded-xl overflow-hidden border border-[#D8EAE0] shrink-0 bg-[#EDF6F0]">
+              <div className="w-24 h-20 sm:w-28 sm:h-24 rounded-xl overflow-hidden border border-[#F0D6C4] shrink-0 bg-[#FFF1E6]">
                 <img
                   src={resolvedBottomPromoImage}
                   alt={siteConfig.bottomRightPromo.titleEn}
@@ -308,7 +308,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           2. 4-PILLAR HERBAL GUARANTEE STRIP
       ===================================================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-2xl border border-[#D8EAE0] grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-[#EDF6F0] overflow-hidden shadow-[0_2px_8px_-4px_rgba(6,78,59,0.06)]">
+        <div className="bg-white rounded-2xl border border-[#F0D6C4] grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-[#FFF1E6] overflow-hidden shadow-[0_2px_8px_-4px_rgba(194,65,12,0.06)]">
           {[
             {
               icon: <Truck className="w-5 h-5 text-brand" />,
@@ -336,17 +336,17 @@ export const HomePage: React.FC<HomePageProps> = ({
               key={idx}
               onClick={item.onClick}
               className={`p-4 sm:p-5 flex items-start sm:items-center gap-3 ${
-                item.onClick ? 'cursor-pointer hover:bg-[#F4FAF6] transition-colors' : ''
+                item.onClick ? 'cursor-pointer hover:bg-[#FFF9F5] transition-colors' : ''
               }`}
             >
               <div className="w-10 h-10 rounded-xl bg-brand-soft border border-brand-soft flex items-center justify-center shrink-0">
                 {item.icon}
               </div>
               <div className="min-w-0">
-                <h4 className="font-sans font-bold text-xs sm:text-sm text-[#07271D] leading-snug">
+                <h4 className="font-sans font-bold text-xs sm:text-sm text-[#231109] leading-snug">
                   {item.title}
                 </h4>
-                <p className="text-[11px] sm:text-xs text-[#4E6B60] mt-0.5 line-clamp-1 font-mono sm:font-sans">
+                <p className="text-[11px] sm:text-xs text-[#7D5A4A] mt-0.5 line-clamp-1 font-mono sm:font-sans">
                   {item.sub}
                 </p>
               </div>
@@ -364,7 +364,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <p className="text-xs font-bold text-brand">
               {isUrdu ? 'کیٹیگری کے مطابق منتخب کریں' : 'Curated Collections'}
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#07271D] tracking-tight mt-0.5">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#231109] tracking-tight mt-0.5">
               {isUrdu ? siteConfig.categoriesHeadingUr : siteConfig.categoriesHeadingEn}
             </h2>
           </div>
@@ -372,7 +372,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <button
             type="button"
             onClick={() => onNavigateToProducts(activeCategory)}
-            className="self-start sm:self-auto min-h-[40px] px-4 py-2 rounded-xl border border-[#CDE3D7] bg-white hover:border-brand text-xs font-bold text-[#07271D] flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="self-start sm:self-auto min-h-[40px] px-4 py-2 rounded-xl border border-[#E5C3AC] bg-white hover:border-brand text-xs font-bold text-[#231109] flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <span>
               {isUrdu
@@ -396,12 +396,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 flex items-center gap-2 transition-colors cursor-pointer tabular-nums ${
                   isSelected
                     ? 'bg-brand text-white border-brand'
-                    : 'bg-white hover:border-brand text-[#1E4235] border-[#D8EAE0]'
+                    : 'bg-white hover:border-brand text-[#5C3D2E] border-[#F0D6C4]'
                 }`}
               >
                 <span aria-hidden="true">{cat.icon}</span>
                 <span>{isUrdu ? cat.labelUrdu : cat.labelEnglish.split('(')[0].trim()}</span>
-                <span className={`font-mono text-[11px] ${isSelected ? 'text-emerald-100' : 'text-[#6B8B7E]'}`}>
+                <span className={`font-mono text-[11px] ${isSelected ? 'text-orange-100' : 'text-[#9A7563]'}`}>
                   {count}
                 </span>
               </button>
@@ -410,13 +410,13 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
 
         {/* Active Category Result Summary */}
-        <div className="flex items-center justify-between gap-2 text-xs text-[#4E6B60]">
+        <div className="flex items-center justify-between gap-2 text-xs text-[#7D5A4A]">
           <div className="flex items-center gap-2 font-semibold">
             <span>{selectedCategoryObj?.icon}</span>
-            <span className="font-display font-bold text-base text-[#07271D]">
+            <span className="font-display font-bold text-base text-[#231109]">
               {isUrdu ? selectedCategoryObj?.labelUrdu : selectedCategoryObj?.labelEnglish.split('(')[0].trim()}
             </span>
-            <span className="font-mono text-[#6B8B7E] tabular-nums">
+            <span className="font-mono text-[#9A7563] tabular-nums">
               · {selectedCategoryProducts.length} {isUrdu ? 'مصنوعات' : 'items'}
             </span>
           </div>
@@ -434,8 +434,8 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* Responsive 2-Col Mobile / 4-Col Desktop Grid */}
         {displayedGridProducts.length === 0 ? (
-          <div className="bg-white rounded-2xl p-10 text-center border border-[#D8EAE0]">
-            <p className="text-sm font-semibold text-[#4E6B60]">
+          <div className="bg-white rounded-2xl p-10 text-center border border-[#F0D6C4]">
+            <p className="text-sm font-semibold text-[#7D5A4A]">
               {isUrdu
                 ? 'اس کیٹیگری میں ابھی کوئی پروڈکٹ نہیں ہے۔'
                 : 'No products found in this category.'}
@@ -464,7 +464,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateToProducts('all')}
-                  className="min-h-[48px] px-7 py-3 rounded-xl bg-[#052E24] hover:bg-brand text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors shadow-sm cursor-pointer tabular-nums"
+                  className="min-h-[48px] px-7 py-3 rounded-xl bg-[#2A1208] hover:bg-brand text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors shadow-sm cursor-pointer tabular-nums"
                 >
                   <span>
                     {isUrdu
@@ -480,32 +480,32 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* =====================================================================
-          4. LOGO-MATCHED STUDIO PROMO HIGHLIGHT BANNERS (3-COLUMN)
+          4. WARM ORANGE STUDIO PROMO HIGHLIGHT BANNERS (3-COLUMN)
       ===================================================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           {siteConfig.midBanners.map((banner, idx) => {
             const cardThemes = [
               {
-                wrap: 'bg-white border-[#D8EAE0] hover:border-brand text-[#07271D]',
+                wrap: 'bg-white border-[#F0D6C4] hover:border-brand text-[#231109]',
                 eyebrow: 'text-brand',
-                sub: 'text-[#3B574D]',
+                sub: 'text-[#5C3D2E]',
                 cta: 'text-brand',
-                iconBox: 'bg-[#EDF6F0] border-[#D8EAE0]',
+                iconBox: 'bg-[#FFF1E6] border-[#F0D6C4]',
               },
               {
-                wrap: 'bg-[#052E24] bg-obsidian-glow border-[#0E543E] hover:border-amber-300/70 text-white',
+                wrap: 'bg-[#2A1208] bg-obsidian-glow border-[#9A3412] hover:border-amber-300/70 text-white',
                 eyebrow: 'text-amber-300',
-                sub: 'text-emerald-100/80',
-                cta: 'text-emerald-300',
+                sub: 'text-orange-100/85',
+                cta: 'text-orange-300',
                 iconBox: 'bg-white/10 border-amber-300/25',
               },
               {
-                wrap: 'bg-[#EDF6F0] border-[#CDE3D7] hover:border-brand text-[#07271D]',
+                wrap: 'bg-[#FFF1E6] border-[#E5C3AC] hover:border-brand text-[#231109]',
                 eyebrow: 'text-brand',
-                sub: 'text-[#3B574D]',
+                sub: 'text-[#5C3D2E]',
                 cta: 'text-brand',
-                iconBox: 'bg-white border-[#CDE3D7]',
+                iconBox: 'bg-white border-[#E5C3AC]',
               },
             ];
             const theme = cardThemes[idx % cardThemes.length];

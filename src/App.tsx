@@ -23,11 +23,15 @@ import {
   CustomerOrder,
   OrderStatus,
   subscribeToStoreState,
+  fetchStoreStateFromFirestore,
   saveStoreStateToFirestore,
   subscribeToAllOrders,
   updateOrderStatusInFirestore,
   deleteOrderInFirestore,
   syncUserProfileToFirestore,
+  loadLocalGuestOrders,
+  updateLocalGuestOrderStatus,
+  deleteLocalGuestOrder,
 } from './utils/firebaseStore';
 import {
   AdminSessionUser,
@@ -119,25 +123,31 @@ function sanitizeSiteConfig(parsed: Partial<SiteConfig>): SiteConfig {
   const validUrl = (url?: string) =>
     typeof url === 'string' && url.trim().length > 5 && !url.startsWith('blob:') && !isBrokenLegacyImageUrl(url);
 
-  // Upgrade legacy or pre-logo palettes cleanly to the Logo-Matched Forest Emerald & Gold palette
+  // Upgrade legacy or pre-orange palettes cleanly to the Warm Burnt Orange & Espresso palette
   const upperPrimary = (merged.primaryColor || '').toUpperCase();
   const upperAccent = (merged.accentColor || '').toUpperCase();
   const upperLogoBg = (merged.logoBgColor || '').toUpperCase();
 
-  const isLegacyPair = upperPrimary === '#047857' && upperAccent === '#111827';
+  const isLegacyPair =
+    (upperPrimary === '#047857' && upperAccent === '#111827') ||
+    (upperPrimary === '#065F46' && upperAccent === '#052E24');
   const isLegacyPrimary =
     !upperPrimary ||
     isLegacyPair ||
+    upperPrimary === '#065F46' ||
+    upperPrimary === '#047857' ||
     upperPrimary === '#0E1E25' ||
     upperPrimary === '#00368B' ||
     upperPrimary === '#1B4332';
   const isLegacyAccent =
     !upperAccent ||
     isLegacyPair ||
+    upperAccent === '#052E24' ||
     upperAccent === '#00AD9F' ||
     upperAccent === '#B87720';
   const isLegacyLogoBg =
     !upperLogoBg ||
+    upperLogoBg === '#064E3B' ||
     upperLogoBg === '#111827' ||
     upperLogoBg === '#0E1E25' ||
     upperLogoBg === '#00368B' ||
@@ -183,7 +193,10 @@ export default function App() {
     const saved = safeGetLocalStorage('sufi_soaps_custom');
     if (saved) {
       try {
-        return sanitizeSoapList(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return sanitizeSoapList(parsed);
+        }
       } catch (e) {
         console.warn('Could not parse sufi_soaps_custom:', e);
       }
@@ -195,7 +208,10 @@ export default function App() {
     const saved = safeGetLocalStorage('sh_miracle_custom');
     if (saved) {
       try {
-        return sanitizeMiracleList(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return sanitizeMiracleList(parsed);
+        }
       } catch (e) {
         console.warn('Could not parse sh_miracle_custom:', e);
       }
@@ -210,7 +226,8 @@ export default function App() {
     const saved = safeGetLocalStorage('sh_miracle_product_ratings_v1');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') return parsed;
       } catch (e) {
         console.warn('Could not parse sh_miracle_product_ratings_v1:', e);
       }
@@ -227,7 +244,10 @@ export default function App() {
     const saved = safeGetLocalStorage('sufi_custom_categories');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
       } catch (e) {
         console.warn('Could not parse sufi_custom_categories:', e);
       }
@@ -394,20 +414,26 @@ export default function App() {
         },
       }));
 
-      // Hydrate canonical store config saved by Admin on the server (shared across all visitors & WhatsApp links)
+      // Hydrate canonical store config saved by Admin on the server or Firestore (shared across all visitors)
       try {
         let serverState: any = null;
         const apiRes = await fetch('/api/store-state', { cache: 'no-store' });
-        if (apiRes.ok) {
+        const apiIsJson = (apiRes.headers.get('content-type') || '').toLowerCase().includes('application/json');
+        if (apiRes.ok && apiIsJson) {
           const data = await apiRes.json();
           if (data?.exists && data?.state) {
             serverState = data.state;
           }
         } else {
           const staticRes = await fetch('/store-config.json', { cache: 'no-store' });
-          if (staticRes.ok) {
+          const staticIsJson = (staticRes.headers.get('content-type') || '').toLowerCase().includes('application/json');
+          if (staticRes.ok && staticIsJson) {
             serverState = await staticRes.json();
           }
+        }
+
+        if (!serverState) {
+          serverState = await fetchStoreStateFromFirestore();
         }
 
         if (!isMounted || !serverState || typeof serverState !== 'object') return;
@@ -548,6 +574,7 @@ export default function App() {
   const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
   const [firestoreOrders, setFirestoreOrders] = useState<CustomerOrder[]>([]);
   const [serverOrders, setServerOrders] = useState<CustomerOrder[]>([]);
+  const [localGuestOrders, setLocalGuestOrders] = useState<CustomerOrder[]>(() => loadLocalGuestOrders());
 
   // Modals & Drawers
   const [selectedSoap, setSelectedSoap] = useState<SoapVariant | null>(null);
@@ -560,6 +587,9 @@ export default function App() {
 
   const adminOrders = useMemo(() => {
     const map = new Map<string, CustomerOrder>();
+    for (const o of localGuestOrders) {
+      map.set(o.id || o.orderNumber, o);
+    }
     for (const o of serverOrders) {
       map.set(o.id || o.orderNumber, o);
     }
@@ -571,7 +601,7 @@ export default function App() {
         (b.createdAt?.toMillis?.() || b.createdAtMs || 0) -
         (a.createdAt?.toMillis?.() || a.createdAtMs || 0)
     );
-  }, [serverOrders, firestoreOrders]);
+  }, [serverOrders, firestoreOrders, localGuestOrders]);
 
   const handleOpenShare = (soap: SoapVariant) => {
     setSharingSoap(soap);
@@ -646,6 +676,10 @@ export default function App() {
     const token = adminSession?.token;
     if (!token) {
       setServerOrders([]);
+      return;
+    }
+    setLocalGuestOrders(loadLocalGuestOrders());
+    if (token === 'firebase-static') {
       return;
     }
     let cancelled = false;
@@ -759,18 +793,27 @@ export default function App() {
       shopEmail: payload.shopEmail,
       productRatings: payload.productRatings,
     };
-    fetch('/api/store-state', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${activeToken}`,
-      },
-      body: JSON.stringify(payload),
-    }).catch(() => {
-      // Offline fallback: localStorage + IndexedDB already saved locally
-    });
+    if (activeToken !== 'firebase-static') {
+      fetch('/api/store-state', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${activeToken}`,
+        },
+        body: JSON.stringify(payload),
+      }).catch(() => {
+        // Offline fallback: localStorage + IndexedDB already saved locally
+      });
+    }
 
-    if (firebasePasswordAdminVerified) {
+    const canWriteFirestore =
+      firebasePasswordAdminVerified ||
+      Boolean(
+        auth.currentUser?.emailVerified &&
+          auth.currentUser?.providerData?.some((p) => p.providerId === 'password')
+      );
+
+    if (canWriteFirestore) {
       saveStoreStateToFirestore(
         {
           soapsList: payload.soapsList,
@@ -793,17 +836,23 @@ export default function App() {
     const role = adminSessionRef.current?.user.role;
     if (!token || role === 'viewer') return;
 
-    try {
-      await updateServerOrderStatus(token, orderId, status);
-      setServerOrders((prev) =>
-        prev.map((o) =>
-          o.id === orderId || o.orderNumber === orderId
-            ? { ...o, status, updatedAtMs: Date.now() }
-            : o
-        )
-      );
-    } catch {
-      // Fall through to Firestore update if available
+    if (updateLocalGuestOrderStatus(orderId, status)) {
+      setLocalGuestOrders(loadLocalGuestOrders());
+    }
+
+    if (token !== 'firebase-static') {
+      try {
+        await updateServerOrderStatus(token, orderId, status);
+        setServerOrders((prev) =>
+          prev.map((o) =>
+            o.id === orderId || o.orderNumber === orderId
+              ? { ...o, status, updatedAtMs: Date.now() }
+              : o
+          )
+        );
+      } catch {
+        // Fall through to Firestore update if available
+      }
     }
 
     if (firebasePasswordAdminVerified) {
@@ -816,13 +865,19 @@ export default function App() {
     const role = adminSessionRef.current?.user.role;
     if (!token || role === 'viewer') return;
 
-    try {
-      await deleteServerOrder(token, orderId);
-      setServerOrders((prev) =>
-        prev.filter((o) => o.id !== orderId && o.orderNumber !== orderId)
-      );
-    } catch {
-      // Fall through to Firestore delete if available
+    if (deleteLocalGuestOrder(orderId)) {
+      setLocalGuestOrders(loadLocalGuestOrders());
+    }
+
+    if (token !== 'firebase-static') {
+      try {
+        await deleteServerOrder(token, orderId);
+        setServerOrders((prev) =>
+          prev.filter((o) => o.id !== orderId && o.orderNumber !== orderId)
+        );
+      } catch {
+        // Fall through to Firestore delete if available
+      }
     }
 
     if (firebasePasswordAdminVerified) {
@@ -1259,8 +1314,8 @@ export default function App() {
     handleOpenProductPage(convertedSoap);
   };
 
-  const activePrimary = siteConfig.primaryColor || '#065F46';
-  const activeAccent = siteConfig.accentColor || '#052E24';
+  const activePrimary = siteConfig.primaryColor || '#C2410C';
+  const activeAccent = siteConfig.accentColor || '#2A1208';
 
   return (
     <div
@@ -1270,7 +1325,7 @@ export default function App() {
           '--brand-accent': activeAccent,
         } as React.CSSProperties
       }
-      className="min-h-screen bg-[#F4FAF6] text-[#07271D] flex flex-col font-sans selection:bg-emerald-700/15 selection:text-emerald-950"
+      className="min-h-screen bg-[#FFF9F5] text-[#231109] flex flex-col font-sans selection:bg-orange-700/15 selection:text-orange-950"
     >
       {/* Top Navbar */}
       <Navbar
@@ -1333,13 +1388,13 @@ export default function App() {
             onAddRating={handleAddProductRating}
           />
         ) : currentPageView === 'products' ? (
-          /* DEDICATED PRODUCTS CATALOG PAGE (Botanical Pearl & Forest Emerald) */
-          <div className="bg-[#F4FAF6] min-h-screen py-5 sm:py-8">
+          /* DEDICATED PRODUCTS CATALOG PAGE (Warm Cream & Saffron Burnt Orange) */
+          <div className="bg-[#FFF9F5] min-h-screen py-5 sm:py-8">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
 
               {/* Top Catalog Header Card */}
-              <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#D8EAE0] p-4 sm:p-6 space-y-4 shadow-[0_2px_10px_-4px_rgba(6,78,59,0.06)]">
-                <div className="flex items-center justify-between text-xs text-[#4E6B60] pb-3 border-b border-[#EDF6F0]">
+              <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#F0D6C4] p-4 sm:p-6 space-y-4 shadow-[0_2px_10px_-4px_rgba(194,65,12,0.06)]">
+                <div className="flex items-center justify-between text-xs text-[#7D5A4A] pb-3 border-b border-[#FFF1E6]">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -1358,7 +1413,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setCurrentPageView('home')}
-                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#EDF6F0] hover:bg-[#052E24] text-[#07271D] hover:text-white font-bold transition-colors cursor-pointer"
+                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#FFF1E6] hover:bg-[#2A1208] text-[#231109] hover:text-white font-bold transition-colors cursor-pointer"
                   >
                     {langMode === 'ur' ? '← واپس ہوم' : '← Home'}
                   </button>
@@ -1367,13 +1422,13 @@ export default function App() {
                 {/* Title & Controls */}
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div>
-                    <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#07271D] flex flex-wrap items-center gap-2.5">
+                    <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#231109] flex flex-wrap items-center gap-2.5">
                       <span>{langMode === 'ur' ? 'تمام ہربل مصنوعات' : 'All Botanical Products'}</span>
                       <span className="text-xs font-sans font-bold text-brand tabular-nums">
                         · {filteredSoaps.length} {langMode === 'ur' ? 'مصنوعات' : 'items'}
                       </span>
                     </h1>
-                    <p className="text-xs sm:text-sm text-[#3B574D] pt-1">
+                    <p className="text-xs sm:text-sm text-[#5C3D2E] pt-1">
                       {langMode === 'ur'
                         ? 'مکمل تفصیل دیکھنے اور آرڈر بک کرنے کے لیے کسی بھی پروڈکٹ پر کلک کریں'
                         : 'Select any formulation for full ingredients, usage, and nationwide COD checkout.'}
@@ -1382,13 +1437,13 @@ export default function App() {
 
                   <div className="flex flex-wrap items-center gap-2.5">
                     <div className="relative flex-1 sm:w-64 min-w-[200px]">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B8B7E]" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A7563]" />
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder={langMode === 'ur' ? 'پروڈکٹ تلاش کریں...' : 'Search soaps, shampoos, oils...'}
-                        className="w-full min-h-[44px] pl-9 pr-3 py-2 text-xs bg-[#F4FAF6] rounded-xl border border-[#D8EAE0] focus:bg-white focus:outline-none focus:border-brand text-[#07271D]"
+                        className="w-full min-h-[44px] pl-9 pr-3 py-2 text-xs bg-[#FFF9F5] rounded-xl border border-[#F0D6C4] focus:bg-white focus:outline-none focus:border-brand text-[#231109]"
                       />
                     </div>
 
@@ -1429,11 +1484,11 @@ export default function App() {
                         className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors border shrink-0 cursor-pointer tabular-nums ${
                           isActive
                             ? 'bg-brand text-white border-brand'
-                            : 'bg-[#F4FAF6] text-[#1E4235] border-[#D8EAE0] hover:border-brand hover:bg-white'
+                            : 'bg-[#FFF9F5] text-[#5C3D2E] border-[#F0D6C4] hover:border-brand hover:bg-white'
                         }`}
                       >
                         {langMode === 'ur' ? cat.labelUr : cat.labelEn}{' '}
-                        <span className={`font-mono ${isActive ? 'text-emerald-100' : 'text-[#6B8B7E]'}`}>
+                        <span className={`font-mono ${isActive ? 'text-orange-100' : 'text-[#9A7563]'}`}>
                           {count}
                         </span>
                       </button>
@@ -1444,7 +1499,7 @@ export default function App() {
 
               {/* Search Result Feedback */}
               {searchQuery && (
-                <div className="flex items-center justify-between bg-white p-3.5 rounded-2xl border border-[#D8EAE0] text-xs text-[#07271D]">
+                <div className="flex items-center justify-between bg-white p-3.5 rounded-2xl border border-[#F0D6C4] text-xs text-[#231109]">
                   <span>
                     {langMode === 'ur' ? 'تلاش کے نتائج برائے:' : 'Search results for:'} <strong>"{searchQuery}"</strong> ({filteredSoaps.length} {langMode === 'ur' ? 'پراڈکٹس ملے' : 'products found'})
                   </span>
@@ -1476,14 +1531,14 @@ export default function App() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-16 bg-white rounded-3xl border border-[#D8EAE0] space-y-3">
-                  <div className="w-16 h-16 bg-[#EDF6F0] rounded-2xl flex items-center justify-center text-3xl mx-auto">
+                <div className="text-center py-16 bg-white rounded-3xl border border-[#F0D6C4] space-y-3">
+                  <div className="w-16 h-16 bg-[#FFF1E6] rounded-2xl flex items-center justify-center text-3xl mx-auto">
                     🔍
                   </div>
-                  <h3 className="font-display text-lg font-bold text-[#07271D]">
+                  <h3 className="font-display text-lg font-bold text-[#231109]">
                     {langMode === 'ur' ? 'کوئی پروڈکٹ نہیں ملا' : 'No products found'}
                   </h3>
-                  <p className="text-xs text-[#3B574D]">
+                  <p className="text-xs text-[#5C3D2E]">
                     {langMode === 'ur'
                       ? 'براہ کرم کوئی دوسرا لفظ تلاش کریں یا کیٹیگری فلٹر ختم کریں۔'
                       : 'Please try searching for another term or reset your category filter.'}
@@ -1565,7 +1620,10 @@ export default function App() {
 
       <CartOrderModal
         isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
+        onClose={() => {
+          setIsCartOpen(false);
+          setLocalGuestOrders(loadLocalGuestOrders());
+        }}
         cartItems={cartItems}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveFromCart}
@@ -1581,6 +1639,12 @@ export default function App() {
         onClose={() => setIsAdminLoginOpen(false)}
         onAuthenticated={(session) => {
           setAdminSession(session);
+          if (
+            auth.currentUser?.emailVerified &&
+            auth.currentUser?.providerData?.some((p) => p.providerId === 'password')
+          ) {
+            setFirebasePasswordAdminVerified(true);
+          }
           setIsAdminLoginOpen(false);
           setIsAdminOpen(true);
         }}

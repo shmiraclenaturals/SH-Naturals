@@ -67,13 +67,13 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
   return (
     <div className="space-y-6">
       {/* Filter & Search Toolbar */}
-      <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 space-y-4">
+      <div className="bg-white rounded-xl p-4 sm:p-6 border border-[#F0D6C4] space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#0E1E25]">
+            <h2 className="font-display text-lg font-bold text-[#231109]">
               تمام پروڈکٹس (Product Catalog · <span className="font-mono tabular-nums">{filteredProducts.length}/{unifiedProducts.length}</span>)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#7D5A4A] mt-0.5">
               کیٹیگری فلٹر کریں، اسٹاک تبدیل کریں، یا کارڈ پر براہِ راست قیمت اور تصویر اپڈیٹ کریں
             </p>
           </div>
@@ -82,7 +82,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
             <select
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
-              className="min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs font-semibold text-[#0E1E25] cursor-pointer focus:outline-none focus:border-[#00AD9F]"
+              className="min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-semibold text-[#231109] cursor-pointer focus:outline-none focus:border-[#EA580C]"
             >
               {adminFilterTabs.map((tab) => (
                 <option key={tab.id} value={tab.id}>
@@ -92,13 +92,13 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
             </select>
 
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#9A7563] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search products..."
-                className="min-h-[42px] pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white text-xs w-48 sm:w-56 focus:outline-none focus:border-[#00AD9F]"
+                className="min-h-[42px] pl-9 pr-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-xs text-[#231109] w-48 sm:w-56 focus:outline-none focus:border-[#EA580C]"
               />
             </div>
 
@@ -106,7 +106,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
               <button
                 type="button"
                 onClick={onAddNewClick}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#00AD9F] hover:bg-[#059688] text-[#0E1E25] font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Product</span>
@@ -116,7 +116,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
         </div>
 
         {/* Category Filter Strip */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pt-3 border-t border-slate-100 no-scrollbar">
+        <div className="flex items-center gap-1.5 overflow-x-auto pt-3 border-t border-[#F5E2D4] no-scrollbar">
           {adminFilterTabs.map((tab) => (
             <button
               key={tab.id}
@@ -124,8 +124,8 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
               onClick={() => setDeptFilter(tab.id)}
               className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors border cursor-pointer ${
                 deptFilter === tab.id
-                  ? 'bg-[#0E1E25] text-white border-[#0E1E25]'
-                  : 'bg-[#F8FAFC] text-slate-600 border-slate-200 hover:text-[#0E1E25]'
+                  ? 'bg-[#2A1208] text-white border-[#2A1208]'
+                  : 'bg-[#FFF9F5] text-[#5C3D2E] border-[#F0D6C4] hover:text-[#231109]'
               }`}
             >
               {tab.label} <span className="font-mono tabular-nums opacity-75">({tab.count})</span>
@@ -134,13 +134,13 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
         </div>
 
         {/* Stock Segmented Switch */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-          <div className="inline-flex rounded-xl p-1 bg-[#F8FAFC] border border-slate-200">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F5E2D4]">
+          <div className="inline-flex rounded-xl p-1 bg-[#FFF9F5] border border-[#F0D6C4]">
             <button
               type="button"
               onClick={() => setStockFilter('all')}
               className={`min-h-[34px] px-3 rounded-lg text-xs font-semibold cursor-pointer ${
-                stockFilter === 'all' ? 'bg-[#0E1E25] text-white' : 'text-slate-600 hover:text-slate-900'
+                stockFilter === 'all' ? 'bg-[#2A1208] text-white' : 'text-[#5C3D2E] hover:text-[#231109]'
               }`}
             >
               All ({unifiedProducts.length})
@@ -164,7 +164,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
               Out of Stock ({outOfStockCount})
             </button>
           </div>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-[#7D5A4A]">
             فوری کنٹرول: کارڈ پر In Stock / Out of Stock یا تصویر اپلوڈ ایک کلک میں تبدیل کریں
           </span>
         </div>
@@ -172,20 +172,20 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
 
       {/* Product Grid or Empty State */}
       {filteredProducts.length === 0 ? (
-        <div className="bg-white rounded-xl border border-dashed border-slate-300 p-12 text-center space-y-2">
-          <Package className="w-10 h-10 text-slate-300 mx-auto" />
-          <h3 className="font-display text-sm font-bold text-slate-700">کوئی پروڈکٹ نہیں ملا</h3>
-          <p className="text-xs text-slate-500">تلاش یا فلٹر تبدیل کر کے دوبارہ کوشش کریں۔</p>
+        <div className="bg-white rounded-xl border border-dashed border-[#E6C4AE] p-12 text-center space-y-2">
+          <Package className="w-10 h-10 text-[#C2410C]/40 mx-auto" />
+          <h3 className="font-display text-sm font-bold text-[#231109]">کوئی پروڈکٹ نہیں ملا</h3>
+          <p className="text-xs text-[#7D5A4A]">تلاش یا فلٹر تبدیل کر کے دوبارہ کوشش کریں۔</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {filteredProducts.map((item) => (
             <div
               key={item.id}
-              className="bg-white rounded-xl border border-slate-200 hover:border-slate-300 transition-colors flex flex-col overflow-hidden"
+              className="bg-white rounded-xl border border-[#F0D6C4] hover:border-[#E6C4AE] transition-colors flex flex-col overflow-hidden"
             >
               {/* Product Media */}
-              <div className="relative aspect-[16/10] bg-[#F8FAFC] border-b border-slate-200 overflow-hidden">
+              <div className="relative aspect-[16/10] bg-[#FFF9F5] border-b border-[#F0D6C4] overflow-hidden">
                 <img
                   src={getValidProductImageUrl(item.imageUrl, item.category, item.slug || item.originalId)}
                   alt={item.nameEnglish}
@@ -206,7 +206,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                 </div>
 
                 {canEdit && (
-                  <label className="absolute bottom-3 right-3 min-h-[36px] px-3 py-1.5 rounded-lg bg-[#0E1E25]/90 hover:bg-[#00AD9F] text-white hover:text-[#0E1E25] font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors">
+                  <label className="absolute bottom-3 right-3 min-h-[36px] px-3 py-1.5 rounded-lg bg-[#2A1208]/90 hover:bg-[#C2410C] text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors">
                     <Camera className="w-3.5 h-3.5" />
                     <span>تصویر بدلیں</span>
                     <input
@@ -224,7 +224,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                 <div className="space-y-3">
                   {/* 1-Click Stock Segmented Control */}
                   {canEdit && (
-                    <div className="grid grid-cols-2 gap-1.5 bg-[#F8FAFC] p-1 rounded-xl border border-slate-200">
+                    <div className="grid grid-cols-2 gap-1.5 bg-[#FFF9F5] p-1 rounded-xl border border-[#F0D6C4]">
                       <button
                         type="button"
                         onClick={() => {
@@ -233,7 +233,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                         className={`min-h-[34px] rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                           item.inStock !== false
                             ? 'bg-emerald-600 text-white'
-                            : 'text-slate-600 hover:bg-white'
+                            : 'text-[#5C3D2E] hover:bg-white'
                         }`}
                       >
                         In Stock
@@ -246,7 +246,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                         className={`min-h-[34px] rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                           item.inStock === false
                             ? 'bg-rose-600 text-white'
-                            : 'text-slate-600 hover:bg-white'
+                            : 'text-[#5C3D2E] hover:bg-white'
                         }`}
                       >
                         Out of Stock
@@ -256,7 +256,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
 
                   <div className="grid grid-cols-1 gap-2.5">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+                      <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">
                         English Name
                       </label>
                       <input
@@ -264,12 +264,12 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                         disabled={!canEdit}
                         value={item.nameEnglish}
                         onChange={(e) => onInlineProductUpdate(item, { nameEnglish: e.target.value })}
-                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 bg-[#F8FAFC] focus:bg-white text-xs font-semibold text-[#0E1E25] focus:outline-none focus:border-[#00AD9F]"
+                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-xs font-semibold text-[#231109] focus:outline-none focus:border-[#EA580C]"
                       />
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+                      <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">
                         اردو نام (Urdu Name)
                       </label>
                       <input
@@ -278,12 +278,12 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                         disabled={!canEdit}
                         value={item.nameUrdu}
                         onChange={(e) => onInlineProductUpdate(item, { nameUrdu: e.target.value })}
-                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 bg-[#F8FAFC] focus:bg-white text-xs font-bold text-[#0E1E25] font-urdu focus:outline-none focus:border-[#00AD9F]"
+                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-xs font-bold text-[#231109] font-urdu focus:outline-none focus:border-[#EA580C]"
                       />
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+                      <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">
                         Category
                       </label>
                       <select
@@ -293,7 +293,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                           onInlineProductUpdate(item, { category: e.target.value });
                           showToast('کیٹیگری اپڈیٹ ہو گئی');
                         }}
-                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 bg-[#F8FAFC] text-xs font-semibold text-[#0E1E25] cursor-pointer focus:outline-none focus:border-[#00AD9F]"
+                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-semibold text-[#231109] cursor-pointer focus:outline-none focus:border-[#EA580C]"
                       >
                         {allCategoryOptions.map((cat) => (
                           <option key={cat.id} value={cat.id}>
@@ -305,9 +305,9 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                   </div>
 
                   {/* Dual Pricing Row */}
-                  <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-[#F8FAFC] border border-slate-200">
+                  <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4]">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+                      <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">
                         Regular (₨)
                       </label>
                       <input
@@ -321,12 +321,12 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                             pricePkr: item.salePricePkr && item.salePricePkr > 0 ? item.salePricePkr : reg,
                           });
                         }}
-                        className="w-full min-h-[38px] px-2.5 py-1 rounded-lg border border-slate-200 bg-white font-mono font-bold tabular-nums text-xs text-slate-800 focus:outline-none focus:border-[#00AD9F]"
+                        className="w-full min-h-[38px] px-2.5 py-1 rounded-lg border border-[#F0D6C4] bg-white font-mono font-bold tabular-nums text-xs text-[#231109] focus:outline-none focus:border-[#EA580C]"
                       />
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-semibold text-[#008C80] flex items-center justify-between mb-1">
+                      <label className="text-[11px] font-semibold text-[#C2410C] flex items-center justify-between mb-1">
                         <span>Sale (₨)</span>
                         {item.salePricePkr && item.regularPricePkr && item.regularPricePkr > item.salePricePkr && (
                           <span className="font-mono text-[10px] text-emerald-700 font-bold">
@@ -345,14 +345,14 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                             pricePkr: sale > 0 ? sale : (item.regularPricePkr ?? item.pricePkr),
                           });
                         }}
-                        className="w-full min-h-[38px] px-2.5 py-1 rounded-lg border border-[#00AD9F]/50 bg-white font-mono font-bold tabular-nums text-xs text-[#0E1E25] focus:outline-none focus:border-[#00AD9F]"
+                        className="w-full min-h-[38px] px-2.5 py-1 rounded-lg border border-[#EA580C]/40 bg-white font-mono font-bold tabular-nums text-xs text-[#231109] focus:outline-none focus:border-[#EA580C]"
                       />
                     </div>
                   </div>
 
                   {/* Benefits Summary */}
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+                    <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">
                       تفصیل / فوائد (Urdu)
                     </label>
                     <textarea
@@ -361,19 +361,19 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                       disabled={!canEdit}
                       value={item.fullBenefitUrdu || item.shortBenefitUrdu}
                       onChange={(e) => onInlineProductUpdate(item, { benefitUrdu: e.target.value })}
-                      className="w-full p-2.5 rounded-lg border border-slate-200 bg-[#F8FAFC] focus:bg-white text-xs font-urdu text-slate-800 focus:outline-none focus:border-[#00AD9F] resize-y"
+                      className="w-full p-2.5 rounded-lg border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-xs font-urdu text-[#231109] focus:outline-none focus:border-[#EA580C] resize-y"
                     />
                   </div>
                 </div>
 
                 {canEdit ? (
-                  <div className="pt-3 border-t border-slate-100 flex items-center gap-2">
+                  <div className="pt-3 border-t border-[#F5E2D4] flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => onEditItemFull(item)}
-                      className="flex-1 min-h-[40px] px-3 py-2 rounded-lg bg-[#0E1E25] hover:bg-slate-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      className="flex-1 min-h-[40px] px-3 py-2 rounded-lg bg-[#2A1208] hover:bg-[#3B190B] text-white font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                     >
-                      <Edit3 className="w-3.5 h-3.5 text-[#00AD9F]" />
+                      <Edit3 className="w-3.5 h-3.5 text-orange-300" />
                       <span>Full Editor</span>
                     </button>
 
@@ -393,7 +393,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="min-h-[40px] px-2 rounded-lg border border-slate-200 text-slate-600 text-xs cursor-pointer"
+                            className="min-h-[40px] px-2 rounded-lg border border-[#F0D6C4] text-[#5C3D2E] text-xs cursor-pointer"
                           >
                             No
                           </button>
@@ -402,7 +402,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(item.id)}
-                          className="w-10 h-10 rounded-lg border border-slate-200 hover:border-rose-200 hover:bg-rose-50 text-slate-500 hover:text-rose-600 flex items-center justify-center cursor-pointer transition-colors"
+                          className="w-10 h-10 rounded-lg border border-[#F0D6C4] hover:border-rose-200 hover:bg-rose-50 text-[#7D5A4A] hover:text-rose-600 flex items-center justify-center cursor-pointer transition-colors"
                           title="Delete Product"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -411,7 +411,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                     )}
                   </div>
                 ) : (
-                  <div className="pt-2 border-t border-slate-100 text-[11px] font-medium text-slate-400 text-center">
+                  <div className="pt-2 border-t border-[#F5E2D4] text-[11px] font-medium text-[#9A7563] text-center">
                     Read-Only Viewer Mode
                   </div>
                 )}

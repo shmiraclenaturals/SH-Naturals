@@ -1,10 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --brand-primary: #065F46;
-  --brand-accent: #052E24;
-  --brand-gold: #D97706;
-  --brand-mint: #10B981;
+  --brand-primary: #C2410C;
+  --brand-accent: #2A1208;
+  --brand-gold: #F59E0B;
+  --brand-orange: #EA580C;
+}
+
+#netlify-badge,
+.netlify-badge,
+[data-netlify-badge] {
+  display: none !important;
 }
 
 @layer utilities {
@@ -34,36 +40,36 @@
 
   /* Dynamic Studio Brand Helpers driven by --brand-primary & --brand-accent */
   .text-brand {
-    color: var(--brand-primary, #065F46);
+    color: var(--brand-primary, #C2410C);
   }
   .bg-brand {
-    background-color: var(--brand-primary, #065F46);
+    background-color: var(--brand-primary, #C2410C);
   }
   .bg-brand-hover:hover {
-    background-color: color-mix(in srgb, var(--brand-primary, #065F46) 82%, #021a13);
+    background-color: color-mix(in srgb, var(--brand-primary, #C2410C) 82%, #1C0D06);
   }
   .bg-brand-soft {
-    background-color: color-mix(in srgb, var(--brand-primary, #065F46) 8%, #ffffff);
+    background-color: color-mix(in srgb, var(--brand-primary, #C2410C) 8%, #ffffff);
   }
   .border-brand {
-    border-color: var(--brand-primary, #065F46);
+    border-color: var(--brand-primary, #C2410C);
   }
   .border-brand-soft {
-    border-color: color-mix(in srgb, var(--brand-primary, #065F46) 24%, #d8eae0);
+    border-color: color-mix(in srgb, var(--brand-primary, #C2410C) 24%, #F0D6C4);
   }
 
-  /* Logo-Matched Luminous Botanical Pearl & Deep Forest-Emerald Surfaces */
+  /* Logo-Matched Warm Saffron Orange & Deep Espresso Surfaces */
   .bg-studio-pearl {
     background-image:
-      radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--brand-primary, #065F46) 9%, transparent), transparent 46%),
-      radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.08), transparent 42%);
+      radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--brand-primary, #C2410C) 9%, transparent), transparent 46%),
+      radial-gradient(circle at 88% 18%, rgba(251, 146, 60, 0.1), transparent 42%);
   }
   .bg-obsidian-glow {
-    background-color: var(--brand-accent, #052E24);
+    background-color: var(--brand-accent, #2A1208);
     background-image:
-      radial-gradient(circle at 86% 16%, rgba(52, 211, 153, 0.22), transparent 48%),
-      radial-gradient(circle at 14% 88%, rgba(251, 191, 36, 0.14), transparent 44%),
-      linear-gradient(135deg, #042018 0%, color-mix(in srgb, var(--brand-primary, #065F46) 72%, #042018) 100%);
+      radial-gradient(circle at 86% 16%, rgba(234, 88, 12, 0.24), transparent 48%),
+      radial-gradient(circle at 14% 88%, rgba(245, 158, 11, 0.16), transparent 44%),
+      linear-gradient(135deg, #1C0D06 0%, color-mix(in srgb, var(--brand-primary, #C2410C) 72%, #1C0D06) 100%);
   }
 }
 
@@ -76,21 +82,21 @@
   }
 }
 
-/* Botanical Emerald & Mint scrollbar */
+/* Warm Cream & Burnt Orange scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #EDF6F0;
+  background: #FFF1E6;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #B5D4C3;
+  background: #E2B89B;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #065F46;
+  background: #C2410C;
 }

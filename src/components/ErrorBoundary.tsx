@@ -39,21 +39,21 @@ export class ErrorBoundary extends React.Component<
       }
 
       return (
-        <div className="min-h-screen bg-[#F4FAF6] flex items-center justify-center p-4">
+        <div className="min-h-screen bg-[#FFF9F5] flex items-center justify-center p-4">
           <div className="max-w-md w-full bg-white rounded-3xl border border-rose-200 shadow-xl p-6 text-center space-y-4">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-200">
               <AlertTriangle className="w-7 h-7" />
             </div>
-            <h2 className="text-lg font-black text-[#07271D]">
+            <h2 className="text-lg font-black text-[#231109]">
               Something went wrong
             </h2>
-            <p className="text-xs text-[#3B574D] break-words bg-[#F4FAF6] p-3 rounded-xl border border-[#D8EAE0]">
+            <p className="text-xs text-[#5C3D2E] break-words bg-[#FFF9F5] p-3 rounded-xl border border-[#F0D6C4]">
               {friendlyMsg}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-5 py-2.5 rounded-xl bg-[#065F46] hover:bg-[#052E24] text-white font-bold text-xs inline-flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white font-bold text-xs inline-flex items-center gap-2 cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Reload Page</span>

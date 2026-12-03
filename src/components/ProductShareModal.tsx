@@ -62,15 +62,15 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#042018]/70 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#1C0D06]/70 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-[#D8EAE0] overflow-hidden relative animate-in zoom-in-95 duration-200 text-[#07271D]"
+        className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-[#F0D6C4] overflow-hidden relative animate-in zoom-in-95 duration-200 text-[#231109]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Obsidian Header */}
-        <div className="px-5 py-4 bg-[#052E24] bg-obsidian-glow text-white flex items-center justify-between border-b border-[#0E543E]">
+        <div className="px-5 py-4 bg-[#2A1208] bg-obsidian-glow text-white flex items-center justify-between border-b border-[#4A2312]">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center">
               <Share2 className="w-4 h-4 text-amber-300" />
@@ -79,7 +79,7 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
               <h3 className="font-display font-bold text-sm sm:text-base leading-tight">
                 {isUrdu ? 'پروڈکٹ شیئر کریں' : 'Share Product'}
               </h3>
-              <p className="text-[11px] text-emerald-200/80">
+              <p className="text-[11px] text-orange-200/80">
                 {isUrdu ? 'دوستوں اور فیملی کے ساتھ شیئر کریں' : 'Share with friends & family'}
               </p>
             </div>
@@ -95,23 +95,23 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
         </div>
 
         {/* Product Card Snippet */}
-        <div className="p-4 bg-[#F4FAF6] border-b border-[#D8EAE0] flex items-center gap-3">
+        <div className="p-4 bg-[#FFF9F5] border-b border-[#F0D6C4] flex items-center gap-3">
           <img
             src={displayImage}
             alt={soap.nameEnglish}
             onError={(e) => handleProductImageError(e, soap.category, soap.slug || soap.id)}
-            className="w-16 h-16 rounded-xl object-cover border border-[#D8EAE0] shrink-0 bg-white"
+            className="w-16 h-16 rounded-xl object-cover border border-[#F0D6C4] shrink-0 bg-white"
           />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 text-[11px] font-bold">
               <span className="text-brand">{soap.badge}</span>
               {discountPercent > 0 && (
-                <span className="font-mono text-amber-300 bg-[#052E24] px-1.5 py-0.5 rounded">
+                <span className="font-mono text-amber-300 bg-[#2A1208] px-1.5 py-0.5 rounded">
                   -{discountPercent}% OFF
                 </span>
               )}
             </div>
-            <h4 className="font-display font-bold text-xs sm:text-sm text-[#07271D] truncate mt-1">
+            <h4 className="font-display font-bold text-xs sm:text-sm text-[#231109] truncate mt-1">
               {isUrdu ? soap.nameUrdu : soap.nameEnglish}
             </h4>
             <div className="flex items-baseline gap-2 mt-0.5 tabular-nums">
@@ -119,7 +119,7 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
                 Rs. {soap.pricePkr}
               </span>
               {regularPrice > soap.pricePkr && (
-                <span className="text-xs text-[#6B8B7E] line-through">
+                <span className="text-xs text-[#9A7563] line-through">
                   Rs. {regularPrice}
                 </span>
               )}
@@ -129,7 +129,7 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
 
         {/* Share Channels */}
         <div className="p-5 space-y-4">
-          <div className="text-xs font-bold text-[#4E6B60] uppercase tracking-wider">
+          <div className="text-xs font-bold text-[#7D5A4A] uppercase tracking-wider">
             {isUrdu ? 'شیئر کے طریقے' : 'Choose Share Option'}
           </div>
 
@@ -161,7 +161,7 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
               href={shareData.twitterUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] flex items-center justify-center gap-2 p-3 rounded-xl bg-[#052E24] hover:bg-[#064E3B] text-white font-bold text-xs shadow-xs transition-all"
+              className="min-h-[44px] flex items-center justify-center gap-2 p-3 rounded-xl bg-[#2A1208] hover:bg-[#9A3412] text-white font-bold text-xs shadow-xs transition-all"
             >
               <Share2 className="w-4 h-4 text-amber-300" />
               <span>{isUrdu ? 'ٹویٹر / X' : 'X (Twitter)'}</span>
@@ -174,7 +174,7 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
                 onClick={handleNativeShare}
                 className="min-h-[44px] flex items-center justify-center gap-2 p-3 rounded-xl bg-brand bg-brand-hover text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
               >
-                <Sparkles className="w-4 h-4 text-emerald-100" />
+                <Sparkles className="w-4 h-4 text-orange-100" />
                 <span>{isUrdu ? 'مزید ایپس' : 'More Apps'}</span>
               </button>
             ) : (
@@ -184,7 +184,7 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
                 className={`min-h-[44px] flex items-center justify-center gap-2 p-3 rounded-xl font-bold text-xs shadow-xs transition-all cursor-pointer border ${
                   copiedSummary
                     ? 'bg-brand text-white border-brand'
-                    : 'bg-[#F4FAF6] hover:bg-[#EDF6F0] text-[#07271D] border-[#D8EAE0]'
+                    : 'bg-[#FFF9F5] hover:bg-[#FFF1E6] text-[#231109] border-[#F0D6C4]'
                 }`}
               >
                 {copiedSummary ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -195,7 +195,7 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
 
           {/* Copy Direct Link Input Box */}
           <div className="pt-2">
-            <label className="text-[11px] font-bold text-[#3B574D] block mb-1.5">
+            <label className="text-[11px] font-bold text-[#5C3D2E] block mb-1.5">
               {isUrdu ? 'پروڈکٹ کا ڈائریکٹ لنک' : 'Direct Product Link'}
             </label>
             <div className="flex items-center gap-2">
@@ -203,14 +203,14 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
                 type="text"
                 readOnly
                 value={shareData.url}
-                className="flex-1 min-h-[40px] bg-[#F4FAF6] border border-[#D8EAE0] rounded-xl px-3 py-2 text-xs text-[#3B574D] font-mono truncate focus:outline-hidden"
+                className="flex-1 min-h-[40px] bg-[#FFF9F5] border border-[#F0D6C4] rounded-xl px-3 py-2 text-xs text-[#5C3D2E] font-mono truncate focus:outline-hidden"
               />
               <button
                 type="button"
                 onClick={handleCopyLink}
                 className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer shadow-xs ${
                   copiedLink
-                    ? 'bg-[#052E24] text-amber-300'
+                    ? 'bg-[#2A1208] text-amber-300'
                     : 'bg-brand bg-brand-hover text-white'
                 }`}
               >
@@ -231,7 +231,7 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
         </div>
 
         {/* Footer info note */}
-        <div className="px-5 py-3 bg-[#F4FAF6] border-t border-[#D8EAE0] text-[11px] text-[#3B574D] text-center">
+        <div className="px-5 py-3 bg-[#FFF9F5] border-t border-[#F0D6C4] text-[11px] text-[#5C3D2E] text-center">
           {isUrdu
             ? '🇵🇰 پورے پاکستان میں کیش آن ڈیلیوری کی سہولت دستیاب ہے۔'
             : '🇵🇰 Cash on Delivery available anywhere across Pakistan.'}

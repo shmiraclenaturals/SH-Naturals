@@ -34,6 +34,7 @@ import {
   TeamMemberInfo,
   fetchTeamMembers,
 } from '../utils/adminAuthApi';
+import { listTeamMembersFromFirestore } from '../firebase';
 
 interface AdminPanelModalProps {
   isOpen: boolean;
@@ -120,16 +121,19 @@ export const ADMIN_CATEGORY_OPTIONS: StoreCategoryItem[] = [
 ];
 
 const THEME_PRESETS = [
-  { name: 'SH Miracle Logo Emerald & Gold (ڈیفالٹ تھیم)', primary: '#065F46', accent: '#052E24' },
-  { name: 'Obsidian Noir & Champagne Gold', primary: '#111827', accent: '#D97706' },
-  { name: 'Fresh Teal & Charcoal', primary: '#0F766E', accent: '#1E293B' },
-  { name: 'Sapphire & Pearl Luxury', primary: '#1D4ED8', accent: '#0F172A' },
-  { name: 'Rose Pearl Apothecary', primary: '#9F1239', accent: '#111827' },
+  { name: 'SH Miracle Warm Orange & Espresso (ڈیفالٹ تھیم)', primary: '#C2410C', accent: '#2A1208' },
+  { name: 'Saffron Glow & Roasted Cocoa', primary: '#EA580C', accent: '#1C0D06' },
+  { name: 'Amber Gold & Terracotta', primary: '#D97706', accent: '#451A03' },
+  { name: 'Royal Burgundy & Espresso', primary: '#9F1239', accent: '#2A1208' },
+  { name: 'Botanical Forest & Espresso', primary: '#065F46', accent: '#052E24' },
 ];
 
 let activeAdminSessionToken = '';
 
 const uploadDataUrlToServer = async (dataUrl: string, keyHint = 'img'): Promise<string> => {
+  if (activeAdminSessionToken === 'firebase-static') {
+    return dataUrl;
+  }
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (activeAdminSessionToken) {
@@ -140,7 +144,8 @@ const uploadDataUrlToServer = async (dataUrl: string, keyHint = 'img'): Promise<
       headers,
       body: JSON.stringify({ dataUrl, key: keyHint }),
     });
-    if (res.ok) {
+    const contentType = res.headers.get('content-type') || '';
+    if (res.ok && contentType.includes('application/json')) {
       const json = await res.json();
       if (json?.url) return json.url;
     }
@@ -290,7 +295,12 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     let active = true;
     setTeamLoading(true);
     setTeamError('');
-    fetchTeamMembers(adminToken)
+    const loader =
+      adminToken === 'firebase-static'
+        ? listTeamMembersFromFirestore()
+        : fetchTeamMembers(adminToken);
+
+    loader
       .then((res) => {
         if (!active) return;
         setTeamOwnerInfo(res.owner);
@@ -309,8 +319,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
   if (!isOpen) return null;
 
-  const primaryColor = siteConfig.primaryColor || '#0E1E25';
-  const accentColor = siteConfig.accentColor || '#00AD9F';
+  const primaryColor = siteConfig.primaryColor || '#C2410C';
+  const accentColor = siteConfig.accentColor || '#2A1208';
 
   const showToast = (msg: string) => {
     setSavedSuccessMsg(msg);
@@ -723,14 +733,14 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         {/* Console Lockup */}
         <div className="h-16 px-5 flex items-center justify-between border-b border-white/10">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#00AD9F] text-[#0E1E25] flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-lg bg-[#EA580C] text-white flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4 text-amber-200" />
             </div>
             <div className="min-w-0">
               <span className="font-display text-sm font-bold text-white block truncate">
                 SH Miracle
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#00AD9F] block">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-orange-300 block">
                 {isOwner ? 'Owner Console' : adminRole === 'manager' ? 'Manager' : 'Viewer'}
               </span>
             </div>
@@ -740,7 +750,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
             <button
               type="button"
               onClick={onSelectClose}
-              className="lg:hidden w-9 h-9 rounded-lg text-slate-300 hover:bg-white/10 flex items-center justify-center cursor-pointer"
+              className="lg:hidden w-9 h-9 rounded-lg text-orange-200 hover:bg-white/10 flex items-center justify-center cursor-pointer"
               aria-label="Close Menu"
             >
               <X className="w-4 h-4" />
@@ -769,21 +779,21 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   }}
                   className={`w-full min-h-[44px] px-3 py-2.5 rounded-lg text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-[#00AD9F] text-[#0E1E25] font-bold'
-                      : 'text-slate-300 hover:bg-white/5 hover:text-white font-medium'
+                      ? 'bg-[#EA580C] text-white font-bold shadow-xs'
+                      : 'text-orange-100/80 hover:bg-white/10 hover:text-white font-medium'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Icon
                       className={`w-4 h-4 shrink-0 ${
-                        isActive ? 'text-[#0E1E25]' : 'text-[#00AD9F]'
+                        isActive ? 'text-white' : 'text-orange-300'
                       }`}
                     />
                     <div className="min-w-0">
                       <span className="text-xs block truncate">{item.label}</span>
                       <span
                         className={`text-[10px] font-urdu block truncate ${
-                          isActive ? 'text-[#0E1E25]/80' : 'text-slate-400'
+                          isActive ? 'text-orange-100' : 'text-orange-200/70'
                         }`}
                       >
                         {item.labelUr}
@@ -793,7 +803,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   {item.badge !== undefined && (
                     <span
                       className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold tabular-nums shrink-0 ${
-                        isActive ? 'bg-[#0E1E25]/15 text-[#0E1E25]' : 'bg-white/10 text-slate-300'
+                        isActive ? 'bg-white/20 text-white' : 'bg-white/10 text-orange-200'
                       }`}
                     >
                       {item.badge}
@@ -808,7 +818,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       {/* Bottom Session Info & Sign Out */}
       <div className="p-3 border-t border-white/10 space-y-2">
         <div className="px-3 py-2 rounded-lg bg-white/5 border border-white/10">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-orange-200/75 block">
             Signed in ({adminRole})
           </span>
           <span className="text-xs font-mono text-white truncate block">{adminEmail}</span>
@@ -817,17 +827,17 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-semibold flex items-center justify-between cursor-pointer transition-colors"
+          className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-orange-100 text-xs font-semibold flex items-center justify-between cursor-pointer transition-colors"
         >
           <span>View Storefront</span>
-          <ExternalLink className="w-3.5 h-3.5 text-[#00AD9F]" />
+          <ExternalLink className="w-3.5 h-3.5 text-orange-300" />
         </button>
 
         {onAdminSignOut && (
           <button
             type="button"
             onClick={onAdminSignOut}
-            className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-rose-500/30 text-rose-300 hover:bg-rose-500/15 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-rose-400/35 text-rose-200 hover:bg-rose-500/15 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
@@ -838,20 +848,20 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#F8FAFC] text-slate-900 flex overflow-hidden animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 bg-[#FFF9F5] text-[#231109] flex overflow-hidden animate-in fade-in duration-200">
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 bg-[#0E1E25] bg-netlify-grid text-white shrink-0 border-r border-slate-800">
+      <aside className="hidden lg:flex flex-col w-64 bg-[#2A1208] bg-obsidian-glow text-white shrink-0 border-r border-[#4A2312]">
         {renderSidebarContent()}
       </aside>
 
       {/* Mobile Drawer Overlay */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden bg-[#0E1E25]/60 backdrop-blur-xs flex"
+          className="fixed inset-0 z-50 lg:hidden bg-[#1C0D06]/65 backdrop-blur-xs flex"
           onClick={() => setMobileMenuOpen(false)}
         >
           <aside
-            className="w-72 max-w-[85vw] bg-[#0E1E25] bg-netlify-grid text-white h-full shadow-2xl"
+            className="w-72 max-w-[85vw] bg-[#2A1208] bg-obsidian-glow text-white h-full shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {renderSidebarContent(() => setMobileMenuOpen(false))}
@@ -862,24 +872,24 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       {/* Right Main Column */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top Sticky Bar (h-16) */}
-        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
+        <header className="h-16 bg-white border-b border-[#F0D6C4] px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden w-10 h-10 rounded-lg border border-slate-200 text-[#0E1E25] hover:bg-slate-50 flex items-center justify-center cursor-pointer"
+              className="lg:hidden w-10 h-10 rounded-lg border border-[#F0D6C4] text-[#231109] hover:bg-[#FFF1E6] flex items-center justify-center cursor-pointer"
               aria-label="Open Navigation"
             >
               <Menu className="w-5 h-5" />
             </button>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
+              <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#9A7563]">
                 <span>Console</span>
                 <span>/</span>
-                <span className="text-[#008C80] font-semibold truncate">{activeNavMeta.label}</span>
+                <span className="text-[#C2410C] font-semibold truncate">{activeNavMeta.label}</span>
               </div>
-              <h1 className="font-display text-sm sm:text-base font-bold text-[#0E1E25] truncate">
+              <h1 className="font-display text-sm sm:text-base font-bold text-[#231109] truncate">
                 {activeNavMeta.labelUr}
               </h1>
             </div>
@@ -903,7 +913,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmReset(false)}
-                    className="min-h-[38px] px-2.5 rounded-lg border border-slate-200 text-slate-600 text-xs cursor-pointer"
+                    className="min-h-[38px] px-2.5 rounded-lg border border-[#F0D6C4] text-[#5C3D2E] text-xs cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -912,7 +922,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmReset(true)}
-                  className="hidden sm:inline-flex min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 hover:border-rose-200 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-semibold items-center gap-1.5 cursor-pointer transition-colors"
+                  className="hidden sm:inline-flex min-h-[38px] px-3 py-1.5 rounded-lg border border-[#F0D6C4] hover:border-rose-200 hover:bg-rose-50 text-[#5C3D2E] hover:text-rose-700 text-xs font-semibold items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset</span>
@@ -927,7 +937,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   showToast('تمام تبدیلیاں محفوظ ہو گئیں!');
                   setTimeout(() => onClose(), 300);
                 }}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#00AD9F] hover:bg-[#059688] text-[#0E1E25] font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Save & Preview</span>
@@ -938,7 +948,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 sm:w-auto sm:px-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-9 h-9 sm:w-auto sm:px-3 rounded-lg border border-[#F0D6C4] hover:bg-[#FFF1E6] text-[#5C3D2E] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
               title="Close Admin Console"
             >
               <X className="w-4 h-4" />
@@ -948,7 +958,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         </header>
 
         {/* Mobile Quick Horizontal Tab Bar (< lg) */}
-        <div className="lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <div className="lg:hidden bg-white border-b border-[#F0D6C4] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
           {navItems
             .filter((item) => item.visible)
             .map((item) => {
@@ -965,11 +975,11 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   }}
                   className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                     isActive
-                      ? 'bg-[#0E1E25] text-white'
-                      : 'bg-[#F8FAFC] text-slate-600 border border-slate-200'
+                      ? 'bg-[#2A1208] text-white'
+                      : 'bg-[#FFF9F5] text-[#5C3D2E] border border-[#F0D6C4]'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#00AD9F]' : 'text-slate-400'}`} />
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-orange-300' : 'text-[#9A7563]'}`} />
                   <span>{item.label}</span>
                 </button>
               );
@@ -1154,8 +1164,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
       {/* Clean Toast Banner */}
       {savedSuccessMsg && (
-        <div className="fixed bottom-5 right-5 z-50 bg-[#0E1E25] text-white px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 shadow-xl border border-[#00AD9F]/50 animate-in fade-in duration-200">
-          <CheckCircle2 className="w-4 h-4 text-[#00AD9F] shrink-0" />
+        <div className="fixed bottom-5 right-5 z-50 bg-[#2A1208] text-white px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 shadow-xl border border-orange-400/50 animate-in fade-in duration-200">
+          <CheckCircle2 className="w-4 h-4 text-orange-300 shrink-0" />
           <span>{savedSuccessMsg}</span>
         </div>
       )}
