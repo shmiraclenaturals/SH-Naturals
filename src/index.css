@@ -7,10 +7,33 @@
   --brand-orange: #EA580C;
 }
 
+#nl-badge-frame,
+#nl-hud-frame,
+iframe#nl-badge-frame,
+iframe#nl-hud-frame,
+iframe[title*="Netlify" i],
+iframe[title*="Powered by Netlify" i],
+iframe[srcdoc*="Powered by Netlify" i],
+iframe[srcdoc*="netlify" i],
+iframe[id^="nl-"],
 #netlify-badge,
 .netlify-badge,
-[data-netlify-badge] {
+[data-netlify-badge],
+[data-nf-variant],
+script[data-nf-variant] {
   display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  max-width: 0 !important;
+  max-height: 0 !important;
+  position: absolute !important;
+  top: -99999px !important;
+  left: -99999px !important;
+  clip-path: path("M0 0Z") !important;
+  z-index: -99999 !important;
 }
 
 @layer utilities {
