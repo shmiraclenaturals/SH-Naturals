@@ -81,6 +81,39 @@
           true
         );
       })();
+
+      // Suppress Netlify HUD & "Powered by Netlify" badge across all environments
+      (function () {
+        try {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('nl-hud:public:v1', 'hidden:' + (Date.now() + 315360000000));
+            localStorage.setItem('nl-hud:owner-private:v1', 'hidden');
+          }
+        } catch (e) {}
+
+        function purgeNetlifyFrames() {
+          var els = document.querySelectorAll(
+            'iframe#nl-badge-frame, iframe#nl-hud-frame, iframe[title*="Netlify" i], iframe[title*="Powered by Netlify" i], iframe[srcdoc*="Powered by Netlify" i], iframe[id^="nl-"]'
+          );
+          for (var i = 0; i < els.length; i++) {
+            try {
+              els[i].remove();
+            } catch (e) {}
+          }
+        }
+
+        if (typeof MutationObserver !== 'undefined') {
+          var observer = new MutationObserver(function () {
+            purgeNetlifyFrames();
+          });
+          observer.observe(document.documentElement || document, {
+            childList: true,
+            subtree: true,
+          });
+        }
+        window.addEventListener('DOMContentLoaded', purgeNetlifyFrames);
+        window.addEventListener('load', purgeNetlifyFrames);
+      })();
     </script>
     <title>SH Miracle Naturals & Organic Soaps | Pure Herbal Skincare</title>
     <meta name="description" content="100% pure herbal & organic handmade soaps, skincare & haircare store with instant WhatsApp ordering, AI skin consultant, and interactive catalog." />
@@ -92,14 +125,40 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400..700&display=swap" rel="stylesheet">
     <style>
+      #nl-badge-frame,
+      #nl-hud-frame,
+      iframe#nl-badge-frame,
+      iframe#nl-hud-frame,
+      iframe[title*="Netlify" i],
+      iframe[title*="Powered by Netlify" i],
+      iframe[srcdoc*="Powered by Netlify" i],
+      iframe[srcdoc*="netlify" i],
+      iframe[id^="nl-"],
       #netlify-badge,
       .netlify-badge,
-      [data-netlify-badge] {
+      [data-netlify-badge],
+      [data-nf-variant],
+      script[data-nf-variant] {
         display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        width: 0 !important;
+        height: 0 !important;
+        max-width: 0 !important;
+        max-height: 0 !important;
+        position: absolute !important;
+        top: -99999px !important;
+        left: -99999px !important;
+        clip-path: path("M0 0Z") !important;
+        z-index: -99999 !important;
       }
     </style>
   </head>
   <body class="bg-[#FFF9F5] text-[#231109] antialiased font-sans selection:bg-orange-700/15 selection:text-orange-950">
+    <!-- Preempt Netlify HUD script: script exits immediately when nl-badge-frame or nl-hud-frame already exists -->
+    <div id="nl-badge-frame" style="display:none!important;visibility:hidden!important;opacity:0!important;position:absolute!important;left:-99999px!important;top:-99999px!important;width:0!important;height:0!important;pointer-events:none!important;" aria-hidden="true"></div>
+    <div id="nl-hud-frame" style="display:none!important;visibility:hidden!important;opacity:0!important;position:absolute!important;left:-99999px!important;top:-99999px!important;width:0!important;height:0!important;pointer-events:none!important;" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
