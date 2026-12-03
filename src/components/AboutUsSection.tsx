@@ -107,21 +107,21 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
   ];
 
   return (
-    <div className="bg-[#FFF9F5] min-h-screen py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
+    <div className="bg-warm-canvas min-h-screen py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
 
-        {/* Crisp Warm Cream Brand Story Banner */}
-        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-br from-white via-[#FFF9F5] to-[#FFF1E6] bg-studio-pearl border border-[#F0D6C4] text-[#231109] p-6 sm:p-12 shadow-[0_8px_28px_-14px_rgba(194,65,12,0.1)]">
+        {/* Rich Roasted Espresso & Saffron Brand Story Banner */}
+        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#240F07] bg-obsidian-glow border border-[#9A3412]/70 text-white p-6 sm:p-12 shadow-[0_18px_42px_-16px_rgba(36,15,7,0.5)]">
           <div className="relative z-10 max-w-4xl space-y-4">
-            <p className="text-xs font-bold tracking-wide text-brand">
+            <p className="text-xs font-bold tracking-wide text-amber-300">
               {isUrdu ? siteConfig.aboutBadgeUr : siteConfig.aboutBadgeEn}
             </p>
 
-            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-[#231109] tracking-tight leading-tight">
+            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-[#FFF7ED] tracking-tight leading-tight">
               {isUrdu ? siteConfig.aboutTitleUr : siteConfig.aboutTitleEn}
-            </h2>
+            </h1>
 
-            <p className="text-sm sm:text-base text-[#5C3D2E] leading-relaxed max-w-3xl">
+            <p className="text-sm sm:text-base text-orange-100/85 leading-relaxed max-w-3xl">
               {isUrdu ? siteConfig.aboutDescriptionUr : siteConfig.aboutDescriptionEn}
             </p>
 
@@ -129,10 +129,10 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               <button
                 type="button"
                 onClick={onNavigateToShop}
-                className="min-h-[46px] px-6 py-3 rounded-xl bg-brand bg-brand-hover text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+                className="min-h-[46px] px-6 py-3 rounded-xl bg-brand bg-brand-hover text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs border border-amber-300/30"
               >
                 <span>{isUrdu ? 'مکمل کلیکشن دیکھیں' : 'Explore Full Catalog'}</span>
-                <ArrowRight className="w-4 h-4 text-orange-100" />
+                <ArrowRight className="w-4 h-4 text-amber-200" />
               </button>
 
               {whatsappLines.map((line) => (
@@ -144,9 +144,9 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                   )}
                   target="_blank"
                   rel="noreferrer"
-                  className="min-h-[46px] px-4 py-3 rounded-xl bg-white hover:bg-brand-soft text-[#231109] border border-[#F0D6C4] hover:border-brand font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
+                  className="min-h-[46px] px-4 py-3 rounded-xl bg-[#3A190C] hover:bg-[#522310] text-amber-100 border border-orange-300/30 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
                 >
-                  <PhoneCall className="w-4 h-4 text-brand shrink-0" />
+                  <PhoneCall className="w-4 h-4 text-amber-300 shrink-0" />
                   <span className="font-mono tabular-nums">{line.display}</span>
                 </a>
               ))}
@@ -175,23 +175,23 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             <p className="text-xs font-bold text-brand">
               {isUrdu ? 'ہمارے چار بنیادی اصول' : 'Our Quality Standards'}
             </p>
-            <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#231109] mt-0.5">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#231109] mt-0.5">
               {isUrdu ? 'ہمیں دیگر عام پروڈکٹس سے کیا چیز ممتاز بناتی ہے؟' : 'What Sets Our Formulations Apart'}
-            </h3>
+            </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {values.map((val, idx) => (
               <div
                 key={idx}
-                className="bg-white rounded-2xl p-5 border border-[#F0D6C4] hover:border-brand transition-colors space-y-3"
+                className="bg-[#FFF3E6] rounded-2xl p-5 border border-[#E6B894] hover:border-brand transition-colors space-y-3 shadow-2xs"
               >
-                <div className="w-10 h-10 rounded-xl bg-brand-soft border border-brand-soft flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-[#FDE4C8] border border-[#E6B894] flex items-center justify-center">
                   {val.icon}
                 </div>
-                <h4 className="font-display font-bold text-base text-[#231109]">
+                <h3 className="font-display font-bold text-base text-[#231109]">
                   {isUrdu ? val.titleUrdu : val.titleEn}
-                </h4>
+                </h3>
                 <p className="text-xs text-[#5C3D2E] leading-relaxed">
                   {isUrdu ? val.descUrdu : val.descEn}
                 </p>
@@ -201,18 +201,18 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
         </div>
 
         {/* Cold-Process & Espresso Audio Studio */}
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-[#F0D6C4] grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+        <div className="bg-[#FFF3E6] rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-[#E6B894] grid grid-cols-1 lg:grid-cols-2 gap-8 items-center shadow-[0_4px_16px_-6px_rgba(194,65,12,0.12)]">
           <div className="space-y-4">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-brand">
               <Droplets className="w-4 h-4" />
               <span>{isUrdu ? 'دستکاری کی مہارت' : 'Traditional Formulation'}</span>
             </div>
 
-            <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#231109] leading-snug">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#231109] leading-snug">
               {isUrdu
                 ? 'قدیم کولڈ پروسیس طریقہ کار: قدرتی گلیسرین کا تحفظ'
                 : 'Cold-Process Formulation: Preserving Nature’s Glycerin'}
-            </h3>
+            </h2>
 
             <p className="text-xs sm:text-sm text-[#5C3D2E] leading-relaxed">
               {isUrdu
@@ -240,9 +240,9 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <Volume2 className="w-5 h-5 text-amber-300" />
-                <h4 className="font-display font-bold text-white text-sm sm:text-base">
+                <h3 className="font-display font-bold text-white text-sm sm:text-base">
                   {isUrdu ? 'آڈیو وائس اوور سنیں' : 'Listen to Brand Story'}
-                </h4>
+                </h3>
               </div>
               <button
                 type="button"

@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { SOAP_VARIANTS, CATEGORIES, SoapVariant, StoreCategoryItem, ProductReview, matchesProductCategory } from './data/soaps';
+import React, { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
+import { SOAP_VARIANTS, CATEGORIES, ADMIN_CATEGORY_OPTIONS, SoapVariant, StoreCategoryItem, ProductReview, matchesProductCategory } from './data/soaps';
 import { SH_MIRACLE_PRODUCTS, MIRACLE_VOICEOVER_SCRIPT, MiracleProduct, VoiceoverScript } from './data/shMiracleProducts';
 import { SiteConfig, DEFAULT_SITE_CONFIG } from './data/siteConfig';
 import { saveVideoBlobToDB, loadVideoBlobUrlFromDB, deleteVideoFromDB, clearAllVideosFromDB } from './utils/videoStorage';
@@ -42,19 +42,21 @@ import {
 } from './utils/adminAuthApi';
 import { Navbar, CurrentPageView } from './components/Navbar';
 import { HomePage } from './components/HomePage';
-import { ProductDetailPage } from './components/ProductDetailPage';
-import { AboutUsSection } from './components/AboutUsSection';
-import { CustomerServiceSection } from './components/CustomerServiceSection';
 import { SoapCard } from './components/SoapCard';
-import { SkinQuizModal } from './components/SkinQuizModal';
-import { CompareDrawer } from './components/CompareDrawer';
-import { CartOrderModal, CartItem } from './components/CartOrderModal';
-import { AdminPanelModal, ADMIN_CATEGORY_OPTIONS } from './components/AdminPanelModal';
-import { AdminLoginModal } from './components/AdminLoginModal';
-import { ProductShareModal } from './components/ProductShareModal';
-import { AiAgentWidget } from './components/AiAgentWidget';
+import type { CartItem } from './components/CartOrderModal';
 import { Footer } from './components/Footer';
 import { Sparkles, Home, Search } from 'lucide-react';
+
+const ProductDetailPage = lazy(() => import('./components/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })));
+const AboutUsSection = lazy(() => import('./components/AboutUsSection').then((m) => ({ default: m.AboutUsSection })));
+const CustomerServiceSection = lazy(() => import('./components/CustomerServiceSection').then((m) => ({ default: m.CustomerServiceSection })));
+const SkinQuizModal = lazy(() => import('./components/SkinQuizModal').then((m) => ({ default: m.SkinQuizModal })));
+const CompareDrawer = lazy(() => import('./components/CompareDrawer').then((m) => ({ default: m.CompareDrawer })));
+const CartOrderModal = lazy(() => import('./components/CartOrderModal').then((m) => ({ default: m.CartOrderModal })));
+const AdminPanelModal = lazy(() => import('./components/AdminPanelModal').then((m) => ({ default: m.AdminPanelModal })));
+const AdminLoginModal = lazy(() => import('./components/AdminLoginModal').then((m) => ({ default: m.AdminLoginModal })));
+const ProductShareModal = lazy(() => import('./components/ProductShareModal').then((m) => ({ default: m.ProductShareModal })));
+const AiAgentWidget = lazy(() => import('./components/AiAgentWidget').then((m) => ({ default: m.AiAgentWidget })));
 
 function safeGetLocalStorage(key: string): string | null {
   try {
@@ -717,10 +719,7 @@ export default function App() {
         syncUserProfileToFirestore(user).catch(() => {});
         const isPasswordProvider =
           user.providerData?.some((p) => p.providerId === 'password') ?? false;
-        const isOwnerGoogle =
-          (user.email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL &&
-          (user.providerData?.some((p) => p.providerId === 'google.com') ?? false);
-        if (isPasswordProvider || isOwnerGoogle) {
+        if (isPasswordProvider) {
           const ok = await verifyAdminAccess(user);
           setFirebasePasswordAdminVerified(ok);
         } else {
@@ -904,14 +903,10 @@ export default function App() {
     const currentFbUser = auth.currentUser;
     const isPasswordFbUser =
       currentFbUser?.providerData?.some((p) => p.providerId === 'password') ?? false;
-    const isOwnerGoogleFbUser =
-      Boolean(currentFbUser?.emailVerified) &&
-      (currentFbUser?.email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL &&
-      (currentFbUser?.providerData?.some((p) => p.providerId === 'google.com' || p.providerId === 'password') ?? false);
 
     const canWriteFirestore =
       firebasePasswordAdminVerified ||
-      Boolean(currentFbUser?.emailVerified && (isPasswordFbUser || isOwnerGoogleFbUser));
+      Boolean(currentFbUser?.emailVerified && isPasswordFbUser);
 
     if (canWriteFirestore) {
       saveStoreStateToFirestore(
@@ -1427,7 +1422,7 @@ export default function App() {
           '--brand-accent': activeAccent,
         } as React.CSSProperties
       }
-      className="min-h-screen bg-[#FFF9F5] text-[#231109] flex flex-col font-sans selection:bg-orange-700/15 selection:text-orange-950"
+      className="min-h-screen bg-warm-canvas text-[#231109] flex flex-col font-sans selection:bg-orange-700/15 selection:text-orange-950"
     >
       {/* Top Navbar */}
       <Navbar
@@ -1457,46 +1452,52 @@ export default function App() {
       {/* Main Content Area */}
       <main className="flex-1">
         {currentPageView === 'about' ? (
-          <AboutUsSection
-            langMode={langMode}
-            onNavigateToShop={() => handleNavigateToProducts('all')}
-            shopNumber={shopNumber}
-            siteConfig={siteConfig}
-          />
+          <Suspense fallback={<div className="min-h-screen bg-warm-canvas" />}>
+            <AboutUsSection
+              langMode={langMode}
+              onNavigateToShop={() => handleNavigateToProducts('all')}
+              shopNumber={shopNumber}
+              siteConfig={siteConfig}
+            />
+          </Suspense>
         ) : currentPageView === 'service' ? (
-          <CustomerServiceSection
-            langMode={langMode}
-            shopNumber={shopNumber}
-            shopEmail={shopEmail}
-            onNavigateToShop={() => handleNavigateToProducts('all')}
-            siteConfig={siteConfig}
-          />
+          <Suspense fallback={<div className="min-h-screen bg-warm-canvas" />}>
+            <CustomerServiceSection
+              langMode={langMode}
+              shopNumber={shopNumber}
+              shopEmail={shopEmail}
+              onNavigateToShop={() => handleNavigateToProducts('all')}
+              siteConfig={siteConfig}
+            />
+          </Suspense>
         ) : currentPageView === 'product-detail' && activeSelectedSoap ? (
-          <ProductDetailPage
-            soap={activeSelectedSoap}
-            allProducts={allDisplayableProducts}
-            onBackToProducts={() => handleNavigateToProducts()}
-            onBackToHome={() => {
-              setCurrentPageView('home');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onSelectProduct={handleOpenProductPage}
-            onOrderNow={(s, qty) => handleAddToCart(s, qty, true)}
-            isInCart={cartItems.some((i) => i.soap.id === activeSelectedSoap.id)}
-            onToggleCompare={handleToggleCompare}
-            comparedSoapIds={comparedSoapIds}
-            langMode={langMode}
-            onShare={handleOpenShare}
-            onAddRating={handleAddProductRating}
-          />
+          <Suspense fallback={<div className="min-h-screen bg-warm-canvas" />}>
+            <ProductDetailPage
+              soap={activeSelectedSoap}
+              allProducts={allDisplayableProducts}
+              onBackToProducts={() => handleNavigateToProducts()}
+              onBackToHome={() => {
+                setCurrentPageView('home');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onSelectProduct={handleOpenProductPage}
+              onOrderNow={(s, qty) => handleAddToCart(s, qty, true)}
+              isInCart={cartItems.some((i) => i.soap.id === activeSelectedSoap.id)}
+              onToggleCompare={handleToggleCompare}
+              comparedSoapIds={comparedSoapIds}
+              langMode={langMode}
+              onShare={handleOpenShare}
+              onAddRating={handleAddProductRating}
+            />
+          </Suspense>
         ) : currentPageView === 'products' ? (
-          /* DEDICATED PRODUCTS CATALOG PAGE (Warm Cream & Saffron Burnt Orange) */
-          <div className="bg-[#FFF9F5] min-h-screen py-5 sm:py-8">
+          /* DEDICATED PRODUCTS CATALOG PAGE (Warm Apricot Sandstone & Saffron Burnt Orange) */
+          <div className="bg-warm-canvas min-h-screen py-5 sm:py-8">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
 
               {/* Top Catalog Header Card */}
-              <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#F0D6C4] p-4 sm:p-6 space-y-4 shadow-[0_2px_10px_-4px_rgba(194,65,12,0.06)]">
-                <div className="flex items-center justify-between text-xs text-[#7D5A4A] pb-3 border-b border-[#FFF1E6]">
+              <div className="bg-[#FFF3E6] rounded-2xl sm:rounded-3xl border border-[#E6B894] p-4 sm:p-6 space-y-4 shadow-[0_4px_16px_-6px_rgba(194,65,12,0.12)]">
+                <div className="flex items-center justify-between text-xs text-[#7D5A4A] pb-3 border-b border-[#E6B894]/70">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -1515,7 +1516,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setCurrentPageView('home')}
-                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#FFF1E6] hover:bg-[#2A1208] text-[#231109] hover:text-white font-bold transition-colors cursor-pointer"
+                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#FDE4C8] hover:bg-[#240F07] text-[#231109] hover:text-white font-bold transition-colors cursor-pointer"
                   >
                     {langMode === 'ur' ? '← واپس ہوم' : '← Home'}
                   </button>
@@ -1539,13 +1540,13 @@ export default function App() {
 
                   <div className="flex flex-wrap items-center gap-2.5">
                     <div className="relative flex-1 sm:w-64 min-w-[200px]">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A7563]" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E4735]" />
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder={langMode === 'ur' ? 'پروڈکٹ تلاش کریں...' : 'Search soaps, shampoos, oils...'}
-                        className="w-full min-h-[44px] pl-9 pr-3 py-2 text-xs bg-[#FFF9F5] rounded-xl border border-[#F0D6C4] focus:bg-white focus:outline-none focus:border-brand text-[#231109]"
+                        className="w-full min-h-[44px] pl-9 pr-3 py-2 text-xs bg-[#FFFDF8] rounded-xl border border-[#E6B894] focus:bg-white focus:outline-none focus:border-brand text-[#231109]"
                       />
                     </div>
 
@@ -1585,12 +1586,12 @@ export default function App() {
                         onClick={() => setActiveCategory(cat.id)}
                         className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors border shrink-0 cursor-pointer tabular-nums ${
                           isActive
-                            ? 'bg-brand text-white border-brand'
-                            : 'bg-[#FFF9F5] text-[#5C3D2E] border-[#F0D6C4] hover:border-brand hover:bg-white'
+                            ? 'bg-brand text-white border-brand shadow-xs'
+                            : 'bg-[#FDE4C8]/85 text-[#5C3D2E] border-[#E6B894] hover:border-brand hover:bg-[#FFFDF8]'
                         }`}
                       >
                         {langMode === 'ur' ? cat.labelUr : cat.labelEn}{' '}
-                        <span className={`font-mono ${isActive ? 'text-orange-100' : 'text-[#9A7563]'}`}>
+                        <span className={`font-mono ${isActive ? 'text-orange-100' : 'text-[#6E4735]'}`}>
                           {count}
                         </span>
                       </button>
@@ -1601,7 +1602,7 @@ export default function App() {
 
               {/* Search Result Feedback */}
               {searchQuery && (
-                <div className="flex items-center justify-between bg-white p-3.5 rounded-2xl border border-[#F0D6C4] text-xs text-[#231109]">
+                <div className="flex items-center justify-between bg-[#FFF3E6] p-3.5 rounded-2xl border border-[#E6B894] text-xs text-[#231109]">
                   <span>
                     {langMode === 'ur' ? 'تلاش کے نتائج برائے:' : 'Search results for:'} <strong>"{searchQuery}"</strong> ({filteredSoaps.length} {langMode === 'ur' ? 'پراڈکٹس ملے' : 'products found'})
                   </span>
@@ -1633,13 +1634,13 @@ export default function App() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-16 bg-white rounded-3xl border border-[#F0D6C4] space-y-3">
-                  <div className="w-16 h-16 bg-[#FFF1E6] rounded-2xl flex items-center justify-center text-3xl mx-auto">
+                <div className="text-center py-16 bg-[#FFF3E6] rounded-3xl border border-[#E6B894] space-y-3">
+                  <div className="w-16 h-16 bg-[#FDE4C8] rounded-2xl flex items-center justify-center text-3xl mx-auto">
                     🔍
                   </div>
-                  <h3 className="font-display text-lg font-bold text-[#231109]">
+                  <h2 className="font-display text-lg font-bold text-[#231109]">
                     {langMode === 'ur' ? 'کوئی پروڈکٹ نہیں ملا' : 'No products found'}
-                  </h3>
+                  </h2>
                   <p className="text-xs text-[#5C3D2E]">
                     {langMode === 'ur'
                       ? 'براہ کرم کوئی دوسرا لفظ تلاش کریں یا کیٹیگری فلٹر ختم کریں۔'
@@ -1702,124 +1703,134 @@ export default function App() {
         siteConfig={siteConfig}
       />
 
-      {/* Modals and Drawers */}
-      <SkinQuizModal
-        isOpen={isQuizOpen}
-        onClose={() => setIsQuizOpen(false)}
-        onSelectSoap={(soap) => handleOpenProductPage(soap)}
-        langMode={langMode}
-      />
+      {/* Modals and Drawers (Lazy-loaded cleanly when opened) */}
+      <Suspense fallback={null}>
+        {isQuizOpen && (
+          <SkinQuizModal
+            isOpen={isQuizOpen}
+            onClose={() => setIsQuizOpen(false)}
+            onSelectSoap={(soap) => handleOpenProductPage(soap)}
+            langMode={langMode}
+          />
+        )}
 
-      <CompareDrawer
-        isOpen={isCompareOpen}
-        onClose={() => setIsCompareOpen(false)}
-        comparedSoaps={comparedSoaps}
-        onRemove={(id) => setComparedSoapIds((prev) => prev.filter((i) => i !== id))}
-        onClear={() => setComparedSoapIds([])}
-        onSelectSoap={(soap) => handleOpenProductPage(soap)}
-        langMode={langMode}
-      />
+        {isCompareOpen && (
+          <CompareDrawer
+            isOpen={isCompareOpen}
+            onClose={() => setIsCompareOpen(false)}
+            comparedSoaps={comparedSoaps}
+            onRemove={(id) => setComparedSoapIds((prev) => prev.filter((i) => i !== id))}
+            onClear={() => setComparedSoapIds([])}
+            onSelectSoap={(soap) => handleOpenProductPage(soap)}
+            langMode={langMode}
+          />
+        )}
 
-      <CartOrderModal
-        isOpen={isCartOpen}
-        onClose={() => {
-          setIsCartOpen(false);
-          setLocalGuestOrders(loadLocalGuestOrders());
-        }}
-        cartItems={cartItems}
-        onUpdateQuantity={handleUpdateQuantity}
-        onRemoveItem={handleRemoveFromCart}
-        onClearCart={() => setCartItems([])}
-        shopNumber={shopNumber}
-        langMode={langMode}
-        currentUser={firebaseUser}
-        onGoogleSignIn={signInCustomerWithGoogle}
-      />
+        {isCartOpen && (
+          <CartOrderModal
+            isOpen={isCartOpen}
+            onClose={() => {
+              setIsCartOpen(false);
+              setLocalGuestOrders(loadLocalGuestOrders());
+            }}
+            cartItems={cartItems}
+            onUpdateQuantity={handleUpdateQuantity}
+            onRemoveItem={handleRemoveFromCart}
+            onClearCart={() => setCartItems([])}
+            shopNumber={shopNumber}
+            langMode={langMode}
+            currentUser={firebaseUser}
+            onGoogleSignIn={signInCustomerWithGoogle}
+          />
+        )}
 
-      <AdminLoginModal
-        isOpen={isAdminLoginOpen}
-        onClose={() => setIsAdminLoginOpen(false)}
-        onAuthenticated={(session) => {
-          setAdminSession(session);
-          const curUser = auth.currentUser;
-          const isPwd = curUser?.providerData?.some((p) => p.providerId === 'password') ?? false;
-          const isOwnerGoogle =
-            Boolean(curUser?.emailVerified) &&
-            (curUser?.email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL &&
-            (curUser?.providerData?.some((p) => p.providerId === 'google.com') ?? false);
-          if (curUser?.emailVerified && (isPwd || isOwnerGoogle)) {
-            setFirebasePasswordAdminVerified(true);
-          }
-          setIsAdminLoginOpen(false);
-          setIsAdminOpen(true);
-        }}
-        langMode={langMode}
-      />
+        {isAdminLoginOpen && (
+          <AdminLoginModal
+            isOpen={isAdminLoginOpen}
+            onClose={() => setIsAdminLoginOpen(false)}
+            onAuthenticated={(session) => {
+              setAdminSession(session);
+              const curUser = auth.currentUser;
+              const isPwd = curUser?.providerData?.some((p) => p.providerId === 'password') ?? false;
+              if (curUser?.emailVerified && isPwd) {
+                setFirebasePasswordAdminVerified(true);
+              }
+              setIsAdminLoginOpen(false);
+              setIsAdminOpen(true);
+            }}
+            langMode={langMode}
+          />
+        )}
 
-      <AdminPanelModal
-        isOpen={isAdminOpen && Boolean(adminSession)}
-        onClose={() => setIsAdminOpen(false)}
-        soaps={soapsList}
-        miracleProducts={miracleList}
-        categories={customCategories}
-        onAddCategory={handleAddCategory}
-        onDeleteCategory={handleDeleteCategory}
-        siteConfig={siteConfig}
-        onUpdateSiteConfig={handleUpdateSiteConfig}
-        voiceoverScripts={voiceoverScripts}
-        onUpdateVoiceoverScript={handleUpdateVoiceoverScript}
-        onUploadPartVideoFile={handleUploadPartVideoFile}
-        onRemovePartVideo={handleRemovePartVideo}
-        onUpdateSoap={handleUpdateSoap}
-        onUpdateMiracleProduct={handleUpdateMiracleProduct}
-        onResetDefaults={handleResetDefaults}
-        onAddNewProduct={handleAddNewProduct}
-        onDeleteSoap={handleDeleteSoap}
-        onDeleteMiracleProduct={handleDeleteMiracleProduct}
-        shopNumber={shopNumber}
-        onUpdateShopNumber={handleUpdateShopNumber}
-        shopEmail={shopEmail}
-        onUpdateShopEmail={handleUpdateShopEmail}
-        langMode={langMode}
-        orders={adminOrders}
-        onUpdateOrderStatus={handleUpdateOrderStatus}
-        onDeleteOrder={handleDeleteOrder}
-        adminEmail={adminSession?.user.email || ''}
-        adminRole={adminSession?.user.role || 'viewer'}
-        adminToken={adminSession?.token || ''}
-        onUpdateOwnerSession={(token, user) => setAdminSession({ token, user })}
-        onAdminSignOut={async () => {
-          const isFbPasswordUser =
-            auth.currentUser?.providerData?.some((p) => p.providerId === 'password') ?? false;
-          if (isFbPasswordUser) {
-            await signOutFirebaseUser().catch(() => {});
-          }
-          setAdminSession(null);
-          setIsAdminOpen(false);
-          setServerOrders([]);
-          setFirestoreOrders([]);
-          setFirebasePasswordAdminVerified(false);
-        }}
-      />
+        {isAdminOpen && Boolean(adminSession) && (
+          <AdminPanelModal
+            isOpen={isAdminOpen && Boolean(adminSession)}
+            onClose={() => setIsAdminOpen(false)}
+            soaps={soapsList}
+            miracleProducts={miracleList}
+            categories={customCategories}
+            onAddCategory={handleAddCategory}
+            onDeleteCategory={handleDeleteCategory}
+            siteConfig={siteConfig}
+            onUpdateSiteConfig={handleUpdateSiteConfig}
+            voiceoverScripts={voiceoverScripts}
+            onUpdateVoiceoverScript={handleUpdateVoiceoverScript}
+            onUploadPartVideoFile={handleUploadPartVideoFile}
+            onRemovePartVideo={handleRemovePartVideo}
+            onUpdateSoap={handleUpdateSoap}
+            onUpdateMiracleProduct={handleUpdateMiracleProduct}
+            onResetDefaults={handleResetDefaults}
+            onAddNewProduct={handleAddNewProduct}
+            onDeleteSoap={handleDeleteSoap}
+            onDeleteMiracleProduct={handleDeleteMiracleProduct}
+            shopNumber={shopNumber}
+            onUpdateShopNumber={handleUpdateShopNumber}
+            shopEmail={shopEmail}
+            onUpdateShopEmail={handleUpdateShopEmail}
+            langMode={langMode}
+            orders={adminOrders}
+            onUpdateOrderStatus={handleUpdateOrderStatus}
+            onDeleteOrder={handleDeleteOrder}
+            adminEmail={adminSession?.user.email || ''}
+            adminRole={adminSession?.user.role || 'viewer'}
+            adminToken={adminSession?.token || ''}
+            onUpdateOwnerSession={(token, user) => setAdminSession({ token, user })}
+            onAdminSignOut={async () => {
+              const isFbPasswordUser =
+                auth.currentUser?.providerData?.some((p) => p.providerId === 'password') ?? false;
+              if (isFbPasswordUser) {
+                await signOutFirebaseUser().catch(() => {});
+              }
+              setAdminSession(null);
+              setIsAdminOpen(false);
+              setServerOrders([]);
+              setFirestoreOrders([]);
+              setFirebasePasswordAdminVerified(false);
+            }}
+          />
+        )}
 
-      {/* 24/7 AI Sales Agent & WhatsApp Order Assistant */}
-      <AiAgentWidget
-        soaps={allDisplayableProducts}
-        miracleProducts={miracleList}
-        langMode={langMode}
-        shopNumber={shopNumber}
-        shopEmail={shopEmail}
-        siteConfig={siteConfig}
-        onUpdateShopNumber={handleUpdateShopNumber}
-      />
+        {/* 24/7 AI Sales Agent & WhatsApp Order Assistant */}
+        <AiAgentWidget
+          soaps={allDisplayableProducts}
+          miracleProducts={miracleList}
+          langMode={langMode}
+          shopNumber={shopNumber}
+          shopEmail={shopEmail}
+          siteConfig={siteConfig}
+          onUpdateShopNumber={handleUpdateShopNumber}
+        />
 
-      {/* Product Share Modal */}
-      <ProductShareModal
-        soap={sharingSoap}
-        isOpen={isShareModalOpen}
-        onClose={() => setIsShareModalOpen(false)}
-        langMode={langMode}
-      />
+        {/* Product Share Modal */}
+        {isShareModalOpen && (
+          <ProductShareModal
+            soap={sharingSoap}
+            isOpen={isShareModalOpen}
+            onClose={() => setIsShareModalOpen(false)}
+            langMode={langMode}
+          />
+        )}
+      </Suspense>
 
     </div>
   );

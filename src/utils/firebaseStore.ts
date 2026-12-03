@@ -238,8 +238,8 @@ export async function saveStoreStateToFirestore(
   const isPasswordAuth = user?.providerData?.some((p) => p.providerId === 'password') ?? false;
   const isBootstrappedOwner =
     Boolean(user?.emailVerified) &&
-    (user?.email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL &&
-    Boolean(user?.providerData?.some((p) => p.providerId === 'password' || p.providerId === 'google.com'));
+    isPasswordAuth &&
+    (user?.email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL;
 
   if (!user || !user.emailVerified || (!isPasswordAuth && !isBootstrappedOwner)) return;
 

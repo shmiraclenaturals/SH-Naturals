@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { SoapVariant, StoreCategoryItem, matchesProductCategory } from '../data/soaps';
+import { SoapVariant, StoreCategoryItem, matchesProductCategory, ADMIN_CATEGORY_OPTIONS } from '../data/soaps';
+export { ADMIN_CATEGORY_OPTIONS };
 import { MiracleProduct, VoiceoverScript, MIRACLE_VOICEOVER_SCRIPT } from '../data/shMiracleProducts';
 import { SiteConfig, DEFAULT_SITE_CONFIG } from '../data/siteConfig';
 import { WordPressProductEditor, WPProductFormValues } from './WordPressProductEditor';
@@ -105,20 +106,6 @@ type AdminTab =
   | 'categories'
   | 'brand-videos'
   | 'team';
-
-export const ADMIN_CATEGORY_OPTIONS: StoreCategoryItem[] = [
-  { id: 'brightening', labelEnglish: 'Skin Brightening & Glow', labelUrdu: 'رنگ گورا اور نکھار (وائٹننگ)', icon: '✨' },
-  { id: 'acne', labelEnglish: 'Anti-Acne & Neem Care', labelUrdu: 'کیل مہاسے اور نیم کیئر', icon: '🍃' },
-  { id: 'moisture', labelEnglish: 'Deep Moisture & Winter Care', labelUrdu: 'خشکی اور گہری نمی', icon: '💧' },
-  { id: 'detox', labelEnglish: 'Charcoal & Pore Detox', labelUrdu: 'گہری صفائی اور تیل کنٹرول', icon: '🌑' },
-  { id: 'soothing', labelEnglish: 'Refreshing & Floral Soothing', labelUrdu: 'سکون اور ٹھنڈک', icon: '🌸' },
-  { id: 'soaps', labelEnglish: 'Herbal Soaps Department', labelUrdu: 'ہربل صابن (Soaps)', icon: '🧼' },
-  { id: 'shampoos', labelEnglish: 'Miracle Shampoos', labelUrdu: 'ہربل شیمپوز (Shampoos)', icon: '🧴' },
-  { id: 'oils', labelEnglish: 'Herbal Hair Oils', labelUrdu: 'ہیئر آئل اور تیل (Hair Oils)', icon: '🌿' },
-  { id: 'hair', labelEnglish: 'Hair Care Range', labelUrdu: 'ہیئر کیئر رینج', icon: '💆‍♀️' },
-  { id: 'skincare', labelEnglish: 'Skincare & Creams', labelUrdu: 'سکن کیئر اور کریم', icon: '✨' },
-  { id: 'spray', labelEnglish: 'Rose Water & Facial Sprays', labelUrdu: 'عرق گلاب سپرے', icon: '🌹' },
-];
 
 const THEME_PRESETS = [
   { name: 'SH Miracle Warm Orange & Espresso (ڈیفالٹ تھیم)', primary: '#C2410C', accent: '#2A1208' },

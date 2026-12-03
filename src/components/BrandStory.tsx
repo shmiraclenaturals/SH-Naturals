@@ -112,6 +112,10 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
                 src={LOCKED_SITE_IMAGES.brandCraftStudioUrl}
                 alt="SH Miracle Naturals Cold-Process Apothecary Studio"
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
+                width={960}
+                height={536}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -191,8 +195,8 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
       </div>
 
       {/* 2. BOTANICAL INGREDIENTS MATRIX */}
-      <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#F0D6C4] p-5 sm:p-7 space-y-5 shadow-[0_2px_10px_-4px_rgba(194,65,12,0.06)]">
-        <div className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-[#FFF1E6]">
+      <div className="bg-[#FFF3E6] rounded-2xl sm:rounded-3xl border border-[#E6B894] p-5 sm:p-7 space-y-5 shadow-[0_4px_16px_-6px_rgba(194,65,12,0.12)]">
+        <div className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-[#E6B894]/70">
           <div>
             <p className="text-xs font-bold text-brand">
               100% Chemical & Sulfate Free
@@ -202,7 +206,7 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
               <span>{isUrdu ? 'خالص قدرتی جڑی بوٹیاں اور اجزاء' : 'Pure Botanical Ingredients We Use'}</span>
             </h3>
           </div>
-          <span className="text-xs font-semibold text-[#7D5A4A]">
+          <span className="text-xs font-semibold text-[#5C3D2E]">
             Lab Tested · Cold-Pressed
           </span>
         </div>
@@ -219,13 +223,13 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
           ].map((herb, index) => (
             <div
               key={index}
-              className="p-3.5 rounded-xl bg-[#FFF9F5] hover:bg-brand-soft border border-[#F0D6C4] hover:border-brand transition-colors text-center"
+              className="p-3.5 rounded-xl bg-[#FDE4C8]/85 hover:bg-brand-soft border border-[#E6B894] hover:border-brand transition-colors text-center"
             >
               <div className="text-2xl mb-1.5" aria-hidden="true">{herb.emoji}</div>
               <h4 className="font-display font-bold text-xs text-[#231109]">
                 {isUrdu ? herb.nameUrdu : herb.nameEn}
               </h4>
-              <p className="text-[11px] text-[#7D5A4A] mt-1 line-clamp-2">
+              <p className="text-[11px] text-[#5C3D2E] mt-1 line-clamp-2">
                 {isUrdu ? herb.descUrdu : herb.descEn}
               </p>
             </div>

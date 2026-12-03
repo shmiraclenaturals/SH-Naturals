@@ -2,7 +2,7 @@
 
 :root {
   --brand-primary: #C2410C;
-  --brand-accent: #2A1208;
+  --brand-accent: #240F07;
   --brand-gold: #F59E0B;
   --brand-orange: #EA580C;
 }
@@ -63,7 +63,7 @@ script[data-nf-variant] {
 
   /* Dynamic Studio Brand Helpers driven by --brand-primary & --brand-accent */
   .text-brand {
-    color: var(--brand-primary, #C2410C);
+    color: color-mix(in srgb, var(--brand-primary, #C2410C) 84%, #1C0D06);
   }
   .bg-brand {
     background-color: var(--brand-primary, #C2410C);
@@ -72,27 +72,34 @@ script[data-nf-variant] {
     background-color: color-mix(in srgb, var(--brand-primary, #C2410C) 82%, #1C0D06);
   }
   .bg-brand-soft {
-    background-color: color-mix(in srgb, var(--brand-primary, #C2410C) 8%, #ffffff);
+    background-color: color-mix(in srgb, var(--brand-primary, #C2410C) 12%, #FDE8D2);
   }
   .border-brand {
     border-color: var(--brand-primary, #C2410C);
   }
   .border-brand-soft {
-    border-color: color-mix(in srgb, var(--brand-primary, #C2410C) 24%, #F0D6C4);
+    border-color: color-mix(in srgb, var(--brand-primary, #C2410C) 28%, #E6B894);
   }
 
-  /* Logo-Matched Warm Saffron Orange & Deep Espresso Surfaces */
-  .bg-studio-pearl {
+  /* Warm Sunlit Apricot-Sand & Saffron-Terracotta Storefront Surfaces (Non-White) */
+  .bg-warm-canvas {
+    background-color: #FCEAD7;
     background-image:
-      radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--brand-primary, #C2410C) 9%, transparent), transparent 46%),
-      radial-gradient(circle at 88% 18%, rgba(251, 146, 60, 0.1), transparent 42%);
+      radial-gradient(circle at 10% 8%, rgba(234, 88, 12, 0.11), transparent 42%),
+      radial-gradient(circle at 90% 24%, rgba(245, 158, 11, 0.12), transparent 38%);
+  }
+  .bg-studio-pearl {
+    background-color: #FDE4C8;
+    background-image:
+      radial-gradient(circle at 14% 16%, color-mix(in srgb, var(--brand-primary, #C2410C) 14%, transparent), transparent 46%),
+      radial-gradient(circle at 86% 20%, rgba(245, 158, 11, 0.18), transparent 44%);
   }
   .bg-obsidian-glow {
-    background-color: var(--brand-accent, #2A1208);
+    background-color: var(--brand-accent, #240F07);
     background-image:
-      radial-gradient(circle at 86% 16%, rgba(234, 88, 12, 0.24), transparent 48%),
-      radial-gradient(circle at 14% 88%, rgba(245, 158, 11, 0.16), transparent 44%),
-      linear-gradient(135deg, #1C0D06 0%, color-mix(in srgb, var(--brand-primary, #C2410C) 72%, #1C0D06) 100%);
+      radial-gradient(circle at 84% 18%, rgba(234, 88, 12, 0.34), transparent 50%),
+      radial-gradient(circle at 14% 86%, rgba(245, 158, 11, 0.22), transparent 46%),
+      linear-gradient(135deg, #240F07 0%, color-mix(in srgb, var(--brand-primary, #C2410C) 78%, #240F07) 100%);
   }
 }
 
@@ -105,18 +112,18 @@ script[data-nf-variant] {
   }
 }
 
-/* Warm Cream & Burnt Orange scrollbar */
+/* Warm Apricot & Burnt Orange scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #FFF1E6;
+  background: #FDE4C8;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #E2B89B;
+  background: #D98A54;
   border-radius: 4px;
 }
 

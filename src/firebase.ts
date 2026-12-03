@@ -88,28 +88,25 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
-// Validate Firestore connection on startup
+// Validate Firestore connection on demand against publicly readable store/config
 export async function testConnection(): Promise<boolean> {
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    await getDocFromServer(doc(db, 'store', 'config'));
     return true;
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.warn('Please check your Firebase configuration (client is offline).');
       return false;
     }
     return true;
   }
 }
 
-testConnection();
-
 export function isBootstrappedAdminUser(user: User | null): boolean {
   if (!user) return false;
-  const hasAllowedProvider =
-    user.providerData?.some((p) => p.providerId === 'password' || p.providerId === 'google.com') ?? false;
+  const hasPasswordProvider =
+    user.providerData?.some((p) => p.providerId === 'password') ?? false;
   return (
-    hasAllowedProvider &&
+    hasPasswordProvider &&
     user.emailVerified === true &&
     (user.email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL
   );
@@ -118,10 +115,9 @@ export function isBootstrappedAdminUser(user: User | null): boolean {
 export async function verifyAdminAccess(user: User | null): Promise<boolean> {
   if (!user || !user.emailVerified) return false;
   const isPasswordAuth = user.providerData?.some((p) => p.providerId === 'password') ?? false;
-  const isBootstrappedOwner = isBootstrappedAdminUser(user);
 
-  // Strictly block arbitrary Google accounts from Admin Panel; only verified bootstrapped owner OR password team members pass
-  if (!isPasswordAuth && !isBootstrappedOwner) return false;
+  // Strictly block all Google OAuth accounts from Admin Panel; Email & Password required
+  if (!isPasswordAuth) return false;
 
   // Refresh JWT so Firestore security rules immediately see email_verified == true
   await user.getIdToken(true).catch(() => {});
@@ -169,15 +165,6 @@ export async function getAdminRoleFromFirestore(uid: string, email: string): Pro
 }
 
 export async function signInCustomerWithGoogle(): Promise<User> {
-  const result = await signInWithPopup(auth, googleProvider);
-  return result.user;
-}
-
-export async function signInOwnerWithGooglePopup(): Promise<User> {
-  googleProvider.setCustomParameters({
-    prompt: 'select_account',
-    login_hint: AUTHORIZED_ADMIN_EMAIL,
-  });
   const result = await signInWithPopup(auth, googleProvider);
   return result.user;
 }
@@ -404,7 +391,7 @@ export async function createTeamMemberInFirebaseOptional(
     const rawMsg = String(err?.message || '');
     const friendly =
       rawMsg.includes('Missing or insufficient permissions') || rawMsg.includes('permission-denied')
-        ? 'Firestore اجازت (Permission) مسترد ہوئی۔ براہ کرم اونر Gmail (alijang6629@gmail.com) سے دوبارہ لاگ ان کر کے کوشش کریں۔'
+        ? 'Firestore اجازت (Permission) مسترد ہوئی۔ براہ کرم اونر ای میل (alijang6629@gmail.com) اور پاسورڈ سے دوبارہ لاگ ان کر کے کوشش کریں۔'
         : rawMsg || 'ممبر اکاؤنٹ بنانے میں مسئلہ آیا۔';
     if (options?.strict) throw new Error(friendly);
     return { created: false, errorMessage: friendly };

@@ -20,7 +20,6 @@ import {
   sendAdminPasswordResetEmail,
   sendAdminVerificationEmail,
   signInAdminWithEmailPassword,
-  signInOwnerWithGooglePopup,
   signOutFirebaseUser,
   verifyAdminAccess,
 } from '../firebase';
@@ -158,28 +157,18 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
     const code = String(err?.code || '');
     if (code === 'auth/email-already-in-use') {
       return isUrdu
-        ? 'یہ ای میل پہلے سے رجسٹرڈ ہے۔ نیچے "ای میل پر ری سیٹ لنک بھیجیں" پر کلک کر کے اپنا نیا ایڈمن پاسورڈ سیٹ کریں، یا اوپر "Owner Gmail" بٹن سے فوراً لاگ ان کریں۔'
-        : 'This email is already registered. Click "Send Reset Email" below to set a password, or use the "Sign in with Owner Gmail" button above.';
+        ? 'یہ ای میل پہلے سے رجسٹرڈ ہے۔ نیچے "ای میل پر ری سیٹ لنک بھیجیں" پر کلک کر کے اپنا نیا ایڈمن پاسورڈ سیٹ کریں۔'
+        : 'This email is already registered. Click "Send Reset Email" below to set your Admin password.';
     }
     if (code === 'auth/user-not-found' || code === 'auth/invalid-credential' || code === 'auth/wrong-password') {
       return isUrdu
-        ? 'پاسورڈ میچ نہیں ہوا۔ اگر آپ اپنا Gmail پاسورڈ استعمال کر رہے ہیں تو اوپر "Owner Gmail" بٹن دبائیں، یا نیچے "پاسورڈ ری سیٹ لنک" / "نیا ایڈمن پاسورڈ بنائیں" استعمال کریں۔'
-        : 'Email or password could not be verified. To sign in with your Gmail account directly, click "Sign in with Owner Gmail" above — or use "Create Admin Password" / "Send Reset Email" below.';
-    }
-    if (code === 'auth/popup-closed-by-user') {
-      return isUrdu
-        ? 'گوگل لاگ ان ونڈو بند ہو گئی۔ براہ کرم دوبارہ کوشش کریں۔'
-        : 'Google sign-in popup was closed. Please try again.';
-    }
-    if (code === 'auth/popup-blocked') {
-      return isUrdu
-        ? 'براؤزر نے پاپ اپ ونڈو بلاک کر دی ہے۔ براہ کرم پاپ اپ کی اجازت دیں یا نیچے ای میل اور پاسورڈ سے لاگ ان کریں۔'
-        : 'Browser blocked the Google popup. Please allow popups for this site or sign in with Email & Password below.';
+        ? 'ای میل یا پاسورڈ غلط ہے۔ اگر آپ نیا پاسورڈ بنانا چاہتے ہیں تو نیچے "ای میل پر ری سیٹ لنک بھیجیں" یا "پہلی بار پاسورڈ بنائیں" استعمال کریں۔'
+        : 'Invalid email or password. Use "Send Reset Email" or "Create Admin Password" below if you need to set up your password.';
     }
     if (code === 'auth/operation-not-allowed') {
       return isUrdu
-        ? 'فائر بیس کنسول میں Email/Password لاگ ان فعال نہیں ہے۔ اوپر "Owner Gmail" بٹن استعمال کریں یا فائر بیس میں Email/Password آن کریں۔'
-        : 'Email/Password sign-in is disabled in Firebase Console. Use "Sign in with Owner Gmail" above or enable Email/Password in Firebase.';
+        ? 'فائر بیس کنسول میں Email/Password لاگ ان فعال نہیں ہے۔ براہ کرم فائر بیس میں Email/Password آن کریں۔'
+        : 'Email/Password sign-in is disabled in Firebase Console. Please enable Email/Password in Firebase Authentication.';
     }
     if (code === 'auth/invalid-email') {
       return isUrdu
@@ -188,8 +177,8 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
     }
     if (code === 'auth/too-many-requests') {
       return isUrdu
-        ? 'بہت زیادہ کوششیں۔ براہ کرم اوپر "Owner Gmail" بٹن استعمال کریں یا چند منٹ بعد کوشش کریں۔'
-        : 'Too many failed attempts. Use "Sign in with Owner Gmail" above or wait a few minutes.';
+        ? 'بہت زیادہ ناکام کوششیں۔ براہ کرم چند منٹ بعد دوبارہ کوشش کریں یا پاسورڈ ری سیٹ کریں۔'
+        : 'Too many failed attempts. Please wait a few minutes or reset your password.';
     }
     if (code === 'auth/weak-password') {
       return isUrdu
@@ -197,31 +186,6 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
         : 'Password must be at least 6 characters.';
     }
     return err?.message || (isUrdu ? 'لاگ ان میں مسئلہ پیش آیا۔' : 'Could not sign in.');
-  };
-
-  const handleOwnerGoogleSignIn = async () => {
-    setErrorMsg('');
-    setInfoMsg('');
-    setShowStaticRecovery(false);
-    setIsLoading(true);
-    try {
-      const fbUser = await signInOwnerWithGooglePopup();
-      const signedEmail = (fbUser.email || '').trim().toLowerCase();
-      if (!fbUser.emailVerified || signedEmail !== AUTHORIZED_ADMIN_EMAIL) {
-        await signOutFirebaseUser().catch(() => {});
-        setErrorMsg(
-          isUrdu
-            ? `صرف مجاز اونر Gmail (${AUTHORIZED_ADMIN_EMAIL}) سے ایڈمن پینل کھل سکتا ہے۔ آپ نے "${signedEmail || 'unknown'}" منتخب کیا۔`
-            : `Only the authorized owner Gmail (${AUTHORIZED_ADMIN_EMAIL}) can unlock Admin Panel. You selected "${signedEmail || 'unknown'}".`
-        );
-        return;
-      }
-      await completeFirebaseAdminLogin(fbUser);
-    } catch (err: any) {
-      setErrorMsg(formatFirebaseAuthError(err));
-    } finally {
-      setIsLoading(false);
-    }
   };
 
   const handleSendPasswordReset = async (targetEmail?: string) => {
@@ -244,8 +208,8 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
       setShowStaticRecovery(false);
       setInfoMsg(
         isUrdu
-          ? `پاسورڈ سیٹ/ری سیٹ لنک ${cleanEmail} پر بھیج دیا گیا ہے! اپنا Gmail ان باکس (اور Spam فولڈر) کھولیں، لنک پر کلک کر کے نیا پاسورڈ سیٹ کریں، یا اوپر "Owner Gmail" بٹن سے فوراً لاگ ان کریں۔`
-          : `Password reset link sent to ${cleanEmail}! Check your Gmail inbox (and Spam folder), open the link to set your password, or use "Sign in with Owner Gmail" above.`
+          ? `پاسورڈ سیٹ/ری سیٹ لنک ${cleanEmail} پر بھیج دیا گیا ہے! اپنا ان باکس (اور Spam فولڈر) کھولیں، لنک پر کلک کر کے نیا پاسورڈ سیٹ کریں اور پھر ای میل و پاسورڈ سے لاگ ان کریں۔`
+          : `Password reset link sent to ${cleanEmail}! Check your inbox (and Spam folder), set your password via the link, then sign in with Email & Password below.`
       );
     } catch (err: any) {
       setErrorMsg(formatFirebaseAuthError(err));
@@ -288,8 +252,8 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
           setShowStaticRecovery(false);
           setInfoMsg(
             isUrdu
-              ? `یہ ای میل (${trimmedEmail}) پہلے سے موجود ہے۔ آپ کے لیے پاسورڈ سیٹ/ری سیٹ لنک Gmail پر بھیج دیا گیا ہے — یا اوپر "Owner Gmail" بٹن سے فوراً لاگ ان کریں!`
-              : `This email (${trimmedEmail}) already exists in Firebase. A password reset link has been sent to your Gmail — or click "Sign in with Owner Gmail" above to sign in immediately!`
+              ? `یہ ای میل (${trimmedEmail}) پہلے سے موجود ہے۔ آپ کے لیے پاسورڈ سیٹ/ری سیٹ لنک ای میل پر بھیج دیا گیا ہے — لنک کے ذریعے پاسورڈ سیٹ کر کے لاگ ان کریں۔`
+              : `This email (${trimmedEmail}) already exists. A password reset link has been sent to your email — set your password and sign in below.`
           );
         } catch (resetErr: any) {
           setShowStaticRecovery(true);
@@ -443,40 +407,13 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
             </h2>
             <p className="text-xs text-orange-100/80 mt-1">
               {isUrdu
-                ? `مجاز اونر Gmail (${AUTHORIZED_ADMIN_EMAIL}) یا ای میل و پاسورڈ سے لاگ ان کریں`
-                : `Sign in with Owner Gmail (${AUTHORIZED_ADMIN_EMAIL}) or Admin Password`}
+                ? 'صرف ای میل اور پاسورڈ کے ذریعے لاگ ان کریں'
+                : 'Sign in strictly with authorized Email & Password'}
             </p>
           </div>
         </div>
 
         <div className="p-6 space-y-4">
-          {/* Primary Instant Owner Gmail Sign-In Button */}
-          <button
-            type="button"
-            disabled={isLoading || statusLoading}
-            onClick={handleOwnerGoogleSignIn}
-            className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#2A1208] hover:bg-[#3B190B] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 border border-orange-400/30 shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
-          >
-            <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="#EA4335"
-                d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.9-5.4 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"
-              />
-            </svg>
-            <span>
-              {isUrdu
-                ? `اپنے Gmail (${AUTHORIZED_ADMIN_EMAIL}) سے لاگ ان کریں`
-                : `Sign in with Owner Gmail (${AUTHORIZED_ADMIN_EMAIL})`}
-            </span>
-          </button>
-
-          <div className="relative flex items-center justify-center">
-            <div className="border-t border-[#F0D6C4] w-full" />
-            <span className="bg-white px-3 text-[11px] font-semibold uppercase tracking-wider text-[#9A7563] whitespace-nowrap">
-              {isUrdu ? 'یا ای میل اور پاسورڈ' : 'OR EMAIL & PASSWORD'}
-            </span>
-            <div className="border-t border-[#F0D6C4] w-full" />
-          </div>
 
           {errorMsg && (
             <div className="bg-rose-50 border border-rose-200 text-rose-800 p-3.5 rounded-xl text-xs font-semibold space-y-3">
@@ -542,8 +479,8 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
               <UserCheck className="w-4 h-4 shrink-0 text-[#EA580C] mt-0.5" />
               <span>
                 {isUrdu
-                  ? 'پہلی بار ایڈمن ای میل اور پاسورڈ سیٹ کریں، یا اوپر اپنے مجاز Gmail بٹن سے فوراً لاگ ان کریں۔'
-                  : 'First-time setup: Create your Admin password below, or sign in instantly with your Owner Gmail above.'}
+                  ? 'پہلی بار ایڈمن ای میل اور پاسورڈ سیٹ کریں تاکہ صرف آپ پاسورڈ سے لاگ ان کر سکیں۔'
+                  : 'First-time setup: Create your secure Email & Admin password below.'}
               </span>
             </div>
           )}
@@ -583,7 +520,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                 )}
               </div>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-[#9A7563] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <KeyRound className="w-4 h-4 text-[#6E4735] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
@@ -591,12 +528,12 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full min-h-[44px] pl-10 pr-11 py-2.5 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-sm text-[#231109] focus:outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-orange-500/20 transition-all"
+                  className="w-full min-h-[44px] pl-10 pr-11 py-2.5 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-sm text-[#231109] focus:outline-none focus:border-[#C2410C] focus:ring-2 focus:ring-orange-500/20 transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg text-[#9A7563] hover:text-[#231109] hover:bg-[#FFF1E6] flex items-center justify-center cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg text-[#5C3D2E] hover:text-[#231109] hover:bg-[#FFF1E6] flex items-center justify-center cursor-pointer"
                   aria-label="Toggle password visibility"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -610,7 +547,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                   {isUrdu ? 'پاسورڈ کی تصدیق کریں' : 'Confirm Password'}
                 </label>
                 <div className="relative">
-                  <KeyRound className="w-4 h-4 text-[#9A7563] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <KeyRound className="w-4 h-4 text-[#6E4735] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
@@ -618,7 +555,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-sm text-[#231109] focus:outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-orange-500/20 transition-all"
+                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-sm text-[#231109] focus:outline-none focus:border-[#C2410C] focus:ring-2 focus:ring-orange-500/20 transition-all"
                   />
                 </div>
               </div>
@@ -627,7 +564,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
             <button
               type="submit"
               disabled={isLoading || statusLoading}
-              className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer shadow-xs"
+              className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer shadow-xs"
             >
               <span>
                 {isLoading || statusLoading
@@ -669,8 +606,8 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
             </div>
           )}
 
-          <div className="pt-3 border-t border-[#FFF1E6] flex items-center justify-center gap-2 text-xs text-[#7D5A4A] text-center">
-            <ShieldCheck className="w-4 h-4 text-[#EA580C] shrink-0" />
+          <div className="pt-3 border-t border-[#FFF1E6] flex items-center justify-center gap-2 text-xs text-[#5C3D2E] text-center">
+            <ShieldCheck className="w-4 h-4 text-[#C2410C] shrink-0" aria-hidden="true" />
             <span>
               {isUrdu
                 ? `صرف تصدیق شدہ اونر (${AUTHORIZED_ADMIN_EMAIL}) اور مدعو ٹیم ممبرز کے لیے۔`

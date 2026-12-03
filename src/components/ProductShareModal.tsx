@@ -66,11 +66,11 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-[#F0D6C4] overflow-hidden relative animate-in zoom-in-95 duration-200 text-[#231109]"
+        className="bg-[#FFF3E6] rounded-3xl max-w-md w-full shadow-2xl border border-[#E6B894] overflow-hidden relative animate-in zoom-in-95 duration-200 text-[#231109]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Obsidian Header */}
-        <div className="px-5 py-4 bg-[#2A1208] bg-obsidian-glow text-white flex items-center justify-between border-b border-[#4A2312]">
+        <div className="px-5 py-4 bg-[#240F07] bg-obsidian-glow text-white flex items-center justify-between border-b border-[#4A2312]">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center">
               <Share2 className="w-4 h-4 text-amber-300" />
@@ -95,12 +95,12 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
         </div>
 
         {/* Product Card Snippet */}
-        <div className="p-4 bg-[#FFF9F5] border-b border-[#F0D6C4] flex items-center gap-3">
+        <div className="p-4 bg-[#FDE4C8]/80 border-b border-[#E6B894] flex items-center gap-3">
           <img
             src={displayImage}
             alt={soap.nameEnglish}
             onError={(e) => handleProductImageError(e, soap.category, soap.slug || soap.id)}
-            className="w-16 h-16 rounded-xl object-cover border border-[#F0D6C4] shrink-0 bg-white"
+            className="w-16 h-16 rounded-xl object-cover border border-[#E6B894] shrink-0 bg-[#FFF3E6]"
           />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 text-[11px] font-bold">
@@ -184,7 +184,7 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
                 className={`min-h-[44px] flex items-center justify-center gap-2 p-3 rounded-xl font-bold text-xs shadow-xs transition-all cursor-pointer border ${
                   copiedSummary
                     ? 'bg-brand text-white border-brand'
-                    : 'bg-[#FFF9F5] hover:bg-[#FFF1E6] text-[#231109] border-[#F0D6C4]'
+                    : 'bg-[#FDE4C8]/80 hover:bg-[#FDE4C8] text-[#231109] border-[#E6B894]'
                 }`}
               >
                 {copiedSummary ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -203,14 +203,14 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
                 type="text"
                 readOnly
                 value={shareData.url}
-                className="flex-1 min-h-[40px] bg-[#FFF9F5] border border-[#F0D6C4] rounded-xl px-3 py-2 text-xs text-[#5C3D2E] font-mono truncate focus:outline-hidden"
+                className="flex-1 min-h-[40px] bg-[#FFFDF8] border border-[#E6B894] rounded-xl px-3 py-2 text-xs text-[#5C3D2E] font-mono truncate focus:outline-hidden"
               />
               <button
                 type="button"
                 onClick={handleCopyLink}
                 className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer shadow-xs ${
                   copiedLink
-                    ? 'bg-[#2A1208] text-amber-300'
+                    ? 'bg-[#240F07] text-amber-300'
                     : 'bg-brand bg-brand-hover text-white'
                 }`}
               >
@@ -231,7 +231,7 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
         </div>
 
         {/* Footer info note */}
-        <div className="px-5 py-3 bg-[#FFF9F5] border-t border-[#F0D6C4] text-[11px] text-[#5C3D2E] text-center">
+        <div className="px-5 py-3 bg-[#FDE4C8] border-t border-[#E6B894] text-[11px] text-[#5C3D2E] text-center font-medium">
           {isUrdu
             ? '🇵🇰 پورے پاکستان میں کیش آن ڈیلیوری کی سہولت دستیاب ہے۔'
             : '🇵🇰 Cash on Delivery available anywhere across Pakistan.'}

@@ -76,9 +76,9 @@ export function getSocialProfiles(siteConfig?: Partial<SiteConfig>): SocialProfi
       rawUrl: rawInstagram,
       href: normalizeSocialUrl(rawInstagram, 'instagram'),
       isConfigured: Boolean(rawInstagram),
-      badgeClass: 'bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white',
+      badgeClass: 'bg-gradient-to-tr from-[#9D174D] via-[#BE185D] to-[#C2410C] text-white',
       btnClass:
-        'bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 hover:brightness-110 text-white border border-pink-500/40',
+        'bg-gradient-to-r from-[#9D174D] via-[#BE185D] to-[#C2410C] hover:brightness-110 text-white border border-pink-700/40',
     },
     {
       id: 'facebook',
@@ -87,9 +87,9 @@ export function getSocialProfiles(siteConfig?: Partial<SiteConfig>): SocialProfi
       rawUrl: rawFacebook,
       href: normalizeSocialUrl(rawFacebook, 'facebook'),
       isConfigured: Boolean(rawFacebook),
-      badgeClass: 'bg-[#1877F2] text-white',
+      badgeClass: 'bg-[#1558B0] text-white',
       btnClass:
-        'bg-[#1877F2] hover:bg-[#1465D1] text-white border border-[#1877F2]',
+        'bg-[#1558B0] hover:bg-[#104791] text-white border border-[#1558B0]',
     },
   ];
 }

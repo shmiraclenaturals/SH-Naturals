@@ -38,8 +38,8 @@ service cloud.firestore {
 
     function isBootstrappedAdmin() {
       return isVerifiedUser() &&
-        request.auth.token.email == 'alijang6629@gmail.com' &&
-        request.auth.token.firebase.sign_in_provider in ['password', 'google.com'];
+        isPasswordProvider() &&
+        request.auth.token.email == 'alijang6629@gmail.com';
     }
 
     function isAuthorizedAdminProvider() {

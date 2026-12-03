@@ -286,6 +286,14 @@ function isValidEmailFormat(email: string): boolean {
 
 app.use(express.json({ limit: '15mb' }));
 
+// Iframe-compatible security headers (preserve iframe embedding & Firebase OAuth popups)
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  next();
+});
+
 // Serve uploaded product & site images statically before Vite middleware
 app.use('/uploads', express.static(PUBLIC_UPLOADS_DIR, { maxAge: '7d' }));
 app.use('/uploads', express.static(DIST_UPLOADS_DIR, { maxAge: '7d' }));
@@ -406,7 +414,7 @@ app.post('/api/admin/auth/login', (req, res) => {
   return res.status(401).json({ error: 'Invalid email or password.' });
 });
 
-// Exchange a verified Firebase ID token (Owner Gmail via Google OAuth/Password, or Password Team Member) for an Express Admin JWT
+// Exchange a verified Firebase ID token (Email & Password only) for an Express Admin JWT
 app.post('/api/admin/auth/firebase-exchange', async (req, res) => {
   const idToken = typeof req.body?.idToken === 'string' ? req.body.idToken.trim() : '';
   if (!idToken || idToken.length < 20) {
@@ -416,6 +424,12 @@ app.post('/api/admin/auth/firebase-exchange', async (req, res) => {
   const verified = await verifyCustomerFirebaseToken(idToken);
   if (!verified || !verified.emailVerified || !verified.email) {
     return res.status(401).json({ error: 'Email verification is required before Admin access.' });
+  }
+
+  if (verified.signInProvider !== 'password') {
+    return res.status(403).json({
+      error: 'Google login is disabled for Admin Panel. Please sign in with Email & Password.',
+    });
   }
 
   const store = readAdminAuthStore();
@@ -795,6 +809,16 @@ app.get('/api/store-state', (req, res) => {
     }
     const raw = fs.readFileSync(targetPath, 'utf8');
     const state = JSON.parse(raw);
+    const hasMeaningfulState =
+      state &&
+      typeof state === 'object' &&
+      (Array.isArray(state.soapsList) ||
+        Array.isArray(state.miracleList) ||
+        Boolean(state.siteConfig) ||
+        Number(state.updatedAt || 0) > 0);
+    if (!hasMeaningfulState) {
+      return res.json({ exists: false });
+    }
     return res.json({ exists: true, state });
   } catch (err: any) {
     console.warn('Could not read store-config.json:', err?.message);
@@ -981,13 +1005,53 @@ Omit the JSON block when answering general inquiries or when complete order deta
       .map((m: { sender: string; text: string }) => `${m.sender === 'user' ? 'Customer' : 'AI Assistant'}: ${m.text}`)
       .join('\n');
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
-      contents: formattedHistory,
-      config: {
-        systemInstruction,
+    const modelCandidates = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
+    let response: any = null;
+    let lastErr: any = null;
+
+    for (let mIdx = 0; mIdx < modelCandidates.length; mIdx++) {
+      const candidateModel = modelCandidates[mIdx];
+      const maxAttempts = mIdx === 0 ? 2 : 1;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          response = await ai.models.generateContent({
+            model: candidateModel,
+            contents: formattedHistory,
+            config: {
+              systemInstruction,
+            },
+          });
+          if (response?.text) {
+            break;
+          }
+        } catch (err: any) {
+          lastErr = err;
+          const errStatus = Number(err?.status || 0);
+          const errMsg = String(err?.message || '').toLowerCase();
+          const isRetryable =
+            errStatus === 503 ||
+            errStatus === 429 ||
+            errStatus === 404 ||
+            errMsg.includes('high demand') ||
+            errMsg.includes('unavailable') ||
+            errMsg.includes('resource_exhausted') ||
+            errMsg.includes('not found');
+          if (!isRetryable) {
+            throw err;
+          }
+          if (attempt < maxAttempts) {
+            await new Promise((r) => setTimeout(r, 350 * attempt));
+          }
+        }
       }
-    });
+      if (response?.text) {
+        break;
+      }
+    }
+
+    if (!response) {
+      throw lastErr || new Error('AI assistant is temporarily busy. Please try again in a moment.');
+    }
 
     const replyText = response.text;
     if (!replyText) {
@@ -1022,17 +1086,16 @@ Omit the JSON block when answering general inquiries or when complete order deta
 
     const isKeyOrBillingError =
       status === 403 ||
-      status === 400 ||
-      status === 503 ||
+      status === 401 ||
       cleanMessage.includes('PERMISSION_DENIED') ||
       cleanMessage.includes('API_KEY_INVALID') ||
       cleanMessage.toLowerCase().includes('free tier is not available') ||
       cleanMessage.toLowerCase().includes('billing');
 
     if (isKeyOrBillingError) {
-      console.warn(`Gemini API unavailable (${status}): ${cleanMessage}`);
+      console.warn(`Gemini API key/billing unavailable (${status}): ${cleanMessage}`);
       return res.status(status).json({
-        error: `${cleanMessage} Please check your Gemini API key or billing settings in Settings > Secrets.`,
+        error: `${cleanMessage} Please check your Gemini API key settings in Settings > Secrets.`,
         requiresBillingOrKey: true,
       });
     }
@@ -1148,6 +1211,11 @@ function injectShareMetaTags(html: string, req: express.Request): string {
   }
 }
 
+// Return structured JSON 404 for unknown /api/* routes instead of HTML fallback
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Requested API endpoint was not found.' });
+});
+
 // Vite middleware for development & static serving for production
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
@@ -1174,11 +1242,28 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath, { index: false }));
+    app.use(
+      express.static(distPath, {
+        index: false,
+        maxAge: '1y',
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('index.html') || filePath.endsWith('store-config.json')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else {
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+          }
+        },
+      })
+    );
     app.get('*', (req, res) => {
       try {
         const html = fs.readFileSync(path.join(distPath, 'index.html'), 'utf8');
-        res.status(200).set({ 'Content-Type': 'text/html' }).send(injectShareMetaTags(html, req));
+        res
+          .status(200)
+          .set({ 'Content-Type': 'text/html', 'Cache-Control': 'no-cache' })
+          .send(injectShareMetaTags(html, req));
       } catch {
         res.sendFile(path.join(distPath, 'index.html'));
       }

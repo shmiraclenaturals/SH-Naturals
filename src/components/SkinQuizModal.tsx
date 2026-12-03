@@ -62,20 +62,20 @@ export const SkinQuizModal: React.FC<SkinQuizModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-[#F0D6C4] relative text-[#231109]"
+        className="bg-[#FFF3E6] rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-[#E6B894] relative text-[#231109]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#FFF1E6] hover:bg-[#F0D6C4] text-[#231109] flex items-center justify-center transition-all cursor-pointer"
+          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#FDE4C8] hover:bg-[#E6B894] text-[#231109] flex items-center justify-center transition-all cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0D6C4]">
-          <div className="w-12 h-12 rounded-2xl bg-brand-soft border border-brand-soft flex items-center justify-center text-brand">
+        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#E6B894]">
+          <div className="w-12 h-12 rounded-2xl bg-[#FDE4C8] border border-[#E6B894] flex items-center justify-center text-brand">
             <Sparkles className="w-6 h-6" />
           </div>
           <div>
@@ -112,7 +112,7 @@ export const SkinQuizModal: React.FC<SkinQuizModalProps> = ({
                   className={`p-3.5 rounded-2xl border text-left transition-all hover:border-brand hover:bg-brand-soft cursor-pointer ${
                     selectedSkinType === item.id
                       ? 'border-brand bg-brand-soft text-[#231109] font-bold'
-                      : 'border-[#F0D6C4] bg-[#FFF9F5] text-[#231109]'
+                      : 'border-[#E6B894] bg-[#FDE4C8]/80 text-[#231109]'
                   }`}
                 >
                   <div className="text-sm font-bold">{isUrdu ? item.titleUrdu : item.titleEn}</div>
@@ -151,7 +151,7 @@ export const SkinQuizModal: React.FC<SkinQuizModalProps> = ({
                     setSelectedGoal(item.id);
                     setStep(3);
                   }}
-                  className="p-3.5 rounded-2xl border border-[#F0D6C4] bg-[#FFF9F5] hover:border-brand hover:bg-brand-soft text-left transition-all cursor-pointer"
+                  className="p-3.5 rounded-2xl border border-[#E6B894] bg-[#FDE4C8]/80 hover:border-brand hover:bg-brand-soft text-left transition-all cursor-pointer"
                 >
                   <div className="text-sm font-bold text-[#231109]">{isUrdu ? item.titleUrdu : item.titleEn}</div>
                 </button>
@@ -163,7 +163,7 @@ export const SkinQuizModal: React.FC<SkinQuizModalProps> = ({
         {/* Step 3: Results */}
         {step === 3 && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[#F0D6C4]">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E6B894]">
               <h4 className="text-base font-bold text-brand flex items-center gap-1.5">
                 <CheckCircle className="w-5 h-5 text-brand" />
                 <span>{isUrdu ? 'آپ کی جلد کے لیے بہترین تجویز کردہ صابن:' : 'Recommended Soaps For Your Skin:'}</span>
@@ -186,10 +186,10 @@ export const SkinQuizModal: React.FC<SkinQuizModalProps> = ({
                       onSelectSoap(soap);
                       onClose();
                     }}
-                    className="p-4 rounded-2xl border border-[#F0D6C4] bg-[#FFF9F5] hover:bg-brand-soft hover:border-brand cursor-pointer transition-all flex items-center justify-between gap-3 group"
+                    className="p-4 rounded-2xl border border-[#E6B894] bg-[#FDE4C8]/80 hover:bg-brand-soft hover:border-brand cursor-pointer transition-all flex items-center justify-between gap-3 group"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="text-3xl p-2 bg-white rounded-xl shadow-2xs border border-[#F0D6C4]">
+                      <span className="text-3xl p-2 bg-[#FFF3E6] rounded-xl shadow-2xs border border-[#E6B894]">
                         {soap.emoji}
                       </span>
                       <div>

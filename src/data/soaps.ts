@@ -652,3 +652,18 @@ export const SKIN_CONCERNS = [
   { id: 'oil_control', labelUrdu: 'اضافی تیل اور مسام', ids: [8, 16, 3, 20] },
   { id: 'sensitive', labelUrdu: 'حساس اور الرجی والی جلد', ids: [2, 13, 18, 19, 12] }
 ];
+
+export const ADMIN_CATEGORY_OPTIONS: StoreCategoryItem[] = [
+  { id: 'brightening', labelEnglish: 'Skin Brightening & Glow', labelUrdu: 'رنگ گورا اور نکھار (وائٹننگ)', icon: '✨' },
+  { id: 'acne', labelEnglish: 'Anti-Acne & Neem Care', labelUrdu: 'کیل مہاسے اور نیم کیئر', icon: '🍃' },
+  { id: 'moisture', labelEnglish: 'Deep Moisture & Winter Care', labelUrdu: 'خشکی اور گہری نمی', icon: '💧' },
+  { id: 'detox', labelEnglish: 'Charcoal & Pore Detox', labelUrdu: 'گہری صفائی اور تیل کنٹرول', icon: '🌑' },
+  { id: 'soothing', labelEnglish: 'Refreshing & Floral Soothing', labelUrdu: 'سکون اور ٹھنڈک', icon: '🌸' },
+  { id: 'soaps', labelEnglish: 'Herbal Soaps Department', labelUrdu: 'ہربل صابن (Soaps)', icon: '🧼' },
+  { id: 'shampoos', labelEnglish: 'Miracle Shampoos', labelUrdu: 'ہربل شیمپوز (Shampoos)', icon: '🧴' },
+  { id: 'oils', labelEnglish: 'Herbal Hair Oils', labelUrdu: 'ہیئر آئل اور تیل (Hair Oils)', icon: '🌿' },
+  { id: 'hair', labelEnglish: 'Hair Care Range', labelUrdu: 'ہیئر کیئر رینج', icon: '💆‍♀️' },
+  { id: 'skincare', labelEnglish: 'Skincare & Creams', labelUrdu: 'سکن کیئر اور کریم', icon: '✨' },
+  { id: 'spray', labelEnglish: 'Rose Water & Facial Sprays', labelUrdu: 'عرق گلاب سپرے', icon: '🌹' },
+];
+

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ShoppingBag,
   TrendingUp,
@@ -13,6 +13,9 @@ import {
   Mail,
   MessageCircle,
   Trash2,
+  CalendarDays,
+  ChevronRight,
+  RotateCcw,
 } from 'lucide-react';
 import {
   CustomerOrder,
@@ -31,6 +34,8 @@ interface AdminDashboardOrdersProps {
   showToast: (msg: string) => void;
 }
 
+type DatePreset = 'today' | 'yesterday' | 'week' | 'month' | 'custom' | 'all';
+
 const STATUS_BADGE_MAP: Record<OrderStatus, string> = {
   pending: 'bg-amber-50 text-amber-800 border-amber-200',
   confirmed: 'bg-sky-50 text-sky-800 border-sky-200',
@@ -39,6 +44,32 @@ const STATUS_BADGE_MAP: Record<OrderStatus, string> = {
   cancelled: 'bg-rose-50 text-rose-800 border-rose-200',
 };
 
+function formatDateKeyFromDate(dt: Date): string {
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const d = String(dt.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function shiftDateKey(baseKey: string, deltaDays: number): string {
+  const [y, m, d] = baseKey.split('-').map(Number);
+  const dt = new Date(y, (m || 1) - 1, d || 1);
+  dt.setDate(dt.getDate() + deltaDays);
+  return formatDateKeyFromDate(dt);
+}
+
+function formatReadableDateLabel(dateKey: string): string {
+  if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return dateKey;
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString('en-PK', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
   orders,
   canEdit,
@@ -46,82 +77,306 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
   onDeleteOrder,
   showToast,
 }) => {
+  const todayKey = getTodayDateKey();
+  const yesterdayKey = shiftDateKey(todayKey, -1);
+  const weekStartKey = shiftDateKey(todayKey, -6);
+  const monthStartKey = `${todayKey.slice(0, 7)}-01`;
+
+  const [datePreset, setDatePreset] = useState<DatePreset>('week');
+  const [fromDate, setFromDate] = useState<string>(weekStartKey);
+  const [toDate, setToDate] = useState<string>(todayKey);
+
   const [orderSearchQuery, setOrderSearchQuery] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | OrderStatus>('all');
-  const [orderDateFilter, setOrderDateFilter] = useState<'all' | 'today'>('all');
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
-  const todayKey = getTodayDateKey();
-  const todayOrders = orders.filter(
-    (o) => formatFirestoreDateKey(o.createdAt, o.dateKey) === todayKey
-  );
-  const todayActiveOrders = todayOrders.filter((o) => o.status !== 'cancelled');
-  const todaySalesTotal = todayActiveOrders.reduce(
-    (sum, o) => sum + (Number(o.totalAmountPkr) || 0),
-    0
-  );
-  const hasSalesToday = todayActiveOrders.length > 0 && todaySalesTotal > 0;
-
-  const allActiveOrders = orders.filter((o) => o.status !== 'cancelled');
-  const totalAllTimeRevenue = allActiveOrders.reduce(
-    (sum, o) => sum + (Number(o.totalAmountPkr) || 0),
-    0
-  );
-  const pendingOrdersCount = orders.filter((o) => o.status === 'pending').length;
-  const deliveredOrdersCount = orders.filter((o) => o.status === 'delivered').length;
-
-  const filteredOrders = orders.filter((o) => {
-    const orderDate = formatFirestoreDateKey(o.createdAt, o.dateKey);
-    if (orderDateFilter === 'today' && orderDate !== todayKey) return false;
-    if (orderStatusFilter !== 'all' && o.status !== orderStatusFilter) return false;
-    if (orderSearchQuery.trim()) {
-      const q = orderSearchQuery.toLowerCase().trim();
-      return (
-        o.orderNumber.toLowerCase().includes(q) ||
-        o.customerName.toLowerCase().includes(q) ||
-        o.customerPhone.toLowerCase().includes(q) ||
-        o.customerAddress.toLowerCase().includes(q) ||
-        (o.customerEmail || '').toLowerCase().includes(q)
-      );
+  const applyPreset = (preset: DatePreset) => {
+    setDatePreset(preset);
+    if (preset === 'today') {
+      setFromDate(todayKey);
+      setToDate(todayKey);
+    } else if (preset === 'yesterday') {
+      setFromDate(yesterdayKey);
+      setToDate(yesterdayKey);
+    } else if (preset === 'week') {
+      setFromDate(weekStartKey);
+      setToDate(todayKey);
+    } else if (preset === 'month') {
+      setFromDate(monthStartKey);
+      setToDate(todayKey);
     }
-    return true;
-  });
+  };
+
+  const handleFromDateChange = (nextFrom: string) => {
+    if (!nextFrom) return;
+    setDatePreset('custom');
+    setFromDate(nextFrom);
+    if (!toDate || toDate < nextFrom) {
+      setToDate(nextFrom);
+    }
+  };
+
+  const handleToDateChange = (nextTo: string) => {
+    if (!nextTo) return;
+    setDatePreset('custom');
+    setToDate(nextTo);
+    if (!fromDate || fromDate > nextTo) {
+      setFromDate(nextTo);
+    }
+  };
+
+  const handlePickSingleDay = (dayKey: string) => {
+    if (!dayKey) return;
+    if (dayKey === todayKey) {
+      setDatePreset('today');
+    } else if (dayKey === yesterdayKey) {
+      setDatePreset('yesterday');
+    } else {
+      setDatePreset('custom');
+    }
+    setFromDate(dayKey);
+    setToDate(dayKey);
+  };
+
+  const resolvedStart = fromDate <= toDate ? fromDate : toDate;
+  const resolvedEnd = fromDate <= toDate ? toDate : fromDate;
+  const isSingleDayView = datePreset !== 'all' && resolvedStart === resolvedEnd;
+
+  const periodOrders = useMemo(() => {
+    if (datePreset === 'all') return orders;
+    return orders.filter((o) => {
+      const orderDate = formatFirestoreDateKey(o.createdAt || o.createdAtMs, o.dateKey);
+      return orderDate >= resolvedStart && orderDate <= resolvedEnd;
+    });
+  }, [orders, datePreset, resolvedStart, resolvedEnd]);
+
+  const periodActiveOrders = useMemo(
+    () => periodOrders.filter((o) => o.status !== 'cancelled'),
+    [periodOrders]
+  );
+
+  const periodSalesTotal = useMemo(
+    () => periodActiveOrders.reduce((sum, o) => sum + (Number(o.totalAmountPkr) || 0), 0),
+    [periodActiveOrders]
+  );
+
+  const periodPendingCount = useMemo(
+    () => periodOrders.filter((o) => o.status === 'pending').length,
+    [periodOrders]
+  );
+
+  const periodDeliveredCount = useMemo(
+    () => periodOrders.filter((o) => o.status === 'delivered').length,
+    [periodOrders]
+  );
+
+  const allActiveOrders = useMemo(
+    () => orders.filter((o) => o.status !== 'cancelled'),
+    [orders]
+  );
+
+  const totalAllTimeRevenue = useMemo(
+    () => allActiveOrders.reduce((sum, o) => sum + (Number(o.totalAmountPkr) || 0), 0),
+    [allActiveOrders]
+  );
+
+  const dailyBreakdown = useMemo(() => {
+    const map = new Map<string, { dateKey: string; count: number; cancelledCount: number; revenue: number }>();
+    for (const o of periodOrders) {
+      const key = formatFirestoreDateKey(o.createdAt || o.createdAtMs, o.dateKey);
+      const curr = map.get(key) || { dateKey: key, count: 0, cancelledCount: 0, revenue: 0 };
+      if (o.status === 'cancelled') {
+        curr.cancelledCount += 1;
+      } else {
+        curr.count += 1;
+        curr.revenue += Number(o.totalAmountPkr) || 0;
+      }
+      map.set(key, curr);
+    }
+    return Array.from(map.values()).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+  }, [periodOrders]);
+
+  const periodLabelUrdu = useMemo(() => {
+    if (datePreset === 'today' || (isSingleDayView && resolvedStart === todayKey)) {
+      return `آج (${todayKey})`;
+    }
+    if (datePreset === 'yesterday' || (isSingleDayView && resolvedStart === yesterdayKey)) {
+      return `کل (${yesterdayKey})`;
+    }
+    if (datePreset === 'week') {
+      return `گزشتہ 7 دن (${resolvedStart} تا ${resolvedEnd})`;
+    }
+    if (datePreset === 'month') {
+      return `اس مہینے (${resolvedStart} تا ${resolvedEnd})`;
+    }
+    if (datePreset === 'all') {
+      return 'مکمل تاریخ (All Time)';
+    }
+    if (isSingleDayView) {
+      return `${resolvedStart}`;
+    }
+    return `${resolvedStart} تا ${resolvedEnd}`;
+  }, [datePreset, isSingleDayView, resolvedStart, resolvedEnd, todayKey, yesterdayKey]);
+
+  const periodBadgeEn = useMemo(() => {
+    if (datePreset === 'all') return 'All Dates';
+    if (isSingleDayView) return formatReadableDateLabel(resolvedStart);
+    return `${resolvedStart} → ${resolvedEnd}`;
+  }, [datePreset, isSingleDayView, resolvedStart, resolvedEnd]);
+
+  const filteredOrders = useMemo(() => {
+    return periodOrders.filter((o) => {
+      if (orderStatusFilter !== 'all' && o.status !== orderStatusFilter) return false;
+      if (orderSearchQuery.trim()) {
+        const q = orderSearchQuery.toLowerCase().trim();
+        return (
+          o.orderNumber.toLowerCase().includes(q) ||
+          o.customerName.toLowerCase().includes(q) ||
+          o.customerPhone.toLowerCase().includes(q) ||
+          o.customerAddress.toLowerCase().includes(q) ||
+          (o.customerEmail || '').toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [periodOrders, orderStatusFilter, orderSearchQuery]);
 
   return (
     <div className="space-y-6">
-      {/* Daily Sales Hero Strip */}
+      {/* Interactive Calendar & Date Range Selector Bar */}
+      <div className="bg-white rounded-xl border border-[#F0D6C4] p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-lg bg-[#FFF1E6] border border-[#F0D6C4] text-[#C2410C] flex items-center justify-center shrink-0">
+              <CalendarDays className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="font-display text-sm sm:text-base font-bold text-[#231109]">
+                تاریخ اور کیلنڈر سیلز فلٹر (Sales Calendar & Date Range)
+              </h3>
+              <p className="text-xs text-[#7D5A4A]">
+                آج، کل، پورا ہفتہ یا کیلنڈر سے اپنی مرضی کی کسی بھی تاریخ کی سیل چیک کریں
+              </p>
+            </div>
+          </div>
+
+          {/* Quick Presets */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { id: 'today' as const, label: 'آج (Today)' },
+              { id: 'yesterday' as const, label: 'کل (Yesterday)' },
+              { id: 'week' as const, label: 'اس ہفتے (7 Days)' },
+              { id: 'month' as const, label: 'اس مہینے (Month)' },
+              { id: 'all' as const, label: 'مکمل تاریخ (All)' },
+            ].map((preset) => {
+              const active = datePreset === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyPreset(preset.id)}
+                  className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[#2A1208] text-white border-[#2A1208]'
+                      : 'bg-[#FFF9F5] hover:bg-[#FFF1E6] text-[#5C3D2E] border-[#F0D6C4]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Custom Calendar Pickers: From Date, To Date & Single Day Jump */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#F5E2D4]">
+          <div className="space-y-1">
+            <label className="block text-[11px] font-bold text-[#5C3D2E]">
+              شروع کی تاریخ (From Date)
+            </label>
+            <input
+              type="date"
+              value={datePreset === 'all' ? '' : resolvedStart}
+              max={todayKey}
+              onChange={(e) => handleFromDateChange(e.target.value)}
+              className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-xs font-mono font-semibold text-[#231109] focus:outline-none focus:border-[#EA580C] tabular-nums"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="block text-[11px] font-bold text-[#5C3D2E]">
+              آخری تاریخ (To Date)
+            </label>
+            <input
+              type="date"
+              value={datePreset === 'all' ? '' : resolvedEnd}
+              max={todayKey}
+              onChange={(e) => handleToDateChange(e.target.value)}
+              className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-xs font-mono font-semibold text-[#231109] focus:outline-none focus:border-[#EA580C] tabular-nums"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="block text-[11px] font-bold text-[#5C3D2E]">
+              کسی ایک دن کی سیل دیکھیں (Single Day)
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="date"
+                value={isSingleDayView ? resolvedStart : ''}
+                max={todayKey}
+                onChange={(e) => handlePickSingleDay(e.target.value)}
+                className="flex-1 min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-xs font-mono font-semibold text-[#231109] focus:outline-none focus:border-[#EA580C] tabular-nums"
+              />
+              {datePreset !== 'week' && (
+                <button
+                  type="button"
+                  onClick={() => applyPreset('week')}
+                  title="Reset to Last 7 Days"
+                  className="min-h-[42px] px-3 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] hover:bg-[#FFF1E6] text-[#5C3D2E] hover:text-[#231109] text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Selected Period Sales Hero Strip */}
       <div className="bg-[#2A1208] bg-obsidian-glow text-white rounded-xl p-5 sm:p-6 border border-[#4A2312] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 text-orange-300 font-mono tabular-nums">
               <Calendar className="w-3.5 h-3.5" />
-              <span>{todayKey}</span>
+              <span>{periodBadgeEn}</span>
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 text-orange-100 font-medium">
               <ShieldCheck className="w-3.5 h-3.5 text-orange-300" />
-              <span>Live Store Sync</span>
+              <span>{periodLabelUrdu}</span>
             </span>
           </div>
 
           <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight">
-            {hasSalesToday
-              ? `آج کی سیل: Rs. ${todaySalesTotal.toLocaleString()} (${todayActiveOrders.length} آرڈرز)`
-              : 'آج ابھی تک کوئی نیا آرڈر درج نہیں ہوا'}
+            {periodActiveOrders.length > 0
+              ? `${periodLabelUrdu} کی سیل: Rs. ${periodSalesTotal.toLocaleString()} (${periodActiveOrders.length} آرڈرز)`
+              : `${periodLabelUrdu} میں کوئی فعال آرڈر نہیں ملا`}
           </h2>
           <p className="text-xs sm:text-sm text-orange-100/80">
-            {hasSalesToday
-              ? 'آج موصول ہونے والے تمام آرڈرز اور کسٹمرز کی مکمل تفصیلات نیچے موجود ہیں۔'
-              : 'جیسے ہی کوئی کسٹمر آرڈر پلیس کرے گا، فوراً اسٹیٹس اور رقم کے ساتھ یہاں ظاہر ہو جائے گا۔'}
+            {periodActiveOrders.length > 0
+              ? 'اوپر کیلنڈر سے آپ کسی بھی تاریخ، کل، یا ہفتے کی سیل اور آرڈرز کی مکمل تفصیل دیکھ سکتے ہیں۔'
+              : 'اس منتخب تاریخ یا مدت میں کوئی آرڈر درج نہیں ہوا — اوپر سے دوسری تاریخ یا "مکمل تاریخ" منتخب کریں۔'}
           </p>
         </div>
 
         <div className="px-5 py-3.5 rounded-xl bg-white/5 border border-white/10 shrink-0 text-left md:text-right">
           <span className="text-[11px] font-mono uppercase tracking-wider text-orange-200/75 block">
-            Today&apos;s Revenue
+            {datePreset === 'all' ? 'Total Revenue' : 'Selected Period Sales'}
           </span>
           <span className="font-display text-2xl sm:text-3xl font-bold text-orange-300 tabular-nums">
-            Rs. {todaySalesTotal.toLocaleString()}
+            Rs. {periodSalesTotal.toLocaleString()}
           </span>
         </div>
       </div>
@@ -130,27 +385,27 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-xl p-4 sm:p-5 border border-[#F0D6C4] space-y-1.5">
           <div className="flex items-center justify-between text-xs text-[#7D5A4A] font-medium">
-            <span>آج کی سیل (Today)</span>
+            <span>منتخب مدت کی سیل (Period)</span>
             <TrendingUp className="w-4 h-4 text-[#EA580C]" />
           </div>
           <p className="font-display text-xl sm:text-2xl font-bold text-[#231109] tabular-nums">
-            Rs. {todaySalesTotal.toLocaleString()}
+            Rs. {periodSalesTotal.toLocaleString()}
           </p>
           <p className="text-[11px] font-mono text-[#7D5A4A] tabular-nums">
-            {todayActiveOrders.length} active today
+            {periodActiveOrders.length} active orders
           </p>
         </div>
 
         <div className="bg-white rounded-xl p-4 sm:p-5 border border-[#F0D6C4] space-y-1.5">
           <div className="flex items-center justify-between text-xs text-[#7D5A4A] font-medium">
-            <span>کل آرڈرز (Orders)</span>
+            <span>منتخب مدت کے آرڈرز</span>
             <ShoppingBag className="w-4 h-4 text-[#231109]" />
           </div>
           <p className="font-display text-xl sm:text-2xl font-bold text-[#231109] tabular-nums">
-            {orders.length}
+            {periodOrders.length}
           </p>
           <p className="text-[11px] font-mono text-amber-700 tabular-nums">
-            {pendingOrdersCount} pending review
+            {periodPendingCount} pending review
           </p>
         </div>
 
@@ -160,31 +415,86 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
             <Truck className="w-4 h-4 text-emerald-600" />
           </div>
           <p className="font-display text-xl sm:text-2xl font-bold text-[#231109] tabular-nums">
-            {deliveredOrdersCount}
+            {periodDeliveredCount}
           </p>
-          <p className="text-[11px] font-mono text-[#7D5A4A]">Completed orders</p>
+          <p className="text-[11px] font-mono text-[#7D5A4A]">In selected dates</p>
         </div>
 
         <div className="bg-white rounded-xl p-4 sm:p-5 border border-[#F0D6C4] space-y-1.5">
           <div className="flex items-center justify-between text-xs text-[#7D5A4A] font-medium">
-            <span>مجموعی سیل (Total)</span>
+            <span>مجموعی سیل (All Time)</span>
             <BarChart3 className="w-4 h-4 text-[#EA580C]" />
           </div>
           <p className="font-display text-xl sm:text-2xl font-bold text-[#C2410C] tabular-nums">
             Rs. {totalAllTimeRevenue.toLocaleString()}
           </p>
           <p className="text-[11px] font-mono text-[#7D5A4A] tabular-nums">
-            {allActiveOrders.length} non-cancelled
+            {allActiveOrders.length} total non-cancelled
           </p>
         </div>
       </div>
+
+      {/* Day-by-Day Sales Breakdown (shown when inspecting multi-day ranges or All Time) */}
+      {!isSingleDayView && dailyBreakdown.length > 0 && (
+        <div className="bg-white rounded-xl border border-[#F0D6C4] p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F5E2D4] pb-3">
+            <div>
+              <h3 className="font-display text-sm sm:text-base font-bold text-[#231109]">
+                دن کے حساب سے سیلز ریکارڈ (Day-by-Day Breakdown)
+              </h3>
+              <p className="text-xs text-[#7D5A4A]">
+                کسی بھی دن پر کلک کر کے صرف اس دن کی مکمل سیل اور آرڈرز الگ دیکھیں
+              </p>
+            </div>
+            <span className="text-xs font-mono text-[#7D5A4A] tabular-nums">
+              {dailyBreakdown.length} active days
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {dailyBreakdown.map((day) => {
+              const isTodayRow = day.dateKey === todayKey;
+              const isYesterdayRow = day.dateKey === yesterdayKey;
+              return (
+                <button
+                  key={day.dateKey}
+                  type="button"
+                  onClick={() => handlePickSingleDay(day.dateKey)}
+                  className="text-left p-3.5 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] hover:bg-[#FFF1E6] hover:border-[#EA580C] transition-colors cursor-pointer flex items-center justify-between gap-2 group"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono text-xs font-bold text-[#231109] tabular-nums">
+                        {day.dateKey}
+                      </span>
+                      {isTodayRow && (
+                        <span className="text-[10px] font-bold text-[#C2410C]">· Today</span>
+                      )}
+                      {isYesterdayRow && (
+                        <span className="text-[10px] font-bold text-[#7D5A4A]">· Yesterday</span>
+                      )}
+                    </div>
+                    <p className="text-sm font-display font-bold text-[#C2410C] tabular-nums mt-0.5">
+                      Rs. {day.revenue.toLocaleString()}
+                    </p>
+                    <p className="text-[11px] font-mono text-[#7D5A4A] tabular-nums">
+                      {day.count} active{day.cancelledCount > 0 ? ` · ${day.cancelledCount} cancelled` : ''}
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#9A7563] group-hover:text-[#C2410C] shrink-0" />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Orders Toolbar + Feed */}
       <div className="bg-white rounded-xl border border-[#F0D6C4] p-4 sm:p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#F5E2D4] pb-4">
           <div>
             <h3 className="font-display text-base sm:text-lg font-bold text-[#231109]">
-              کسٹمرز کے آرڈرز (Customer Orders)
+              منتخب مدت کے آرڈرز (Filtered Customer Orders · {filteredOrders.length})
             </h3>
             <p className="text-xs text-[#7D5A4A] mt-0.5">
               ہر آرڈر کا نمبر، کسٹمر تفصیلات، واٹس ایپ رابطہ اور اسٹیٹس کنٹرول
@@ -201,27 +511,6 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
                 placeholder="Search order #, name, phone..."
                 className="w-full sm:w-56 min-h-[42px] pl-9 pr-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-xs text-[#231109] focus:outline-none focus:border-[#EA580C]"
               />
-            </div>
-
-            <div className="flex items-center bg-[#FFF9F5] border border-[#F0D6C4] rounded-xl p-1 text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => setOrderDateFilter('all')}
-                className={`min-h-[34px] px-3 rounded-lg cursor-pointer transition-colors ${
-                  orderDateFilter === 'all' ? 'bg-[#2A1208] text-white' : 'text-[#5C3D2E] hover:text-[#231109]'
-                }`}
-              >
-                All ({orders.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setOrderDateFilter('today')}
-                className={`min-h-[34px] px-3 rounded-lg cursor-pointer transition-colors ${
-                  orderDateFilter === 'today' ? 'bg-[#2A1208] text-white' : 'text-[#5C3D2E] hover:text-[#231109]'
-                }`}
-              >
-                Today ({todayOrders.length})
-              </button>
             </div>
 
             <select
@@ -246,10 +535,12 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
             <h4 className="font-display text-sm font-bold text-[#231109]">
               {orders.length === 0
                 ? 'ابھی تک کوئی آرڈر موصول نہیں ہوا'
-                : 'اس فلٹر کے مطابق کوئی آرڈر نہیں ملا'}
+                : 'منتخب تاریخ یا فلٹر کے مطابق کوئی آرڈر نہیں ملا'}
             </h4>
             <p className="text-xs text-[#7D5A4A] max-w-md mx-auto">
-              جب کسٹمر چیک آؤٹ کرے گا تو آرڈر کی مکمل تفصیل، پتہ اور پروڈکٹس کی تصاویر یہاں نظر آئیں گی۔
+              {orders.length === 0
+                ? 'جب کسٹمر چیک آؤٹ کرے گا تو آرڈر کی مکمل تفصیل، پتہ اور پروڈکٹس کی تصاویر یہاں نظر آئیں گی۔'
+                : 'اوپر کیلنڈر سے دوسری تاریخ منتخب کریں یا "مکمل تاریخ (All)" پر کلک کریں۔'}
             </p>
           </div>
         ) : (
