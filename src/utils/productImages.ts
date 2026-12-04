@@ -1,5 +1,5 @@
 import type React from 'react';
-import { STUDIO_VISUALS } from './studioVisuals';
+import { STUDIO_VISUALS, STUDIO_VISUALS_SM, STUDIO_SRCSET_MAP, STUDIO_SM_BY_LG } from './studioVisuals';
 
 export interface ProductImagePreset {
   id: string;
@@ -350,4 +350,16 @@ export function handleProductImageError(
     return;
   }
   e.currentTarget.src = LOCKED_PRODUCT_SVG_FALLBACK;
+}
+
+export { STUDIO_VISUALS_SM };
+
+export function getResponsiveSrcSet(imageUrl?: string): string | undefined {
+  if (!imageUrl) return undefined;
+  return STUDIO_SRCSET_MAP[imageUrl];
+}
+
+export function getSmallStudioImageUrl(imageUrl?: string): string | undefined {
+  if (!imageUrl) return undefined;
+  return STUDIO_SM_BY_LG[imageUrl];
 }

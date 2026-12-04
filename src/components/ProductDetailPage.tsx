@@ -261,7 +261,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
         {/* 1. CLEAN BREADCRUMB BAR */}
         <div className="bg-[#FFF3E6] rounded-2xl border border-[#E6B894] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-[#7D5A4A] min-w-0">
+          <div className="flex items-center gap-2 text-xs text-[#5C3D2E] min-w-0">
             <button
               type="button"
               onClick={onBackToHome}
@@ -302,13 +302,17 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-4">
             <div className="bg-[#FFF3E6] rounded-2xl sm:rounded-3xl border border-[#E6B894] overflow-hidden shadow-[0_6px_24px_-12px_rgba(154,52,18,0.16)]">
               {galleryTab === 'photo' ? (
-                <div className="relative aspect-[4/3] sm:aspect-square lg:aspect-[4/3] w-full bg-[#FDE4C8] overflow-hidden">
+                <div className="relative h-60 sm:h-72 lg:h-[340px] w-full bg-[#FFF9F2] p-3 sm:p-5 flex items-center justify-center overflow-hidden">
                   <img
                     src={displayImage}
-                    alt={soap.nameEnglish}
+                    alt={
+                      isUrdu
+                        ? soap.imageAltUr || soap.nameUrdu || soap.nameEnglish
+                        : soap.imageAltEn || soap.nameEnglish
+                    }
                     referrerPolicy="no-referrer"
                     onError={(e) => handleProductImageError(e, soap.category, soap.slug || soap.id)}
-                    className="w-full h-full object-cover"
+                    className="max-w-full max-h-full w-auto h-auto object-contain rounded-xl"
                   />
                   {discountPercent > 0 && (
                     <span className="absolute top-3 left-3 font-mono text-xs font-bold uppercase bg-[#2A1208]/92 text-orange-300 px-2.5 py-1 rounded-lg border border-amber-300/35">
@@ -430,7 +434,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#231109] leading-tight text-balance">
                 {isUrdu ? soap.nameUrdu : soap.nameEnglish}
               </h1>
-              <p className="text-sm sm:text-base text-[#7D5A4A] font-urdu font-semibold">
+              <p className="text-sm sm:text-base text-[#5C3D2E] font-urdu font-semibold">
                 {isUrdu ? soap.nameEnglish : soap.nameUrdu}
               </p>
 
@@ -455,7 +459,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   <span className="text-xs sm:text-sm font-extrabold text-[#231109] group-hover:text-brand transition-colors">
                     {ratingValue.toFixed(1)}
                   </span>
-                  <span className="text-xs text-[#7D5A4A] group-hover:text-[#231109] underline decoration-[#E6C4AE]">
+                  <span className="text-xs text-[#5C3D2E] group-hover:text-[#231109] underline decoration-[#E6C4AE]">
                     {totalReviewCount.toLocaleString()}+ {isUrdu ? 'تصدیق شدہ ریویوز' : 'verified reviews'}
                   </span>
                 </a>
@@ -497,7 +501,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 </div>
 
                 <div className="text-right shrink-0">
-                  <span className="text-[11px] font-semibold text-[#7D5A4A] block">
+                  <span className="text-[11px] font-semibold text-[#5C3D2E] block">
                     Subtotal ({quantity}x)
                   </span>
                   <span className="font-sans text-xl sm:text-2xl font-extrabold text-[#231109]">
@@ -640,7 +644,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     {isUrdu ? soap.shortBenefitUrdu : soap.shortBenefitEnglish}
                   </p>
                   <p>{isUrdu ? soap.fullBenefitUrdu : soap.fullBenefitEnglish}</p>
-                  <p className="text-xs text-[#7D5A4A] pt-1">
+                  <p className="text-xs text-[#5C3D2E] pt-1">
                     <strong className="text-[#231109]">{isUrdu ? 'موزوں جلد: ' : 'Recommended for: '}</strong>
                     {(isUrdu ? soap.skinTypesUrdu : soap.skinTypesEnglish).join(' · ')}
                   </p>
@@ -660,7 +664,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       </div>
                     ))}
                   </div>
-                  <p className="text-xs text-[#7D5A4A]">
+                  <p className="text-xs text-[#5C3D2E]">
                     Cold-pressed oils & native herbs with zero sulfates, parabens, or harsh bleaching chemicals.
                   </p>
                 </div>
@@ -806,7 +810,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       />
                     ))}
                   </div>
-                  <p className="text-xs font-semibold text-[#7D5A4A] mt-1.5">
+                  <p className="text-xs font-semibold text-[#5C3D2E] mt-1.5">
                     {totalReviewCount.toLocaleString()}+ {isUrdu ? 'تصدیق شدہ ریویوز' : 'total reviews'}
                   </p>
                 </div>
@@ -815,7 +819,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   <span className="text-xs font-bold text-brand block">
                     96% Positive
                   </span>
-                  <span className="text-xs text-[#7D5A4A] block">
+                  <span className="text-xs text-[#5C3D2E] block">
                     {isUrdu ? 'مصنوعات کے معیار سے مطمئن' : 'Recommend this formula'}
                   </span>
                 </div>
@@ -849,7 +853,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <span className={`font-mono text-[11px] w-20 text-right shrink-0 ${isActiveTier ? 'text-amber-300' : 'text-[#7D5A4A]'}`}>
+                      <span className={`font-mono text-[11px] w-20 text-right shrink-0 ${isActiveTier ? 'text-amber-300' : 'text-[#5C3D2E]'}`}>
                         {countForTier.toLocaleString()} ({pct}%)
                       </span>
                     </button>
@@ -869,7 +873,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   <h3 className="font-display text-base sm:text-lg font-bold text-[#231109]">
                     {isUrdu ? 'اپنا ریویو اور ریٹنگ شامل کریں' : 'Write Your Review'}
                   </h3>
-                  <p className="text-xs text-[#7D5A4A]">
+                  <p className="text-xs text-[#5C3D2E]">
                     {isUrdu
                       ? 'آپ کا ریویو فوراً پروڈکٹ پیج پر شامل ہو جائے گا'
                       : 'Your review updates the live verified rating immediately.'}
@@ -1036,7 +1040,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
               <div className="flex flex-wrap items-center gap-2.5">
                 <div className="relative flex-1 sm:w-64 min-w-[180px]">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E4735]" aria-hidden="true" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5C3D2E]" aria-hidden="true" />
                   <input
                     type="text"
                     value={reviewSearch}
@@ -1063,7 +1067,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-[#7D5A4A] tabular-nums">
+            <div className="flex items-center justify-between text-xs text-[#5C3D2E] tabular-nums">
               <span>
                 Showing <strong className="text-[#231109]">{visibleReviews.length}</strong> of{' '}
                 <strong className="text-[#231109]">{totalMatching.toLocaleString()}+</strong>{' '}
@@ -1090,7 +1094,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <p className="text-sm font-bold text-[#231109]">
                   {isUrdu ? 'اس تلاش سے کوئی ریویو نہیں ملا' : 'No reviews match that filter'}
                 </p>
-                <p className="text-xs text-[#7D5A4A]">
+                <p className="text-xs text-[#5C3D2E]">
                   {isUrdu ? 'دوسرا لفظ یا تمام اسٹارز منتخب کریں۔' : 'Try clearing the search query or selecting All Stars.'}
                 </p>
               </div>
@@ -1131,7 +1135,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                                   <CheckCircle2 className="w-3.5 h-3.5 text-brand shrink-0" />
                                 )}
                               </div>
-                              <div className="text-[11px] text-[#7D5A4A] truncate">
+                              <div className="text-[11px] text-[#5C3D2E] truncate">
                                 {rev.city ? `${rev.city} · ` : ''}
                                 {isLiveSubmitted ? (isUrdu ? 'تازہ شامل کردہ' : 'Just Submitted') : (isUrdu ? 'تصدیق شدہ خریدار' : 'Verified Buyer')}
                               </div>
@@ -1160,9 +1164,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                             </span>
                           </div>
                           {rev.title && (
-                            <h4 className="font-display text-sm font-bold text-[#231109] leading-snug">
+                            <h3 className="font-display text-sm font-bold text-[#231109] leading-snug">
                               {rev.title}
-                            </h4>
+                            </h3>
                           )}
                         </div>
 
@@ -1172,7 +1176,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       </div>
 
                       <div className="pt-2.5 border-t border-[#E6B894]/70 flex items-center justify-between gap-2 text-[11px]">
-                        <span className="text-[#7D5A4A] truncate">
+                        <span className="text-[#5C3D2E] truncate">
                           {rev.skinType || (isUrdu ? 'تمام اقسام' : 'All Skin & Hair Types')}
                         </span>
 

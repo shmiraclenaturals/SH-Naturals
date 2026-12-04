@@ -42,7 +42,7 @@ export const AdminVideosSection: React.FC<AdminVideosSectionProps> = ({
         <h2 className="font-display text-lg font-bold text-[#231109]">
           برینڈ اسٹوری ویڈیوز (Brand Story Videos · Parts 1–3)
         </h2>
-        <p className="text-xs text-[#7D5A4A] mt-0.5">
+        <p className="text-xs text-[#5C3D2E] mt-0.5">
           موبائل یا کمپیوٹر سے MP4 ویڈیو اپلوڈ کریں، یوٹیوب لنک پیسٹ کریں یا اردو وائس اوور اسکرپٹ ایڈٹ کریں
         </p>
       </div>
@@ -103,6 +103,7 @@ export const AdminVideosSection: React.FC<AdminVideosSectionProps> = ({
                         await onRemovePartVideo(script.part);
                         showToast(`پارٹ ${script.part} کی ویڈیو ہٹا دی گئی`);
                       }}
+                      aria-label={`Remove Part ${script.part} video`}
                       className="w-10 h-10 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center cursor-pointer"
                       title="Remove video"
                     >

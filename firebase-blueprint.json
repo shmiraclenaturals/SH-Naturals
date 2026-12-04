@@ -238,6 +238,101 @@
         }
       },
       "required": ["email", "role", "createdAt"]
+    },
+    "AiProductDraft": {
+      "title": "AiProductDraft",
+      "description": "AI-generated product listing draft stored separately from live storefront until explicitly approved and published by the store owner.",
+      "type": "object",
+      "properties": {
+        "draftId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "subcategory": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "approved", "rejected", "published"]
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "payload": {
+          "type": "object",
+          "description": "Structured bilingual product name, descriptions, SEO, tags, and separate image URLs."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["draftId", "createdByUid", "slug", "category", "status", "approved", "payload", "updatedAt"]
+    },
+    "AiApprovalLog": {
+      "title": "AiApprovalLog",
+      "description": "Immutable owner approval and emergency-stop activity audit record.",
+      "type": "object",
+      "properties": {
+        "logId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "actionRequested": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "targetName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["approved", "rejected", "cancelled", "stopped", "blocked"]
+        },
+        "completionStatus": {
+          "type": "string",
+          "enum": ["completed", "failed", "stopped", "pending", "blocked"]
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["logId", "actorUid", "actionRequested", "approvalStatus", "completionStatus", "createdAt"]
     }
   },
   "firestore": {
@@ -260,6 +355,14 @@
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminMember" },
       "description": "Authorized administrator registry verified against bootstrapped admin email."
+    },
+    "/aiDrafts/{draftId}": {
+      "schema": { "$ref": "#/entities/AiProductDraft" },
+      "description": "Owner-controlled AI product upload drafts. Strictly accessible only by verified administrators."
+    },
+    "/aiApprovalLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AiApprovalLog" },
+      "description": "Immutable owner approval and action audit logs. Writable only by verified administrators."
     }
   }
 }

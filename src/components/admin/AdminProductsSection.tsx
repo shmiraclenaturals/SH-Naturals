@@ -73,7 +73,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
             <h2 className="font-display text-lg font-bold text-[#231109]">
               تمام پروڈکٹس (Product Catalog · <span className="font-mono tabular-nums">{filteredProducts.length}/{unifiedProducts.length}</span>)
             </h2>
-            <p className="text-xs text-[#7D5A4A] mt-0.5">
+            <p className="text-xs text-[#5C3D2E] mt-0.5">
               کیٹیگری فلٹر کریں، اسٹاک تبدیل کریں، یا کارڈ پر براہِ راست قیمت اور تصویر اپڈیٹ کریں
             </p>
           </div>
@@ -92,12 +92,13 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
             </select>
 
             <div className="relative">
-              <Search className="w-4 h-4 text-[#9A7563] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#5C3D2E] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search products..."
+                aria-label="Search admin products"
                 className="min-h-[42px] pl-9 pr-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-xs text-[#231109] w-48 sm:w-56 focus:outline-none focus:border-[#EA580C]"
               />
             </div>
@@ -164,7 +165,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
               Out of Stock ({outOfStockCount})
             </button>
           </div>
-          <span className="text-xs text-[#7D5A4A]">
+          <span className="text-xs text-[#5C3D2E]">
             فوری کنٹرول: کارڈ پر In Stock / Out of Stock یا تصویر اپلوڈ ایک کلک میں تبدیل کریں
           </span>
         </div>
@@ -175,7 +176,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
         <div className="bg-white rounded-xl border border-dashed border-[#E6C4AE] p-12 text-center space-y-2">
           <Package className="w-10 h-10 text-[#C2410C]/40 mx-auto" />
           <h3 className="font-display text-sm font-bold text-[#231109]">کوئی پروڈکٹ نہیں ملا</h3>
-          <p className="text-xs text-[#7D5A4A]">تلاش یا فلٹر تبدیل کر کے دوبارہ کوشش کریں۔</p>
+          <p className="text-xs text-[#5C3D2E]">تلاش یا فلٹر تبدیل کر کے دوبارہ کوشش کریں۔</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -185,12 +186,12 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
               className="bg-white rounded-xl border border-[#F0D6C4] hover:border-[#E6C4AE] transition-colors flex flex-col overflow-hidden"
             >
               {/* Product Media */}
-              <div className="relative aspect-[16/10] bg-[#FFF9F5] border-b border-[#F0D6C4] overflow-hidden">
+              <div className="relative h-36 sm:h-40 w-full bg-[#FFF9F5] border-b border-[#F0D6C4] p-2.5 flex items-center justify-center overflow-hidden">
                 <img
                   src={getValidProductImageUrl(item.imageUrl, item.category, item.slug || item.originalId)}
                   alt={item.nameEnglish}
                   onError={(e) => handleProductImageError(e, item.category, item.slug || item.originalId)}
-                  className="w-full h-full object-cover"
+                  className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg"
                 />
 
                 <div className="absolute top-3 left-3">
@@ -256,7 +257,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
 
                   <div className="grid grid-cols-1 gap-2.5">
                     <div>
-                      <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">
+                      <label className="text-[11px] font-semibold text-[#5C3D2E] block mb-1">
                         English Name
                       </label>
                       <input
@@ -269,7 +270,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">
+                      <label className="text-[11px] font-semibold text-[#5C3D2E] block mb-1">
                         اردو نام (Urdu Name)
                       </label>
                       <input
@@ -283,7 +284,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">
+                      <label className="text-[11px] font-semibold text-[#5C3D2E] block mb-1">
                         Category
                       </label>
                       <select
@@ -307,7 +308,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                   {/* Dual Pricing Row */}
                   <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4]">
                     <div>
-                      <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">
+                      <label className="text-[11px] font-semibold text-[#5C3D2E] block mb-1">
                         Regular (₨)
                       </label>
                       <input
@@ -352,7 +353,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
 
                   {/* Benefits Summary */}
                   <div>
-                    <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">
+                    <label className="text-[11px] font-semibold text-[#5C3D2E] block mb-1">
                       تفصیل / فوائد (Urdu)
                     </label>
                     <textarea
@@ -402,7 +403,8 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(item.id)}
-                          className="w-10 h-10 rounded-lg border border-[#F0D6C4] hover:border-rose-200 hover:bg-rose-50 text-[#7D5A4A] hover:text-rose-600 flex items-center justify-center cursor-pointer transition-colors"
+                          aria-label={`Delete ${item.nameEnglish}`}
+                          className="w-10 h-10 rounded-lg border border-[#F0D6C4] hover:border-rose-200 hover:bg-rose-50 text-[#5C3D2E] hover:text-rose-700 flex items-center justify-center cursor-pointer transition-colors"
                           title="Delete Product"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -411,7 +413,7 @@ export const AdminProductsSection: React.FC<AdminProductsSectionProps> = ({
                     )}
                   </div>
                 ) : (
-                  <div className="pt-2 border-t border-[#F5E2D4] text-[11px] font-medium text-[#9A7563] text-center">
+                  <div className="pt-2 border-t border-[#F5E2D4] text-[11px] font-medium text-[#5C3D2E] text-center">
                     Read-Only Viewer Mode
                   </div>
                 )}

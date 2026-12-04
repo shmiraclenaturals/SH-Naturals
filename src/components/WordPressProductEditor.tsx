@@ -277,8 +277,8 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F5E2D4] text-xs text-[#7D5A4A]">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#9A7563]">URL Slug:</span>
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F5E2D4] text-xs text-[#5C3D2E]">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#5C3D2E]">URL Slug:</span>
               <span className="font-mono text-[#5C3D2E] bg-[#FFF9F5] border border-[#F0D6C4] px-2.5 py-1 rounded-lg">
                 /product/
                 {isEditingSlug ? (
@@ -309,11 +309,11 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                 <h2 className="font-display text-sm font-bold text-[#231109]">
                   پروڈکٹ کی تفصیل اور فوائد (Descriptions & Botanical Benefits)
                 </h2>
-                <p className="text-xs text-[#7D5A4A] mt-0.5">
+                <p className="text-xs text-[#5C3D2E] mt-0.5">
                   کسٹمرز کو پروڈکٹ پیج پر واضح اردو اور انگلش تفصیل نظر آئے گی
                 </p>
               </div>
-              <span className="text-[11px] font-mono tabular-nums text-[#9A7563]">
+              <span className="text-[11px] font-mono tabular-nums text-[#5C3D2E]">
                 {(values.benefitUrdu + ' ' + values.benefitEnglish).trim().split(/\s+/).filter(Boolean).length} words
               </span>
             </div>
@@ -352,7 +352,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
               <h2 className="font-display text-sm font-bold text-[#231109]">
                 Pricing, Inventory & Specifications
               </h2>
-              <span className="text-[11px] font-mono text-[#7D5A4A]">PKR Store Currency</span>
+              <span className="text-[11px] font-mono text-[#5C3D2E]">PKR Store Currency</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 min-h-[260px]">
@@ -371,7 +371,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                           : 'text-[#5C3D2E] hover:bg-[#FFF1E6] hover:text-[#231109]'
                       }`}
                     >
-                      <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-orange-300' : 'text-[#9A7563]'}`} />
+                      <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-orange-300' : 'text-[#5C3D2E]'}`} />
                       <span>{tab.label}</span>
                     </button>
                   );
@@ -556,6 +556,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
                         <button
                           type="button"
                           onClick={() => setCustomFields(customFields.filter((f) => f.id !== cf.id))}
+                          aria-label={`Remove attribute ${cf.name}`}
                           className="sm:col-span-1 p-2 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer justify-self-end"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -676,12 +677,12 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
 
             {values.imageUrl ? (
               <div className="space-y-3">
-                <div className="aspect-[4/3] bg-[#FFF9F5] border border-[#F0D6C4] rounded-xl overflow-hidden flex items-center justify-center">
+                <div className="h-44 sm:h-48 w-full bg-[#FFF9F5] border border-[#F0D6C4] rounded-xl p-2.5 overflow-hidden flex items-center justify-center">
                   <img
                     src={getValidProductImageUrl(values.imageUrl, values.category)}
                     alt="Product preview"
                     onError={(e) => handleProductImageError(e, values.category)}
-                    className="w-full h-full object-cover"
+                    className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg"
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2">
@@ -701,7 +702,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
               </div>
             ) : (
               <label className="w-full h-44 border border-dashed border-[#E6C4AE] hover:border-[#EA580C] bg-[#FFF9F5] rounded-xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors p-4 text-center">
-                <ImageIcon className="w-8 h-8 text-[#9A7563]" />
+                <ImageIcon className="w-8 h-8 text-[#5C3D2E]" />
                 <span className="text-xs font-semibold text-[#231109]">
                   تصویر اپلوڈ کریں (Upload JPG / PNG)
                 </span>
@@ -710,7 +711,7 @@ export const WordPressProductEditor: React.FC<WordPressProductEditorProps> = ({
             )}
 
             <div>
-              <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">
+              <label className="text-[11px] font-semibold text-[#5C3D2E] block mb-1">
                 Direct Image URL
               </label>
               <input

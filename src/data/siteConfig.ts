@@ -334,7 +334,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     'صوفی نیچرل اور SH Miracle کا مقصد ہر گھر تک 100% خالص جڑی بوٹیوں اور کولڈ پریسڈ تیلوں سے تیار کردہ کیمیکل فری صابن، شیمپو اور ہیئر آئل پہنچانا ہے۔',
   footerAddress: 'Nationwide Delivery Across Pakistan (Cash on Delivery)',
   footerHours: 'Mon – Sun (24/7 Online Ordering)',
-  footerCopyright: '© 2025 e-SH Miracle Mart (Sufi Natural Organic Soaps). All rights reserved.',
+  footerCopyright: '© 2026 e-SH Miracle Mart (Sufi Natural Organic Soaps). All rights reserved.',
   tiktokUrl: '',
   instagramUrl: '',
   facebookUrl: '',

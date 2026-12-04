@@ -17,6 +17,9 @@ interface FooterProps {
   onOpenAdmin?: () => void;
   langMode?: 'ur' | 'en' | 'bi';
   onNavigateView?: (view: CurrentPageView) => void;
+  onNavigateCategory?: (category: string) => void;
+  totalProductsCount?: number;
+  soapsCount?: number;
   siteConfig?: SiteConfig;
 }
 
@@ -26,6 +29,9 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenAdmin,
   langMode = 'en',
   onNavigateView,
+  onNavigateCategory,
+  totalProductsCount = 28,
+  soapsCount = 20,
   siteConfig = DEFAULT_SITE_CONFIG,
 }) => {
   const whatsappLines = getStoreWhatsAppLines(shopPhone);
@@ -43,7 +49,7 @@ export const Footer: React.FC<FooterProps> = ({
       : LOCKED_BRAND_LOGO_IMAGE;
 
   return (
-    <footer className="bg-[#240F07] border-t border-[#5C2811] text-[#FDE6CE]">
+    <footer className="below-fold-section bg-[#240F07] border-t border-[#5C2811] text-[#FDE6CE]">
       {/* 1. WARM ESPRESSO & BURNT ORANGE CONSULTATION CTA BAND */}
       <div className="bg-obsidian-glow text-white py-8 sm:py-10 px-4 sm:px-6 lg:px-8 border-b border-[#5C2811]">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
@@ -99,6 +105,8 @@ export const Footer: React.FC<FooterProps> = ({
                   src={footerLogoUrl}
                   alt=""
                   aria-hidden="true"
+                  width={40}
+                  height={40}
                   loading="lazy"
                   decoding="async"
                   onError={(e) => {
@@ -201,12 +209,16 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    onNavigateView && onNavigateView('products');
+                    if (onNavigateCategory) {
+                      onNavigateCategory('all');
+                    } else if (onNavigateView) {
+                      onNavigateView('products');
+                    }
                     scrollToTop();
                   }}
                   className="hover:text-white transition-colors cursor-pointer py-1"
                 >
-                  {isUrdu ? 'تمام مصنوعات' : 'Full Catalog (28)'}
+                  {isUrdu ? `تمام مصنوعات (${totalProductsCount})` : `Full Catalog (${totalProductsCount})`}
                 </button>
               </li>
               <li>
@@ -246,19 +258,27 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    onNavigateView && onNavigateView('products');
+                    if (onNavigateCategory) {
+                      onNavigateCategory('soaps');
+                    } else if (onNavigateView) {
+                      onNavigateView('products');
+                    }
                     scrollToTop();
                   }}
                   className="hover:text-white transition-colors cursor-pointer py-1 text-left"
                 >
-                  {isUrdu ? 'ہربل صابن (20)' : 'Organic Soaps (20)'}
+                  {isUrdu ? `ہربل صابن (${soapsCount})` : `Organic Soaps (${soapsCount})`}
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => {
-                    onNavigateView && onNavigateView('products');
+                    if (onNavigateCategory) {
+                      onNavigateCategory('shampoos');
+                    } else if (onNavigateView) {
+                      onNavigateView('products');
+                    }
                     scrollToTop();
                   }}
                   className="hover:text-white transition-colors cursor-pointer py-1 text-left"
@@ -270,7 +290,11 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    onNavigateView && onNavigateView('products');
+                    if (onNavigateCategory) {
+                      onNavigateCategory('oils');
+                    } else if (onNavigateView) {
+                      onNavigateView('products');
+                    }
                     scrollToTop();
                   }}
                   className="hover:text-white transition-colors cursor-pointer py-1 text-left"
@@ -282,7 +306,11 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    onNavigateView && onNavigateView('products');
+                    if (onNavigateCategory) {
+                      onNavigateCategory('skincare');
+                    } else if (onNavigateView) {
+                      onNavigateView('products');
+                    }
                     scrollToTop();
                   }}
                   className="hover:text-white transition-colors cursor-pointer py-1 text-left"

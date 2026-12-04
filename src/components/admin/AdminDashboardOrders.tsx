@@ -16,6 +16,9 @@ import {
   CalendarDays,
   ChevronRight,
   RotateCcw,
+  Download,
+  Copy,
+  Check,
 } from 'lucide-react';
 import {
   CustomerOrder,
@@ -90,6 +93,7 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
   const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | OrderStatus>('all');
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
 
   const applyPreset = (preset: DatePreset) => {
     setDatePreset(preset);
@@ -225,6 +229,23 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
     return `${resolvedStart} → ${resolvedEnd}`;
   }, [datePreset, isSingleDayView, resolvedStart, resolvedEnd]);
 
+  const statusCounts = useMemo(() => {
+    const counts: Record<'all' | OrderStatus, number> = {
+      all: periodOrders.length,
+      pending: 0,
+      confirmed: 0,
+      dispatched: 0,
+      delivered: 0,
+      cancelled: 0,
+    };
+    for (const o of periodOrders) {
+      if (o.status in counts) {
+        counts[o.status] += 1;
+      }
+    }
+    return counts;
+  }, [periodOrders]);
+
   const filteredOrders = useMemo(() => {
     return periodOrders.filter((o) => {
       if (orderStatusFilter !== 'all' && o.status !== orderStatusFilter) return false;
@@ -242,6 +263,88 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
     });
   }, [periodOrders, orderStatusFilter, orderSearchQuery]);
 
+  const handleExportFilteredCsv = () => {
+    if (filteredOrders.length === 0) {
+      showToast('ایکسپورٹ کرنے کے لیے کوئی آرڈر موجود نہیں');
+      return;
+    }
+    const escapeCell = (val: unknown) => {
+      const str = String(val ?? '').replace(/\r?\n/g, ' ');
+      return `"${str.replace(/"/g, '""')}"`;
+    };
+    const header = [
+      'Order #',
+      'Date Key',
+      'Created At',
+      'Status',
+      'Payment Method',
+      'Customer Name',
+      'Phone',
+      'City',
+      'Address',
+      'Items',
+      'Total PKR',
+    ];
+    const rows = filteredOrders.map((o) => {
+      const itemSummary = (o.items || [])
+        .map((it) => `${it.quantity}x ${it.nameEnglish} (Rs.${it.pricePkr})`)
+        .join(' | ');
+      return [
+        escapeCell(o.orderNumber),
+        escapeCell(formatFirestoreDateKey(o.createdAt || o.createdAtMs, o.dateKey)),
+        escapeCell(formatFirestoreDateTime(o.createdAt, o.createdAtMs)),
+        escapeCell(o.status),
+        escapeCell(o.paymentMethod),
+        escapeCell(o.customerName),
+        escapeCell(o.customerPhone),
+        escapeCell(o.customerCity || ''),
+        escapeCell(o.customerAddress),
+        escapeCell(itemSummary),
+        escapeCell(Number(o.totalAmountPkr || 0)),
+      ].join(',');
+    });
+    const csvContent = '\uFEFF' + [header.map(escapeCell).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `sh-miracle-orders-${resolvedStart || 'all'}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`${filteredOrders.length} آرڈرز کی CSV فائل ڈاؤنلوڈ ہو گئی!`);
+  };
+
+  const handleCopyDispatchSlip = async (order: CustomerOrder) => {
+    const itemsText = (order.items || [])
+      .map((it) => `- ${it.quantity}x ${it.nameEnglish} (Rs. ${(it.quantity * it.pricePkr).toLocaleString()})`)
+      .join('\n');
+    const slip = [
+      `SH MIRACLE NATURALS — DISPATCH SLIP`,
+      `Order #: ${order.orderNumber} (${order.status.toUpperCase()})`,
+      `Customer: ${order.customerName}`,
+      `Phone: ${order.customerPhone}`,
+      `Address: ${order.customerCity ? `${order.customerCity} — ` : ''}${order.customerAddress}`,
+      order.specialInstructions ? `Note: ${order.specialInstructions}` : null,
+      `Items:\n${itemsText}`,
+      `${order.paymentMethod === 'COD' ? 'COD' : 'WhatsApp'} Total: Rs. ${Number(order.totalAmountPkr || 0).toLocaleString()}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    try {
+      await navigator.clipboard.writeText(slip);
+      setCopiedOrderId(order.id);
+      showToast(`آرڈر #${order.orderNumber} کی ڈسپیچ سلپ کاپی ہو گئی!`);
+      window.setTimeout(() => {
+        setCopiedOrderId((prev) => (prev === order.id ? null : prev));
+      }, 2000);
+    } catch {
+      showToast('سلپ کاپی نہیں ہو سکی — براہ کرم دستی طور پر کاپی کریں');
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Interactive Calendar & Date Range Selector Bar */}
@@ -255,7 +358,7 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
               <h3 className="font-display text-sm sm:text-base font-bold text-[#231109]">
                 تاریخ اور کیلنڈر سیلز فلٹر (Sales Calendar & Date Range)
               </h3>
-              <p className="text-xs text-[#7D5A4A]">
+              <p className="text-xs text-[#5C3D2E]">
                 آج، کل، پورا ہفتہ یا کیلنڈر سے اپنی مرضی کی کسی بھی تاریخ کی سیل چیک کریں
               </p>
             </div>
@@ -384,51 +487,51 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
       {/* 4-Column Flat Hairline KPI Summary Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-xl p-4 sm:p-5 border border-[#F0D6C4] space-y-1.5">
-          <div className="flex items-center justify-between text-xs text-[#7D5A4A] font-medium">
+          <div className="flex items-center justify-between text-xs text-[#5C3D2E] font-medium">
             <span>منتخب مدت کی سیل (Period)</span>
             <TrendingUp className="w-4 h-4 text-[#EA580C]" />
           </div>
           <p className="font-display text-xl sm:text-2xl font-bold text-[#231109] tabular-nums">
             Rs. {periodSalesTotal.toLocaleString()}
           </p>
-          <p className="text-[11px] font-mono text-[#7D5A4A] tabular-nums">
+          <p className="text-[11px] font-mono text-[#5C3D2E] tabular-nums">
             {periodActiveOrders.length} active orders
           </p>
         </div>
 
         <div className="bg-white rounded-xl p-4 sm:p-5 border border-[#F0D6C4] space-y-1.5">
-          <div className="flex items-center justify-between text-xs text-[#7D5A4A] font-medium">
+          <div className="flex items-center justify-between text-xs text-[#5C3D2E] font-medium">
             <span>منتخب مدت کے آرڈرز</span>
             <ShoppingBag className="w-4 h-4 text-[#231109]" />
           </div>
           <p className="font-display text-xl sm:text-2xl font-bold text-[#231109] tabular-nums">
             {periodOrders.length}
           </p>
-          <p className="text-[11px] font-mono text-amber-700 tabular-nums">
+          <p className="text-[11px] font-mono text-amber-800 tabular-nums">
             {periodPendingCount} pending review
           </p>
         </div>
 
         <div className="bg-white rounded-xl p-4 sm:p-5 border border-[#F0D6C4] space-y-1.5">
-          <div className="flex items-center justify-between text-xs text-[#7D5A4A] font-medium">
+          <div className="flex items-center justify-between text-xs text-[#5C3D2E] font-medium">
             <span>ڈیلیور شدہ (Delivered)</span>
-            <Truck className="w-4 h-4 text-emerald-600" />
+            <Truck className="w-4 h-4 text-emerald-700" />
           </div>
           <p className="font-display text-xl sm:text-2xl font-bold text-[#231109] tabular-nums">
             {periodDeliveredCount}
           </p>
-          <p className="text-[11px] font-mono text-[#7D5A4A]">In selected dates</p>
+          <p className="text-[11px] font-mono text-[#5C3D2E]">In selected dates</p>
         </div>
 
         <div className="bg-white rounded-xl p-4 sm:p-5 border border-[#F0D6C4] space-y-1.5">
-          <div className="flex items-center justify-between text-xs text-[#7D5A4A] font-medium">
+          <div className="flex items-center justify-between text-xs text-[#5C3D2E] font-medium">
             <span>مجموعی سیل (All Time)</span>
             <BarChart3 className="w-4 h-4 text-[#EA580C]" />
           </div>
           <p className="font-display text-xl sm:text-2xl font-bold text-[#C2410C] tabular-nums">
             Rs. {totalAllTimeRevenue.toLocaleString()}
           </p>
-          <p className="text-[11px] font-mono text-[#7D5A4A] tabular-nums">
+          <p className="text-[11px] font-mono text-[#5C3D2E] tabular-nums">
             {allActiveOrders.length} total non-cancelled
           </p>
         </div>
@@ -442,11 +545,11 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
               <h3 className="font-display text-sm sm:text-base font-bold text-[#231109]">
                 دن کے حساب سے سیلز ریکارڈ (Day-by-Day Breakdown)
               </h3>
-              <p className="text-xs text-[#7D5A4A]">
+              <p className="text-xs text-[#5C3D2E]">
                 کسی بھی دن پر کلک کر کے صرف اس دن کی مکمل سیل اور آرڈرز الگ دیکھیں
               </p>
             </div>
-            <span className="text-xs font-mono text-[#7D5A4A] tabular-nums">
+            <span className="text-xs font-mono text-[#5C3D2E] tabular-nums">
               {dailyBreakdown.length} active days
             </span>
           </div>
@@ -471,17 +574,17 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
                         <span className="text-[10px] font-bold text-[#C2410C]">· Today</span>
                       )}
                       {isYesterdayRow && (
-                        <span className="text-[10px] font-bold text-[#7D5A4A]">· Yesterday</span>
+                        <span className="text-[10px] font-bold text-[#5C3D2E]">· Yesterday</span>
                       )}
                     </div>
                     <p className="text-sm font-display font-bold text-[#C2410C] tabular-nums mt-0.5">
                       Rs. {day.revenue.toLocaleString()}
                     </p>
-                    <p className="text-[11px] font-mono text-[#7D5A4A] tabular-nums">
+                    <p className="text-[11px] font-mono text-[#5C3D2E] tabular-nums">
                       {day.count} active{day.cancelledCount > 0 ? ` · ${day.cancelledCount} cancelled` : ''}
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-[#9A7563] group-hover:text-[#C2410C] shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-[#5C3D2E] group-hover:text-[#C2410C] shrink-0" />
                 </button>
               );
             })}
@@ -489,42 +592,84 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
         </div>
       )}
 
-      {/* Orders Toolbar + Feed */}
+      {/* Orders Toolbar + Status Chips + Feed */}
       <div className="bg-white rounded-xl border border-[#F0D6C4] p-4 sm:p-6 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#F5E2D4] pb-4">
-          <div>
-            <h3 className="font-display text-base sm:text-lg font-bold text-[#231109]">
-              منتخب مدت کے آرڈرز (Filtered Customer Orders · {filteredOrders.length})
-            </h3>
-            <p className="text-xs text-[#7D5A4A] mt-0.5">
-              ہر آرڈر کا نمبر، کسٹمر تفصیلات، واٹس ایپ رابطہ اور اسٹیٹس کنٹرول
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative flex-1 sm:flex-initial">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A7563]" />
-              <input
-                type="text"
-                value={orderSearchQuery}
-                onChange={(e) => setOrderSearchQuery(e.target.value)}
-                placeholder="Search order #, name, phone..."
-                className="w-full sm:w-56 min-h-[42px] pl-9 pr-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-xs text-[#231109] focus:outline-none focus:border-[#EA580C]"
-              />
+        <div className="space-y-3 border-b border-[#F5E2D4] pb-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h3 className="font-display text-base sm:text-lg font-bold text-[#231109]">
+                منتخب مدت کے آرڈرز (Filtered Customer Orders · {filteredOrders.length})
+              </h3>
+              <p className="text-xs text-[#5C3D2E] mt-0.5">
+                ہر آرڈر کا نمبر، کسٹمر تفصیلات، واٹس ایپ رابطہ، ڈسپیچ سلپ اور اسٹیٹس کنٹرول
+              </p>
             </div>
 
-            <select
-              value={orderStatusFilter}
-              onChange={(e) => setOrderStatusFilter(e.target.value as 'all' | OrderStatus)}
-              className="min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-semibold text-[#231109] cursor-pointer focus:outline-none focus:border-[#EA580C]"
-            >
-              <option value="all">All Statuses</option>
-              <option value="pending">Pending</option>
-              <option value="confirmed">Confirmed</option>
-              <option value="dispatched">Dispatched</option>
-              <option value="delivered">Delivered</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative flex-1 sm:flex-initial min-w-[180px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5C3D2E]" aria-hidden="true" />
+                <input
+                  type="text"
+                  value={orderSearchQuery}
+                  onChange={(e) => setOrderSearchQuery(e.target.value)}
+                  placeholder="Search order #, name, phone..."
+                  aria-label="Search customer orders"
+                  className="w-full sm:w-56 min-h-[42px] pl-9 pr-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] focus:bg-white text-xs text-[#231109] focus:outline-none focus:border-[#EA580C]"
+                />
+              </div>
+
+              <select
+                value={orderStatusFilter}
+                onChange={(e) => setOrderStatusFilter(e.target.value as 'all' | OrderStatus)}
+                aria-label="Filter orders by status"
+                className="min-h-[42px] px-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-semibold text-[#231109] cursor-pointer focus:outline-none focus:border-[#EA580C]"
+              >
+                <option value="all">All Statuses ({statusCounts.all})</option>
+                <option value="pending">Pending ({statusCounts.pending})</option>
+                <option value="confirmed">Confirmed ({statusCounts.confirmed})</option>
+                <option value="dispatched">Dispatched ({statusCounts.dispatched})</option>
+                <option value="delivered">Delivered ({statusCounts.delivered})</option>
+                <option value="cancelled">Cancelled ({statusCounts.cancelled})</option>
+              </select>
+
+              <button
+                type="button"
+                onClick={handleExportFilteredCsv}
+                disabled={filteredOrders.length === 0}
+                className="min-h-[42px] px-3.5 py-2 rounded-xl bg-[#2A1208] hover:bg-[#C2410C] disabled:opacity-45 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 text-orange-300" aria-hidden="true" />
+                <span>Export CSV ({filteredOrders.length})</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Clickable Status Filter Chips with Period Counts */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+            {([
+              { id: 'all' as const, label: 'All' },
+              { id: 'pending' as const, label: 'Pending' },
+              { id: 'confirmed' as const, label: 'Confirmed' },
+              { id: 'dispatched' as const, label: 'Dispatched' },
+              { id: 'delivered' as const, label: 'Delivered' },
+              { id: 'cancelled' as const, label: 'Cancelled' },
+            ]).map((chip) => {
+              const active = orderStatusFilter === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => setOrderStatusFilter(chip.id)}
+                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold border whitespace-nowrap transition-colors cursor-pointer tabular-nums ${
+                    active
+                      ? 'bg-[#C2410C] text-white border-[#C2410C]'
+                      : 'bg-[#FFF9F5] hover:bg-[#FFF1E6] text-[#5C3D2E] border-[#F0D6C4]'
+                  }`}
+                >
+                  {chip.label} ({statusCounts[chip.id]})
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -537,7 +682,7 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
                 ? 'ابھی تک کوئی آرڈر موصول نہیں ہوا'
                 : 'منتخب تاریخ یا فلٹر کے مطابق کوئی آرڈر نہیں ملا'}
             </h4>
-            <p className="text-xs text-[#7D5A4A] max-w-md mx-auto">
+            <p className="text-xs text-[#5C3D2E] max-w-md mx-auto">
               {orders.length === 0
                 ? 'جب کسٹمر چیک آؤٹ کرے گا تو آرڈر کی مکمل تفصیل، پتہ اور پروڈکٹس کی تصاویر یہاں نظر آئیں گی۔'
                 : 'اوپر کیلنڈر سے دوسری تاریخ منتخب کریں یا "مکمل تاریخ (All)" پر کلک کریں۔'}
@@ -550,6 +695,7 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
               const waTarget = cleanWaPhone.startsWith('0')
                 ? '92' + cleanWaPhone.slice(1)
                 : cleanWaPhone;
+              const isCopied = copiedOrderId === order.id;
 
               return (
                 <div
@@ -562,7 +708,7 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
                       <span className="px-2.5 py-1 rounded-md bg-[#2A1208] text-orange-100 font-mono text-xs font-bold tabular-nums">
                         #{order.orderNumber}
                       </span>
-                      <span className="text-xs font-mono text-[#7D5A4A] tabular-nums">
+                      <span className="text-xs font-mono text-[#5C3D2E] tabular-nums">
                         {formatFirestoreDateTime(order.createdAt, order.createdAtMs)}
                       </span>
                       <span
@@ -572,7 +718,7 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
                       >
                         {order.status}
                       </span>
-                      <span className="text-xs font-medium text-[#7D5A4A]">
+                      <span className="text-xs font-medium text-[#5C3D2E]">
                         · {order.paymentMethod}
                       </span>
                     </div>
@@ -582,10 +728,34 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
                         Rs. {Number(order.totalAmountPkr || 0).toLocaleString()}
                       </span>
 
+                      <button
+                        type="button"
+                        onClick={() => handleCopyDispatchSlip(order)}
+                        aria-label={`Copy dispatch slip for order ${order.orderNumber}`}
+                        className={`min-h-[38px] px-2.5 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                          isCopied
+                            ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                            : 'bg-white border-[#F0D6C4] hover:border-[#EA580C] text-[#5C3D2E] hover:text-[#231109]'
+                        }`}
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5 text-[#C2410C]" aria-hidden="true" />
+                            <span>Copy Slip</span>
+                          </>
+                        )}
+                      </button>
+
                       {canEdit && onUpdateOrderStatus && (
                         <select
                           value={order.status}
                           disabled={updatingOrderId === order.id}
+                          aria-label={`Update status for order ${order.orderNumber}`}
                           onChange={async (e) => {
                             const nextStatus = e.target.value as OrderStatus;
                             setUpdatingOrderId(order.id);
@@ -632,7 +802,8 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(order.id)}
-                            className="w-9 h-9 rounded-lg border border-[#F0D6C4] hover:border-rose-200 hover:bg-rose-50 text-[#7D5A4A] hover:text-rose-600 flex items-center justify-center cursor-pointer transition-colors"
+                            aria-label={`Delete order ${order.orderNumber}`}
+                            className="w-9 h-9 rounded-lg border border-[#F0D6C4] hover:border-rose-200 hover:bg-rose-50 text-[#5C3D2E] hover:text-rose-700 flex items-center justify-center cursor-pointer transition-colors"
                             title="Delete Order"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -646,14 +817,14 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
                   <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
                     {/* Customer Contact Panel */}
                     <div className="lg:col-span-5 bg-[#FFF9F5] rounded-xl p-4 border border-[#F0D6C4] space-y-2.5">
-                      <h4 className="text-[11px] font-mono uppercase tracking-wider text-[#7D5A4A] border-b border-[#F0D6C4] pb-1.5">
+                      <h4 className="text-[11px] font-mono uppercase tracking-wider text-[#5C3D2E] border-b border-[#F0D6C4] pb-1.5">
                         Customer Details (کسٹمر تفصیلات)
                       </h4>
 
                       <div className="flex items-start gap-2.5 text-xs">
                         <User className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" />
                         <div>
-                          <span className="text-[11px] text-[#7D5A4A] block">Name</span>
+                          <span className="text-[11px] text-[#5C3D2E] block">Name</span>
                           <span className="font-bold text-[#231109] text-sm">{order.customerName}</span>
                         </div>
                       </div>
@@ -662,7 +833,7 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
                         <div className="flex items-start gap-2.5">
                           <PhoneCall className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" />
                           <div>
-                            <span className="text-[11px] text-[#7D5A4A] block">Phone / WhatsApp</span>
+                            <span className="text-[11px] text-[#5C3D2E] block">Phone / WhatsApp</span>
                             <span className="font-mono font-bold text-[#231109] text-sm tabular-nums">
                               {order.customerPhone}
                             </span>
@@ -682,9 +853,9 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
                       </div>
 
                       <div className="flex items-start gap-2.5 text-xs">
-                        <MapPin className="w-4 h-4 text-[#9A7563] shrink-0 mt-0.5" />
+                        <MapPin className="w-4 h-4 text-[#5C3D2E] shrink-0 mt-0.5" />
                         <div>
-                          <span className="text-[11px] text-[#7D5A4A] block">Delivery Address</span>
+                          <span className="text-[11px] text-[#5C3D2E] block">Delivery Address</span>
                           <span className="font-medium text-[#5C3D2E] leading-relaxed">
                             {order.customerCity ? `${order.customerCity} — ` : ''}
                             {order.customerAddress}
@@ -693,8 +864,8 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
                       </div>
 
                       {order.customerEmail && (
-                        <div className="flex items-center gap-2 text-[11px] text-[#7D5A4A] pt-1.5 border-t border-[#F0D6C4]">
-                          <Mail className="w-3.5 h-3.5 text-[#9A7563] shrink-0" />
+                        <div className="flex items-center gap-2 text-[11px] text-[#5C3D2E] pt-1.5 border-t border-[#F0D6C4]">
+                          <Mail className="w-3.5 h-3.5 text-[#5C3D2E] shrink-0" />
                           <span className="truncate font-mono">{order.customerEmail}</span>
                         </div>
                       )}
@@ -708,7 +879,7 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
 
                     {/* Items Grid */}
                     <div className="lg:col-span-7 space-y-2.5">
-                      <h4 className="text-[11px] font-mono uppercase tracking-wider text-[#7D5A4A] pb-1">
+                      <h4 className="text-[11px] font-mono uppercase tracking-wider text-[#5C3D2E] pb-1">
                         Ordered Items ({order.items?.length || 0})
                       </h4>
 
@@ -728,13 +899,13 @@ export const AdminDashboardOrders: React.FC<AdminDashboardOrdersProps> = ({
                                 src={imgSrc}
                                 alt={item.nameEnglish}
                                 onError={(e) => handleProductImageError(e, 'soaps', item.productId)}
-                                className="w-14 h-14 rounded-lg object-cover border border-[#F0D6C4] bg-white shrink-0"
+                                className="w-14 h-14 rounded-lg object-contain p-0.5 border border-[#F0D6C4] bg-white shrink-0"
                               />
                               <div className="min-w-0 flex-1 space-y-0.5">
                                 <p className="text-xs font-bold text-[#231109] truncate">
                                   {item.nameEnglish}
                                 </p>
-                                <p className="text-[11px] text-[#7D5A4A] font-urdu truncate">
+                                <p className="text-[11px] text-[#5C3D2E] font-urdu truncate">
                                   {item.nameUrdu}
                                 </p>
                                 <div className="flex items-center justify-between pt-1 text-xs font-mono tabular-nums">

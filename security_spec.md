@@ -15,7 +15,11 @@
 4. **User Profiles (`/users/{userId}`)**:
    - Strict PII isolation: only the owning user (`request.auth.uid == userId`) or `isAdmin()` can `get`, `create`, or `update` their profile.
 5. **Admins Registry (`/admins/{adminId}`)**:
-   - No self-escalation & no Google OAuth backdoor: only the bootstrapped verified owner email (`alijang6629@gmail.com` with `email_verified == true` via `'password'`) or an existing password-authenticated DB admin may register/manage admin documents; all Google OAuth accounts remain strictly blocked from Admin access.
+   - No self-escalation & no Google OAuth backdoor: only the bootstrapped verified owner email (`alijang6629@gmail.com` with `email_verified == true` via `'password'`) or an existing password-authenticated DB admin may register/manage admin documents (and updates cannot alter a member's `email` or `createdAt`); all Google OAuth accounts remain strictly blocked from Admin access.
+6. **AI Product Drafts (`/aiDrafts/{draftId}`)**:
+   - Strictly isolated from public storefront; only verified team members may read (`get`/`list`), and only `isAdmin()` may create/update/delete drafts with `createdByUid == request.auth.uid` and `updatedAt == request.time`.
+7. **AI Approval Audit Logs (`/aiApprovalLogs/{logId}`)**:
+   - Immutable append-only audit log: only `isAdmin()` may create entries (`actorUid == request.auth.uid`, `createdAt == request.time`); `update` and `delete` are permanently denied (`false`).
 
 ## 2. Dirty Dozen Attack Payloads (Expected: `PERMISSION_DENIED`)
 1. **Unauthenticated Order Creation**: Unauthenticated client posts to `/orders/ord-1` -> DENIED.
@@ -30,3 +34,4 @@
 10. **Unverified Admin Email Spoof**: User with `email: "alijang6629@gmail.com"` but `email_verified: false` tries accessing `/store/public` write or `/orders` list -> DENIED.
 11. **Catalog Defacement**: Non-admin customer tries overwriting `/store/public` -> DENIED.
 12. **PII Profile Leak**: Signed-in user `uidA` tries reading `/users/uidB` -> DENIED.
+13. **AI Log Tampering**: Any user or admin tries modifying or deleting `/aiApprovalLogs/{logId}` -> DENIED (`update, delete: if false`).

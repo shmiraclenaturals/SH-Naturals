@@ -25,6 +25,7 @@ interface Message {
     address?: string;
     items?: string[];
     totalPkr?: number;
+    totalEstimatedPkr?: number;
   };
 }
 
@@ -37,6 +38,7 @@ interface AiAgentWidgetProps {
   siteConfig?: SiteConfig;
   onUpdateShopNumber?: (num: string) => void;
   onAddToCart?: (item: any) => void;
+  initialOpen?: boolean;
 }
 
 export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
@@ -47,12 +49,13 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
   siteConfig = DEFAULT_SITE_CONFIG,
   onUpdateShopNumber,
   langMode = 'en',
+  initialOpen = false,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(initialOpen);
   const [activeTab, setActiveTab] = useState<'chat' | 'whatsapp' | 'setup'>('chat');
   const [inputMessage, setInputMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [showPromptBanner, setShowPromptBanner] = useState(true);
+  const [showPromptBanner, setShowPromptBanner] = useState(!initialOpen);
 
   const isUrdu = langMode === 'ur';
   const whatsappLines = getStoreWhatsAppLines(shopNumber);
@@ -161,6 +164,9 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
             storeName: siteConfig.storeName,
             deliveryTimeText: siteConfig.deliveryTimeText,
             returnPolicyText: siteConfig.returnPolicyText,
+            aboutDescription: siteConfig.aboutDescriptionEn,
+            footerAddress: siteConfig.footerAddress,
+            faqs: siteConfig.faqs,
           },
         }),
       });
@@ -213,9 +219,18 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
         try {
           extractedData = JSON.parse(jsonMatch[1]);
           rawReply = rawReply.replace(/```json\s*([\s\S]*?)\s*```/, '').trim();
-          if (extractedData.customerName) setOrderDetails((prev) => ({ ...prev, name: extractedData.customerName }));
-          if (extractedData.phone) setOrderDetails((prev) => ({ ...prev, phone: extractedData.phone }));
-          if (extractedData.address) setOrderDetails((prev) => ({ ...prev, address: extractedData.address }));
+          const extractedName = extractedData.customerName || extractedData.name;
+          const extractedItems = Array.isArray(extractedData.items)
+            ? extractedData.items.join(', ')
+            : typeof extractedData.items === 'string'
+            ? extractedData.items
+            : '';
+          setOrderDetails((prev) => ({
+            name: extractedName ? String(extractedName) : prev.name,
+            phone: extractedData.phone ? String(extractedData.phone) : prev.phone,
+            address: extractedData.address ? String(extractedData.address) : prev.address,
+            items: extractedItems || prev.items,
+          }));
         } catch {
           // Ignore malformed JSON extraction block
         }
@@ -420,9 +435,24 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                               <span>{isUrdu ? 'آرڈر تفصیلات تیار ہیں:' : 'Order Summary Ready:'}</span>
                             </p>
                             <p>Name: {msg.extractedOrder.customerName || msg.extractedOrder.name}</p>
-                            <p>Phone: {msg.extractedOrder.phone}</p>
-                            <p>Address: {msg.extractedOrder.address}</p>
+                            {msg.extractedOrder.phone && <p>Phone: {msg.extractedOrder.phone}</p>}
+                            {msg.extractedOrder.address && <p>Address: {msg.extractedOrder.address}</p>}
+                            {Array.isArray(msg.extractedOrder.items) && msg.extractedOrder.items.length > 0 && (
+                              <p>Items: {msg.extractedOrder.items.join(', ')}</p>
+                            )}
+                            {(msg.extractedOrder.totalEstimatedPkr || msg.extractedOrder.totalPkr) && (
+                              <p className="font-bold text-brand">
+                                Est. Total: Rs. {msg.extractedOrder.totalEstimatedPkr || msg.extractedOrder.totalPkr}
+                              </p>
+                            )}
                             <div className="mt-2 grid grid-cols-1 gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab('whatsapp')}
+                                className="w-full py-2 px-3 bg-[#240F07] hover:bg-[#4A1D0D] text-white text-center font-bold rounded-lg text-xs cursor-pointer"
+                              >
+                                {isUrdu ? 'آرڈر فارم میں دیکھیں / تبدیل کریں' : 'Open in Order Form'}
+                              </button>
                               {whatsappLines.map((line) => (
                                 <a
                                   key={line.id}
@@ -622,7 +652,7 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                         className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FDE4C8]/80 hover:bg-brand-soft border border-[#E6B894] hover:border-brand transition-colors"
                       >
                         <div>
-                          <span className="block text-[11px] font-semibold text-[#7D5A4A]">
+                          <span className="block text-[11px] font-semibold text-[#5C3D2E]">
                             {isUrdu ? line.labelUr : line.labelEn}
                           </span>
                           <span className="font-mono font-bold text-sm text-[#231109] tabular-nums">
@@ -648,7 +678,7 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
                       placeholder={PRIMARY_WHATSAPP_NUMBER}
                       className="w-full min-h-[42px] p-2.5 rounded-xl bg-[#FFFDF8] border border-[#E6B894] focus:border-brand font-mono text-sm outline-none"
                     />
-                    <p className="text-[11px] text-[#7D5A4A]">
+                    <p className="text-[11px] text-[#5C3D2E]">
                       Primary format: <strong className="font-mono text-brand">+{formattedPhone}</strong>
                     </p>
                   </div>

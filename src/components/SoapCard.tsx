@@ -2,7 +2,12 @@ import React, { useState } from 'react';
 import { SoapVariant } from '../data/soaps';
 import { Check, ArrowUpRight, Scale, ShoppingBag, Star, Share2 } from 'lucide-react';
 import { shareProductNative } from '../utils/shareUtils';
-import { getValidProductImageUrl, handleProductImageError } from '../utils/productImages';
+import {
+  getValidProductImageUrl,
+  handleProductImageError,
+  getResponsiveSrcSet,
+  getSmallStudioImageUrl,
+} from '../utils/productImages';
 
 interface SoapCardProps {
   soap: SoapVariant;
@@ -27,6 +32,8 @@ export const SoapCard: React.FC<SoapCardProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const displayImage = getValidProductImageUrl(soap.imageUrl, soap.category, soap.slug || soap.id);
+  const cardSmallImage = getSmallStudioImageUrl(displayImage) || displayImage;
+  const cardSrcSet = getResponsiveSrcSet(displayImage);
   const ratingValue = typeof soap.rating === 'number' ? Math.min(5, Math.max(1, soap.rating)) : 4.9;
   const reviewCount = typeof soap.reviewCount === 'number' ? soap.reviewCount : (soap.reviews?.length || 12);
   const isUrdu = langMode === 'ur';
@@ -51,22 +58,37 @@ export const SoapCard: React.FC<SoapCardProps> = ({
   };
 
   return (
-    <article className="bg-[#FFF3E6] rounded-2xl border border-[#E6B894] hover:border-brand transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(194,65,12,0.24)] flex flex-col justify-between overflow-hidden group">
+    <article className="product-card-opt bg-[#FFF3E6] rounded-2xl border border-[#E6B894] hover:border-brand transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(194,65,12,0.24)] flex flex-col justify-between overflow-hidden group">
       {/* Product Image Surface */}
       <div
+        role="button"
+        tabIndex={0}
+        aria-label={isUrdu ? `${soap.nameUrdu} دیکھیں` : `View ${soap.nameEnglish}`}
         onClick={() => onSelect(soap)}
-        className="relative aspect-[4/3] w-full overflow-hidden bg-[#FDE4C8] cursor-pointer border-b border-[#E6B894]"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelect(soap);
+          }
+        }}
+        className="relative h-36 sm:h-44 w-full overflow-hidden bg-[#FFF9F2] p-2 sm:p-2.5 flex items-center justify-center cursor-pointer border-b border-[#E6B894]"
       >
         <img
-          src={displayImage}
-          alt={isUrdu ? `${soap.nameUrdu} پروڈکٹ فوٹو` : `${soap.nameEnglish} organic product pack`}
+          src={cardSmallImage}
+          srcSet={cardSrcSet}
+          sizes="(max-width: 639px) 46vw, (max-width: 1023px) 45vw, 280px"
+          alt={
+            isUrdu
+              ? soap.imageAltUr || `${soap.nameUrdu} پروڈکٹ فوٹو`
+              : soap.imageAltEn || `${soap.nameEnglish} organic product pack`
+          }
           referrerPolicy="no-referrer"
           onError={(e) => handleProductImageError(e, soap.category, soap.slug || soap.id)}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg group-hover:scale-[1.03] transition-transform duration-300"
           loading="lazy"
           decoding="async"
-          width={720}
-          height={538}
+          width={360}
+          height={269}
         />
 
         {/* Top-Left Status / Discount Marker */}
@@ -131,11 +153,14 @@ export const SoapCard: React.FC<SoapCardProps> = ({
           </div>
 
           {/* Product Title */}
-          <h3
-            onClick={() => onSelect(soap)}
-            className="font-display text-[14px] sm:text-[16px] font-bold text-[#231109] group-hover:text-brand transition-colors cursor-pointer leading-snug line-clamp-2 sm:line-clamp-1"
-          >
-            {isUrdu ? soap.nameUrdu : soap.nameEnglish}
+          <h3 className="font-display text-[14px] sm:text-[16px] font-bold text-[#231109] group-hover:text-brand transition-colors leading-snug line-clamp-2 sm:line-clamp-1">
+            <button
+              type="button"
+              onClick={() => onSelect(soap)}
+              className="text-left w-full cursor-pointer focus-visible:outline-none focus-visible:underline"
+            >
+              {isUrdu ? soap.nameUrdu : soap.nameEnglish}
+            </button>
           </h3>
           <p className="text-[11px] sm:text-xs text-[#5C3D2E] font-urdu truncate">
             {isUrdu ? soap.nameEnglish : soap.nameUrdu}

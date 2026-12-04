@@ -76,9 +76,9 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
               <Share2 className="w-4 h-4 text-amber-300" />
             </div>
             <div>
-              <h3 className="font-display font-bold text-sm sm:text-base leading-tight">
+              <h2 className="font-display font-bold text-sm sm:text-base leading-tight">
                 {isUrdu ? 'پروڈکٹ شیئر کریں' : 'Share Product'}
-              </h3>
+              </h2>
               <p className="text-[11px] text-orange-200/80">
                 {isUrdu ? 'دوستوں اور فیملی کے ساتھ شیئر کریں' : 'Share with friends & family'}
               </p>
@@ -86,7 +86,9 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close share dialog"
             className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
             title="بند کریں"
           >
@@ -96,12 +98,14 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
 
         {/* Product Card Snippet */}
         <div className="p-4 bg-[#FDE4C8]/80 border-b border-[#E6B894] flex items-center gap-3">
-          <img
-            src={displayImage}
-            alt={soap.nameEnglish}
-            onError={(e) => handleProductImageError(e, soap.category, soap.slug || soap.id)}
-            className="w-16 h-16 rounded-xl object-cover border border-[#E6B894] shrink-0 bg-[#FFF3E6]"
-          />
+          <div className="w-16 h-16 rounded-xl border border-[#E6B894] shrink-0 bg-[#FFFDF8] p-1 flex items-center justify-center overflow-hidden">
+            <img
+              src={displayImage}
+              alt={soap.nameEnglish}
+              onError={(e) => handleProductImageError(e, soap.category, soap.slug || soap.id)}
+              className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg"
+            />
+          </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 text-[11px] font-bold">
               <span className="text-brand">{soap.badge}</span>
@@ -111,15 +115,15 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
                 </span>
               )}
             </div>
-            <h4 className="font-display font-bold text-xs sm:text-sm text-[#231109] truncate mt-1">
+            <h3 className="font-display font-bold text-xs sm:text-sm text-[#231109] truncate mt-1">
               {isUrdu ? soap.nameUrdu : soap.nameEnglish}
-            </h4>
+            </h3>
             <div className="flex items-baseline gap-2 mt-0.5 tabular-nums">
               <span className="text-sm font-black text-brand">
                 Rs. {soap.pricePkr}
               </span>
               {regularPrice > soap.pricePkr && (
-                <span className="text-xs text-[#9A7563] line-through">
+                <span className="text-xs text-[#5C3D2E] line-through">
                   Rs. {regularPrice}
                 </span>
               )}
@@ -129,7 +133,7 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
 
         {/* Share Channels */}
         <div className="p-5 space-y-4">
-          <div className="text-xs font-bold text-[#7D5A4A] uppercase tracking-wider">
+          <div className="text-xs font-bold text-[#5C3D2E] uppercase tracking-wider">
             {isUrdu ? 'شیئر کے طریقے' : 'Choose Share Option'}
           </div>
 
@@ -139,7 +143,7 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({
               href={shareData.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] flex items-center justify-center gap-2 p-3 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs shadow-xs transition-all"
+              className="min-h-[44px] flex items-center justify-center gap-2 p-3 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white font-bold text-xs shadow-xs transition-all"
             >
               <Send className="w-4 h-4" />
               <span>{isUrdu ? 'واٹس ایپ' : 'WhatsApp'}</span>

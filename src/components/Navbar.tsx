@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { User as FirebaseUser } from 'firebase/auth';
+import type { User as FirebaseUser } from 'firebase/auth';
 import {
   Search,
   Sparkles,
@@ -24,7 +24,7 @@ import {
   matchesProductCategory,
 } from '../data/soaps';
 import { SiteConfig, DEFAULT_SITE_CONFIG } from '../data/siteConfig';
-import { getValidProductImageUrl, handleProductImageError } from '../utils/productImages';
+import { getValidProductImageUrl, handleProductImageError, getSmallStudioImageUrl } from '../utils/productImages';
 import {
   PRIMARY_WHATSAPP_NUMBER,
   buildWhatsAppUrl,
@@ -200,6 +200,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   src={activeLogoUrl}
                   alt=""
                   aria-hidden="true"
+                  width={40}
+                  height={40}
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     if (e.currentTarget.src !== PERMANENT_HEADER_LOGO) {
@@ -365,6 +367,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     src={currentUser.photoURL}
                     alt=""
                     aria-hidden="true"
+                    width={20}
+                    height={20}
                     referrerPolicy="no-referrer"
                     className="w-5 h-5 rounded-full object-cover"
                   />
@@ -377,6 +381,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     type="button"
                     onClick={() => onSignOut()}
                     title={isUrdu ? 'لاگ آؤٹ' : 'Sign Out'}
+                    aria-label={isUrdu ? 'لاگ آؤٹ' : 'Sign Out'}
                     className="text-orange-200 hover:text-rose-400 cursor-pointer p-0.5"
                   >
                     <LogOut className="w-3.5 h-3.5" />
@@ -450,7 +455,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="p-1 text-orange-200 hover:text-white"
+                    aria-label="Clear search"
+                    className="p-1 text-orange-200 hover:text-white cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -478,7 +484,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="max-w-7xl mx-auto bg-[#FFF3E6] text-[#231109] rounded-2xl shadow-2xl border border-[#E6B894] overflow-hidden flex min-h-[420px] max-h-[75vh]">
               {/* Left Rail */}
               <div className="w-72 bg-[#FDE4C8] border-r border-[#E6B894] overflow-y-auto p-3 space-y-1 shrink-0">
-                <div className="px-3 py-1.5 text-[11px] font-semibold text-[#7D5A4A]">
+                <div className="px-3 py-1.5 text-[11px] font-semibold text-[#5C3D2E]">
                   {isUrdu ? 'کیٹیگری منتخب کریں' : 'Browse by department'}
                 </div>
                 {allNavCategories.map((cat) => {
@@ -568,17 +574,28 @@ export const Navbar: React.FC<NavbarProps> = ({
                           }}
                           className="group text-left rounded-xl border border-[#E6B894] hover:border-brand p-2.5 transition-colors bg-[#FDE4C8]/65 hover:bg-[#FFF8F0] cursor-pointer"
                         >
-                          <div className="h-28 w-full rounded-lg overflow-hidden bg-[#FDE4C8] mb-2">
+                          <div className="h-24 w-full rounded-lg overflow-hidden bg-[#FFFDF8] p-1.5 flex items-center justify-center mb-2">
                             <img
-                              src={getValidProductImageUrl(
-                                prod.imageUrl,
-                                prod.category,
-                                prod.slug || prod.id
-                              )}
+                              src={
+                                getSmallStudioImageUrl(
+                                  getValidProductImageUrl(
+                                    prod.imageUrl,
+                                    prod.category,
+                                    prod.slug || prod.id
+                                  )
+                                ) ||
+                                getValidProductImageUrl(
+                                  prod.imageUrl,
+                                  prod.category,
+                                  prod.slug || prod.id
+                                )
+                              }
                               alt=""
                               aria-hidden="true"
                               loading="lazy"
                               decoding="async"
+                              width={360}
+                              height={269}
                               referrerPolicy="no-referrer"
                               onError={(e) =>
                                 handleProductImageError(
@@ -587,7 +604,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                                   prod.slug || prod.id
                                 )
                               }
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                              className="max-w-full max-h-full w-auto h-auto object-contain rounded-md group-hover:scale-105 transition-transform duration-200"
                             />
                           </div>
                           <p className="text-xs font-semibold text-[#231109] truncate">
@@ -815,17 +832,28 @@ export const Navbar: React.FC<NavbarProps> = ({
                       }}
                       className="text-left rounded-xl border border-[#F0D6C4] p-2 hover:border-brand transition-colors bg-[#FFF9F5]/70 cursor-pointer"
                     >
-                      <div className="aspect-4/3 w-full rounded-lg overflow-hidden bg-[#FFF1E6] mb-1.5">
+                      <div className="h-24 w-full rounded-lg overflow-hidden bg-[#FFFDF8] p-1.5 flex items-center justify-center mb-1.5">
                         <img
-                          src={getValidProductImageUrl(
-                            prod.imageUrl,
-                            prod.category,
-                            prod.slug || prod.id
-                          )}
+                          src={
+                            getSmallStudioImageUrl(
+                              getValidProductImageUrl(
+                                prod.imageUrl,
+                                prod.category,
+                                prod.slug || prod.id
+                              )
+                            ) ||
+                            getValidProductImageUrl(
+                              prod.imageUrl,
+                              prod.category,
+                              prod.slug || prod.id
+                            )
+                          }
                           alt=""
                           aria-hidden="true"
                           loading="lazy"
                           decoding="async"
+                          width={360}
+                          height={269}
                           referrerPolicy="no-referrer"
                           onError={(e) =>
                             handleProductImageError(
@@ -834,7 +862,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                               prod.slug || prod.id
                             )
                           }
-                          className="w-full h-full object-cover"
+                          className="max-w-full max-h-full w-auto h-auto object-contain rounded-md"
                         />
                       </div>
                       <p className="text-[11px] font-semibold text-[#231109] line-clamp-2 leading-snug">
@@ -867,7 +895,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {/* Official Store WhatsApp Helplines */}
                 <div className="pt-2 space-y-1.5">
-                  <p className="text-[11px] font-bold text-[#7D5A4A]">
+                  <p className="text-[11px] font-bold text-[#5C3D2E]">
                     {isUrdu ? '24/7 واٹس ایپ ہیلپ لائن' : '24/7 WhatsApp Helplines'}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
@@ -888,7 +916,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {/* Official Social Media Accounts (TikTok, Instagram, Facebook) */}
                 <div className="pt-2 space-y-1.5">
-                  <p className="text-[11px] font-bold text-[#7D5A4A]">
+                  <p className="text-[11px] font-bold text-[#5C3D2E]">
                     {isUrdu ? 'سوشل میڈیا پر فالو کریں' : 'Follow Us'}
                   </p>
                   <div className="grid grid-cols-3 gap-2">

@@ -48,6 +48,15 @@ export interface SoapVariant {
   howToUseUrdu: string;
   howToUseEnglish: string;
   imageUrl?: string;
+  originalImageUrl?: string;
+  imageAltEn?: string;
+  imageAltUr?: string;
+  subcategory?: string;
+  tags?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string[];
+  publishedStatus?: 'draft' | 'published';
   inStock?: boolean;
   rating?: number;
   reviewCount?: number;

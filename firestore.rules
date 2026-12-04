@@ -147,6 +147,43 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidAiProductDraft(data) {
+      return data.keys().hasAll([
+          'draftId', 'createdByUid', 'slug', 'category', 'status', 'approved', 'payload', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'draftId', 'createdByUid', 'slug', 'category', 'subcategory', 'status', 'approved', 'payload', 'updatedAt'
+        ]) &&
+        data.draftId is string && isValidId(data.draftId) &&
+        data.createdByUid is string && isValidId(data.createdByUid) &&
+        data.slug is string && data.slug.size() <= 140 &&
+        data.category is string && data.category.size() <= 80 &&
+        (!('subcategory' in data) || (data.subcategory is string && data.subcategory.size() <= 80)) &&
+        data.status in ['draft', 'approved', 'rejected', 'published'] &&
+        data.approved is bool &&
+        data.payload is map &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAiApprovalLog(data) {
+      return data.keys().hasAll([
+          'logId', 'actorUid', 'actionRequested', 'approvalStatus', 'completionStatus', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'logId', 'actorUid', 'actorEmail', 'actionRequested', 'targetName',
+          'approvalStatus', 'completionStatus', 'details', 'createdAt'
+        ]) &&
+        data.logId is string && isValidId(data.logId) &&
+        data.actorUid is string && isValidId(data.actorUid) &&
+        (!('actorEmail' in data) || (data.actorEmail is string && data.actorEmail.size() <= 120)) &&
+        data.actionRequested is string && data.actionRequested.size() >= 1 && data.actionRequested.size() <= 120 &&
+        (!('targetName' in data) || (data.targetName is string && data.targetName.size() <= 200)) &&
+        data.approvalStatus in ['approved', 'rejected', 'cancelled', 'stopped', 'blocked'] &&
+        data.completionStatus in ['completed', 'failed', 'stopped', 'pending', 'blocked'] &&
+        (!('details' in data) || (data.details is string && data.details.size() <= 500)) &&
+        data.createdAt is timestamp;
+    }
+
     // 1. Public Store Catalog & Branding
     match /store/{docId} {
       allow get: if isValidId(docId);
@@ -228,8 +265,41 @@ service cloud.firestore {
         isValidId(adminId) &&
         isValidAdminMember(incoming()) &&
         incoming().role in ['manager', 'viewer'] &&
+        incoming().email == existing().email &&
         incoming().createdAt == existing().createdAt;
       allow delete: if isAdmin() && isValidId(adminId);
+    }
+
+    // 6. AI Product Upload Drafts (Strictly Admin-Only, Never Readable Publicly)
+    match /aiDrafts/{draftId} {
+      allow get: if isValidId(draftId) && isAnyTeamMember();
+      allow list: if isAnyTeamMember();
+      allow create: if isAdmin() &&
+        isValidId(draftId) &&
+        isValidAiProductDraft(incoming()) &&
+        incoming().draftId == draftId &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(draftId) &&
+        isValidAiProductDraft(incoming()) &&
+        incoming().draftId == existing().draftId &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(draftId);
+    }
+
+    // 7. Immutable Owner Approval Activity Logs (Admin-Only Append, Zero Tampering)
+    match /aiApprovalLogs/{logId} {
+      allow get: if isValidId(logId) && isAnyTeamMember();
+      allow list: if isAnyTeamMember();
+      allow create: if isAdmin() &&
+        isValidId(logId) &&
+        isValidAiApprovalLog(incoming()) &&
+        incoming().logId == logId &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
     }
   }
 }

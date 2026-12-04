@@ -37,7 +37,9 @@ export const CompareDrawer: React.FC<CompareDrawerProps> = ({
       >
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
+          aria-label="Close comparison"
           className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#FDE4C8] hover:bg-[#E6B894] text-[#231109] flex items-center justify-center transition-all cursor-pointer"
         >
           <X className="w-5 h-5" />
@@ -47,14 +49,15 @@ export const CompareDrawer: React.FC<CompareDrawerProps> = ({
         <div className="flex items-center justify-between pb-4 border-b border-[#E6B894] mb-6 pr-10">
           <div className="flex items-center gap-2">
             <Scale className="w-6 h-6 text-brand" />
-            <h3 className="text-xl font-bold font-display text-[#231109]">
+            <h2 className="text-xl font-bold font-display text-[#231109]">
               {isUrdu ? 'صابنوں کا موازنہ (Soap Comparison)' : 'Soap Comparison (Side-by-Side)'}
-            </h3>
+            </h2>
           </div>
           {comparedSoaps.length > 0 && (
             <button
+              type="button"
               onClick={onClear}
-              className="text-xs text-rose-600 hover:text-rose-800 flex items-center gap-1 font-medium cursor-pointer"
+              className="text-xs text-rose-700 hover:text-rose-900 flex items-center gap-1 font-medium cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>{isUrdu ? 'تمام موازنہ ختم کریں' : 'Clear All'}</span>
@@ -63,7 +66,7 @@ export const CompareDrawer: React.FC<CompareDrawerProps> = ({
         </div>
 
         {comparedSoaps.length === 0 ? (
-          <div className="text-center py-12 text-[#7D5A4A]">
+          <div className="text-center py-12 text-[#5C3D2E]">
             {isUrdu
               ? 'موازنہ کرنے کے لیے کسی بھی صابن پر "موازنہ کریں" کا بٹن دبائیں۔ (زیادہ سے زیادہ 3 صابن)'
               : 'Click "Compare" on any soap card to compare up to 3 soaps side-by-side.'}
@@ -76,25 +79,27 @@ export const CompareDrawer: React.FC<CompareDrawerProps> = ({
                 className="bg-[#FDE4C8]/80 rounded-2xl p-4 border border-[#E6B894] flex flex-col justify-between space-y-4 relative"
               >
                 <button
+                  type="button"
                   onClick={() => onRemove(soap.id)}
-                  className="absolute top-3 right-3 text-[#9A7563] hover:text-rose-600 p-1 cursor-pointer"
+                  className="absolute top-3 right-3 text-[#5C3D2E] hover:text-rose-700 p-1 cursor-pointer"
                   title="Remove from compare"
+                  aria-label="Remove from compare"
                 >
                   <X className="w-4 h-4" />
                 </button>
                 <div>
-                  <div className="h-32 w-full bg-[#FFF3E6] rounded-xl border border-[#E6B894] mb-3 overflow-hidden">
+                  <div className="h-32 w-full bg-[#FFF9F2] rounded-xl border border-[#E6B894] mb-3 p-2 flex items-center justify-center overflow-hidden">
                     <img
                       src={getValidProductImageUrl(soap.imageUrl, soap.category, soap.slug || soap.id)}
                       alt={soap.nameEnglish}
                       onError={(e) => handleProductImageError(e, soap.category, soap.slug || soap.id)}
-                      className="w-full h-full object-cover"
+                      className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg"
                     />
                   </div>
-                  <h4 className="font-bold font-display text-center text-[#231109] text-base">
+                  <h3 className="font-bold font-display text-center text-[#231109] text-base">
                     {isUrdu ? soap.nameUrdu : soap.nameEnglish}
-                  </h4>
-                  <p className="text-xs text-center text-[#7D5A4A] mb-3">
+                  </h3>
+                  <p className="text-xs text-center text-[#5C3D2E] mb-3">
                     {isUrdu ? soap.nameEnglish : soap.nameUrdu}
                   </p>
                   <div className="bg-brand-soft p-3 rounded-xl border border-brand/25 space-y-1 mb-3">
@@ -119,6 +124,7 @@ export const CompareDrawer: React.FC<CompareDrawerProps> = ({
                     Rs. {soap.pricePkr}
                   </span>
                   <button
+                    type="button"
                     onClick={() => {
                       onSelectSoap(soap);
                       onClose();

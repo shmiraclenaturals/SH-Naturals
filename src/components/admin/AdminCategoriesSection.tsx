@@ -59,7 +59,7 @@ export const AdminCategoriesSection: React.FC<AdminCategoriesSectionProps> = ({
           <h3 className="font-display text-base font-bold text-[#231109]">
             نئی کیٹیگری بنائیں (Add Category)
           </h3>
-          <p className="text-xs text-[#7D5A4A] mt-0.5">نیا ڈیپارٹمنٹ بنا کر پروڈکٹس منظم کریں</p>
+          <p className="text-xs text-[#5C3D2E] mt-0.5">نیا ڈیپارٹمنٹ بنا کر پروڈکٹس منظم کریں</p>
         </div>
 
         <div>
@@ -116,7 +116,7 @@ export const AdminCategoriesSection: React.FC<AdminCategoriesSectionProps> = ({
               <Layers className="w-4 h-4 text-[#EA580C]" />
               <span>موجودہ کیٹیگریز ({allCategoryOptions.length})</span>
             </h3>
-            <p className="text-xs text-[#7D5A4A] mt-0.5">
+            <p className="text-xs text-[#5C3D2E] mt-0.5">
               کسی بھی کیٹیگری پر کلک کر کے اس کے تمام پروڈکٹس دیکھیں
             </p>
           </div>
@@ -129,20 +129,28 @@ export const AdminCategoriesSection: React.FC<AdminCategoriesSectionProps> = ({
             return (
               <div
                 key={cat.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelectCategoryFilter(cat.id)}
-                className="p-3.5 rounded-xl bg-[#FFF9F5] hover:bg-white border border-[#F0D6C4] hover:border-[#EA580C] flex items-center justify-between gap-2 cursor-pointer transition-colors group"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectCategoryFilter(cat.id);
+                  }
+                }}
+                className="p-3.5 rounded-xl bg-[#FFF9F5] hover:bg-white border border-[#F0D6C4] hover:border-[#EA580C] flex items-center justify-between gap-2 cursor-pointer transition-colors group focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
               >
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-[#231109] font-urdu truncate">
                     {cat.labelUrdu}
                   </div>
-                  <div className="text-[11px] text-[#7D5A4A] truncate mt-0.5">
+                  <div className="text-[11px] text-[#5C3D2E] truncate mt-0.5">
                     {cat.labelEnglish} · <span className="font-mono font-bold text-[#C2410C] tabular-nums">{count}</span> items
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="w-8 h-8 rounded-lg bg-white border border-[#F0D6C4] text-[#7D5A4A] group-hover:text-[#C2410C] flex items-center justify-center">
+                  <span className="w-8 h-8 rounded-lg bg-white border border-[#F0D6C4] text-[#5C3D2E] group-hover:text-[#C2410C] flex items-center justify-center">
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                   {isCustom && onDeleteCategory && (
@@ -152,6 +160,7 @@ export const AdminCategoriesSection: React.FC<AdminCategoriesSectionProps> = ({
                         e.stopPropagation();
                         onDeleteCategory(cat.id);
                       }}
+                      aria-label={`Delete category ${cat.labelEnglish}`}
                       className="w-8 h-8 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center cursor-pointer"
                       title="Delete Category"
                     >

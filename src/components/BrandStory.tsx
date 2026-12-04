@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Play, Pause, Volume2, Leaf, Video } from 'lucide-react';
 import { MIRACLE_VOICEOVER_SCRIPT, MiracleProduct, VoiceoverScript } from '../data/shMiracleProducts';
-import { LOCKED_SITE_IMAGES } from '../utils/productImages';
+import { LOCKED_SITE_IMAGES, getResponsiveSrcSet, getSmallStudioImageUrl } from '../utils/productImages';
 
 interface BrandStoryProps {
   langMode: 'ur' | 'en' | 'bi';
@@ -63,7 +63,7 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
   };
 
   return (
-    <section id="miracle-story" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+    <section id="miracle-story" className="below-fold-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
 
       {/* 1. SH MIRACLE CRAFT STUDIO (Espresso & Warm Saffron Orange Glow) */}
       <div className="bg-[#2A1208] bg-obsidian-glow text-white rounded-2xl sm:rounded-3xl border border-[#9A3412]/70 p-5 sm:p-8 space-y-6 shadow-[0_20px_44px_-18px_rgba(42,18,8,0.48)]">
@@ -109,13 +109,15 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
           <div className="lg:col-span-5">
             <div className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-amber-300/25 bg-[#1C0D06]">
               <img
-                src={LOCKED_SITE_IMAGES.brandCraftStudioUrl}
+                src={getSmallStudioImageUrl(LOCKED_SITE_IMAGES.brandCraftStudioUrl) || LOCKED_SITE_IMAGES.brandCraftStudioUrl}
+                srcSet={getResponsiveSrcSet(LOCKED_SITE_IMAGES.brandCraftStudioUrl)}
+                sizes="(max-width: 1023px) 92vw, 480px"
                 alt="SH Miracle Naturals Cold-Process Apothecary Studio"
                 referrerPolicy="no-referrer"
                 loading="lazy"
                 decoding="async"
-                width={960}
-                height={536}
+                width={800}
+                height={447}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -131,7 +133,15 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
             return (
               <div
                 key={script.part}
+                role="button"
+                tabIndex={0}
                 onClick={() => setActiveScriptIndex(idx)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveScriptIndex(idx);
+                  }
+                }}
                 className={`cursor-pointer rounded-2xl p-4 transition-colors border flex flex-col justify-between gap-3 ${
                   isActive
                     ? 'bg-[#9A3412]/70 border-amber-300/75'
@@ -201,10 +211,10 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
             <p className="text-xs font-bold text-brand">
               100% Chemical & Sulfate Free
             </p>
-            <h3 className="font-display text-xl sm:text-2xl font-bold text-[#231109] flex items-center gap-2 mt-0.5">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#231109] flex items-center gap-2 mt-0.5">
               <Leaf className="w-5 h-5 text-brand" />
               <span>{isUrdu ? 'خالص قدرتی جڑی بوٹیاں اور اجزاء' : 'Pure Botanical Ingredients We Use'}</span>
-            </h3>
+            </h2>
           </div>
           <span className="text-xs font-semibold text-[#5C3D2E]">
             Lab Tested · Cold-Pressed
@@ -226,9 +236,9 @@ export const BrandStory: React.FC<BrandStoryProps> = ({
               className="p-3.5 rounded-xl bg-[#FDE4C8]/85 hover:bg-brand-soft border border-[#E6B894] hover:border-brand transition-colors text-center"
             >
               <div className="text-2xl mb-1.5" aria-hidden="true">{herb.emoji}</div>
-              <h4 className="font-display font-bold text-xs text-[#231109]">
+              <h3 className="font-display font-bold text-xs text-[#231109]">
                 {isUrdu ? herb.nameUrdu : herb.nameEn}
-              </h4>
+              </h3>
               <p className="text-[11px] text-[#5C3D2E] mt-1 line-clamp-2">
                 {isUrdu ? herb.descUrdu : herb.descEn}
               </p>

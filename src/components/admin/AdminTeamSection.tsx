@@ -91,7 +91,7 @@ export const AdminTeamSection: React.FC<AdminTeamSectionProps> = ({
               <h2 className="font-display text-base font-bold text-[#231109]">
                 نیا ممبر انوائٹ کریں (Invite Team)
               </h2>
-              <p className="text-xs text-[#7D5A4A]">
+              <p className="text-xs text-[#5C3D2E]">
                 ای میل اور پاسورڈ درج کر کے مینیجر یا ویور بنائیں
               </p>
             </div>
@@ -195,7 +195,8 @@ export const AdminTeamSection: React.FC<AdminTeamSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setInviteShowPass((p) => !p)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[#9A7563] hover:text-[#231109] flex items-center justify-center cursor-pointer"
+                  aria-label={inviteShowPass ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[#5C3D2E] hover:text-[#231109] flex items-center justify-center cursor-pointer"
                 >
                   {inviteShowPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -220,7 +221,7 @@ export const AdminTeamSection: React.FC<AdminTeamSectionProps> = ({
                     <Shield className={`w-4 h-4 ${inviteRole === 'manager' ? 'text-orange-300' : 'text-[#C2410C]'}`} />
                     <span>Manager (مینیجر)</span>
                   </div>
-                  <p className={`text-[11px] mt-1 ${inviteRole === 'manager' ? 'text-orange-100/80' : 'text-[#7D5A4A]'}`}>
+                  <p className={`text-[11px] mt-1 ${inviteRole === 'manager' ? 'text-orange-100/80' : 'text-[#5C3D2E]'}`}>
                     Orders, Products & Site CMS
                   </p>
                 </button>
@@ -238,7 +239,7 @@ export const AdminTeamSection: React.FC<AdminTeamSectionProps> = ({
                     <Eye className={`w-4 h-4 ${inviteRole === 'viewer' ? 'text-orange-300' : 'text-amber-600'}`} />
                     <span>Viewer (ویور)</span>
                   </div>
-                  <p className={`text-[11px] mt-1 ${inviteRole === 'viewer' ? 'text-orange-100/80' : 'text-[#7D5A4A]'}`}>
+                  <p className={`text-[11px] mt-1 ${inviteRole === 'viewer' ? 'text-orange-100/80' : 'text-[#5C3D2E]'}`}>
                     Read-Only Orders & Sales
                   </p>
                 </button>
@@ -269,7 +270,7 @@ export const AdminTeamSection: React.FC<AdminTeamSectionProps> = ({
                   <Users className="w-4 h-4 text-[#C2410C]" />
                   <span>ٹیم اور رسائی (Active Accounts · <span className="font-mono tabular-nums">{teamMembers.length + 1}</span>)</span>
                 </h3>
-                <p className="text-xs text-[#7D5A4A] mt-0.5">
+                <p className="text-xs text-[#5C3D2E] mt-0.5">
                   تمام اکاؤنٹس صرف ای میل اور پاسورڈ کے ذریعے لاگ ان ہوں گے
                 </p>
               </div>
@@ -295,9 +296,9 @@ export const AdminTeamSection: React.FC<AdminTeamSectionProps> = ({
             </div>
 
             {teamLoading ? (
-              <p className="text-xs text-[#7D5A4A] py-6 text-center">Loading team members...</p>
+              <p className="text-xs text-[#5C3D2E] py-6 text-center">Loading team members...</p>
             ) : teamMembers.length === 0 ? (
-              <div className="p-6 rounded-xl bg-[#FFF9F5] border border-dashed border-[#E6C4AE] text-center text-xs text-[#7D5A4A]">
+              <div className="p-6 rounded-xl bg-[#FFF9F5] border border-dashed border-[#E6C4AE] text-center text-xs text-[#5C3D2E]">
                 ابھی تک کسی مینیجر یا ویور کو انوائٹ نہیں کیا گیا۔ بائیں طرف فارم سے نیا ممبر شامل کریں۔
               </div>
             ) : (
@@ -313,7 +314,7 @@ export const AdminTeamSection: React.FC<AdminTeamSectionProps> = ({
                           {member.name} ·{' '}
                           <span className="font-mono text-[#C2410C]">{member.email}</span>
                         </p>
-                        <p className="text-[11px] font-mono text-[#7D5A4A] tabular-nums mt-0.5">
+                        <p className="text-[11px] font-mono text-[#5C3D2E] tabular-nums mt-0.5">
                           Added {new Date(member.createdAt).toLocaleDateString()}
                         </p>
                       </div>
@@ -408,7 +409,8 @@ export const AdminTeamSection: React.FC<AdminTeamSectionProps> = ({
                           <button
                             type="button"
                             onClick={() => setConfirmRemoveId(member.id)}
-                            className="w-9 h-9 rounded-lg border border-[#F0D6C4] hover:border-rose-200 hover:bg-rose-50 text-[#9A7563] hover:text-rose-600 flex items-center justify-center cursor-pointer"
+                            aria-label={`Remove team member ${member.email}`}
+                            className="w-9 h-9 rounded-lg border border-[#F0D6C4] hover:border-rose-200 hover:bg-rose-50 text-[#5C3D2E] hover:text-rose-700 flex items-center justify-center cursor-pointer"
                             title="Remove Member"
                           >
                             <Trash2 className="w-4 h-4" />

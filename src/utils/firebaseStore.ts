@@ -21,37 +21,27 @@ import { getLockedProductImageUrl, LOCKED_BRAND_LOGO_IMAGE, LOCKED_SITE_IMAGES }
 import { loadProductImageFromDB } from './imageStorage';
 import { fetchRemoteOrUploadUrlAsCompactDataUrl, shrinkDataUrlForFirestore } from './imageCompression';
 
-export interface OrderItemRecord {
-  productId: string;
-  nameEnglish: string;
-  nameUrdu: string;
-  pricePkr: number;
-  quantity: number;
-  imageUrl: string;
-}
+import {
+  loadLocalGuestOrders,
+  saveLocalGuestOrder,
+  updateLocalGuestOrderStatus,
+  deleteLocalGuestOrder,
+  GUEST_ORDERS_STORAGE_KEY,
+  type CustomerOrder,
+  type OrderItemRecord,
+  type OrderStatus,
+} from './guestOrders';
 
-export type OrderStatus = 'pending' | 'confirmed' | 'dispatched' | 'delivered' | 'cancelled';
-
-export interface CustomerOrder {
-  id: string;
-  orderNumber: string;
-  customerUid: string;
-  customerEmail: string;
-  customerName: string;
-  customerPhone: string;
-  customerCity?: string;
-  customerAddress: string;
-  specialInstructions?: string;
-  paymentMethod: 'COD' | 'WhatsApp';
-  status: OrderStatus;
-  totalAmountPkr: number;
-  dateKey: string;
-  items: OrderItemRecord[];
-  createdAt?: any;
-  updatedAt?: any;
-  createdAtMs?: number;
-  updatedAtMs?: number;
-}
+export {
+  loadLocalGuestOrders,
+  saveLocalGuestOrder,
+  updateLocalGuestOrderStatus,
+  deleteLocalGuestOrder,
+  GUEST_ORDERS_STORAGE_KEY,
+  type CustomerOrder,
+  type OrderItemRecord,
+  type OrderStatus,
+};
 
 export interface PersistedStorePayload {
   soapsList: SoapVariant[];
@@ -62,63 +52,6 @@ export interface PersistedStorePayload {
   shopEmail: string;
   updatedAt: number;
   updatedBy?: string;
-}
-
-export const GUEST_ORDERS_STORAGE_KEY = 'sh_miracle_guest_orders_v1';
-
-export function loadLocalGuestOrders(): CustomerOrder[] {
-  try {
-    const raw = localStorage.getItem(GUEST_ORDERS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveLocalGuestOrder(order: CustomerOrder): void {
-  try {
-    const list = loadLocalGuestOrders();
-    const filtered = list.filter((o) => o.id !== order.id && o.orderNumber !== order.orderNumber);
-    localStorage.setItem(GUEST_ORDERS_STORAGE_KEY, JSON.stringify([order, ...filtered].slice(0, 200)));
-  } catch {
-    // ignore storage quota errors
-  }
-}
-
-export function updateLocalGuestOrderStatus(orderId: string, status: OrderStatus): boolean {
-  try {
-    const list = loadLocalGuestOrders();
-    let changed = false;
-    const next = list.map((o) => {
-      if (o.id === orderId || o.orderNumber === orderId) {
-        changed = true;
-        return { ...o, status, updatedAtMs: Date.now() };
-      }
-      return o;
-    });
-    if (changed) {
-      localStorage.setItem(GUEST_ORDERS_STORAGE_KEY, JSON.stringify(next));
-    }
-    return changed;
-  } catch {
-    return false;
-  }
-}
-
-export function deleteLocalGuestOrder(orderId: string): boolean {
-  try {
-    const list = loadLocalGuestOrders();
-    const next = list.filter((o) => o.id !== orderId && o.orderNumber !== orderId);
-    if (next.length !== list.length) {
-      localStorage.setItem(GUEST_ORDERS_STORAGE_KEY, JSON.stringify(next));
-      return true;
-    }
-    return false;
-  } catch {
-    return false;
-  }
 }
 
 export function getTodayDateKey(): string {
@@ -242,6 +175,7 @@ export async function saveStoreStateToFirestore(
     (user?.email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL;
 
   if (!user || !user.emailVerified || (!isPasswordAuth && !isBootstrappedOwner)) return;
+  await user.getIdToken().catch(() => '');
 
   const safeSoaps = await Promise.all(
     (payload.soapsList || []).slice(0, 200).map(async (s) => {
@@ -421,6 +355,9 @@ export async function placeOrderInFirestore(input: {
     docData.specialInstructions = input.specialInstructions.trim().slice(0, 300);
   }
 
+  const idToken =
+    isVerifiedGoogleUser && user ? await user.getIdToken().catch(() => '') : '';
+
   let firestoreOk = false;
   if (isVerifiedGoogleUser) {
     try {
@@ -436,8 +373,7 @@ export async function placeOrderInFirestore(input: {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
-    if (isVerifiedGoogleUser && user) {
-      const idToken = await user.getIdToken();
+    if (idToken) {
       headers.Authorization = `Bearer ${idToken}`;
     }
     const res = await fetch('/api/orders', {

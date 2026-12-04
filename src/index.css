@@ -2,9 +2,10 @@
 
 :root {
   --brand-primary: #C2410C;
-  --brand-accent: #240F07;
-  --brand-gold: #F59E0B;
   --brand-orange: #EA580C;
+  --brand-accent: #2A1208;
+  --brand-sale: #B91C1C;
+  --brand-gold: #F59E0B;
 }
 
 #nl-badge-frame,
@@ -36,12 +37,31 @@ script[data-nf-variant] {
   z-index: -99999 !important;
 }
 
+@keyframes announcementScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-announcement-scroll {
+  display: flex;
+  width: max-content;
+  animation: announcementScroll 26s linear infinite;
+}
+
+.animate-announcement-scroll:hover {
+  animation-play-state: paused;
+}
+
 @layer utilities {
   .font-sans {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
   .font-display {
-    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    font-family: 'Playfair Display', Georgia, serif;
   }
   .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -61,46 +81,47 @@ script[data-nf-variant] {
     scrollbar-width: none;
   }
 
-  /* Dynamic Studio Brand Helpers driven by --brand-primary & --brand-accent */
+  /* SH Miracle Burnt Orange & Roasted Espresso Brand Helpers */
   .text-brand {
-    color: color-mix(in srgb, var(--brand-primary, #C2410C) 84%, #1C0D06);
+    color: var(--brand-primary);
   }
   .bg-brand {
-    background-color: var(--brand-primary, #C2410C);
+    background-color: var(--brand-primary);
   }
   .bg-brand-hover:hover {
-    background-color: color-mix(in srgb, var(--brand-primary, #C2410C) 82%, #1C0D06);
+    background-color: #9A3412;
   }
   .bg-brand-soft {
-    background-color: color-mix(in srgb, var(--brand-primary, #C2410C) 12%, #FDE8D2);
+    background-color: #FDE4C8;
   }
   .border-brand {
-    border-color: var(--brand-primary, #C2410C);
+    border-color: var(--brand-primary);
   }
   .border-brand-soft {
-    border-color: color-mix(in srgb, var(--brand-primary, #C2410C) 28%, #E6B894);
+    border-color: #E6B894;
   }
 
-  /* Warm Sunlit Apricot-Sand & Saffron-Terracotta Storefront Surfaces (Non-White) */
+  /* Rich Warm Apricot Sandstone, Cream & Deep Espresso Surfaces */
   .bg-warm-canvas {
     background-color: #FCEAD7;
-    background-image:
-      radial-gradient(circle at 10% 8%, rgba(234, 88, 12, 0.11), transparent 42%),
-      radial-gradient(circle at 90% 24%, rgba(245, 158, 11, 0.12), transparent 38%);
   }
   .bg-studio-pearl {
-    background-color: #FDE4C8;
-    background-image:
-      radial-gradient(circle at 14% 16%, color-mix(in srgb, var(--brand-primary, #C2410C) 14%, transparent), transparent 46%),
-      radial-gradient(circle at 86% 20%, rgba(245, 158, 11, 0.18), transparent 44%);
+    background-color: #F9DEC1;
   }
   .bg-obsidian-glow {
-    background-color: var(--brand-accent, #240F07);
-    background-image:
-      radial-gradient(circle at 84% 18%, rgba(234, 88, 12, 0.34), transparent 50%),
-      radial-gradient(circle at 14% 86%, rgba(245, 158, 11, 0.22), transparent 46%),
-      linear-gradient(135deg, #240F07 0%, color-mix(in srgb, var(--brand-primary, #C2410C) 78%, #240F07) 100%);
+    background-color: #240F07;
+    background-image: linear-gradient(135deg, #240F07 0%, #4A1D0D 45%, #9A3412 100%);
   }
+}
+
+.product-card-opt {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+
+.below-fold-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -112,19 +133,19 @@ script[data-nf-variant] {
   }
 }
 
-/* Warm Apricot & Burnt Orange scrollbar */
+/* Warm Burnt Orange Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #FDE4C8;
+  background: #F9DEC1;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D98A54;
-  border-radius: 4px;
+  background: #D99A6C;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {

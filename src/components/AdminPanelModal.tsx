@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import { SoapVariant, StoreCategoryItem, matchesProductCategory, ADMIN_CATEGORY_OPTIONS } from '../data/soaps';
 export { ADMIN_CATEGORY_OPTIONS };
 import { MiracleProduct, VoiceoverScript, MIRACLE_VOICEOVER_SCRIPT } from '../data/shMiracleProducts';
@@ -25,7 +25,14 @@ import {
   Menu,
   ShieldCheck,
   ExternalLink,
+  Sparkles,
 } from 'lucide-react';
+
+const AdminAiUploadAgentSection = React.lazy(() =>
+  import('./admin/AdminAiUploadAgentSection').then((m) => ({
+    default: m.AdminAiUploadAgentSection,
+  }))
+);
 import { getValidProductImageUrl } from '../utils/productImages';
 import { PRIMARY_WHATSAPP_NUMBER } from '../utils/whatsapp';
 import { CustomerOrder, OrderStatus } from '../utils/firebaseStore';
@@ -68,6 +75,8 @@ interface AdminPanelModalProps {
   adminEmail?: string;
   adminRole?: AdminRole;
   adminToken?: string;
+  syncStatus?: 'idle' | 'saving' | 'saved';
+  onFlushSync?: () => void;
   onUpdateOwnerSession?: (token: string, user: AdminSessionUser) => void;
   onAdminSignOut?: () => Promise<void>;
 }
@@ -99,6 +108,7 @@ export interface UnifiedProductItem {
 
 type AdminTab =
   | 'dashboard'
+  | 'ai-agent'
   | 'live-website'
   | 'all-products'
   | 'add-product'
@@ -150,6 +160,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   adminEmail = 'alijang6629@gmail.com',
   adminRole = 'owner',
   adminToken = '',
+  syncStatus = 'idle',
+  onFlushSync,
   onUpdateOwnerSession,
   onAdminSignOut,
 }) => {
@@ -571,6 +583,14 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       visible: true,
     },
     {
+      id: 'ai-agent',
+      label: 'AI Product Agent',
+      labelUr: 'AI پروڈکٹ ایجنٹ',
+      icon: Sparkles,
+      badge: '500+',
+      visible: canEdit,
+    },
+    {
       id: 'all-products',
       label: 'All Products',
       labelUr: 'پروڈکٹس',
@@ -720,7 +740,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
         <button
           type="button"
-          onClick={onClose}
+          onClick={() => {
+            onFlushSync?.();
+            onClose();
+          }}
           className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-orange-100 text-xs font-semibold flex items-center justify-between cursor-pointer transition-colors"
         >
           <span>View Storefront</span>
@@ -730,7 +753,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         {onAdminSignOut && (
           <button
             type="button"
-            onClick={onAdminSignOut}
+            onClick={() => {
+              onFlushSync?.();
+              onAdminSignOut();
+            }}
             className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-rose-400/35 text-rose-200 hover:bg-rose-500/15 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -778,7 +804,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
             </button>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#9A7563]">
+              <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#5C3D2E]">
                 <span>Console</span>
                 <span>/</span>
                 <span className="text-[#C2410C] font-semibold truncate">{activeNavMeta.label}</span>
@@ -790,6 +816,19 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {syncStatus !== 'idle' && (
+              <span
+                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold border ${
+                  syncStatus === 'saving'
+                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                }`}
+              >
+                {syncStatus === 'saved' && <CheckCircle2 className="w-3 h-3" aria-hidden="true" />}
+                <span>{syncStatus === 'saving' ? 'Saving...' : 'Saved'}</span>
+              </span>
+            )}
+
             {isOwner && (
               confirmReset ? (
                 <div className="flex items-center gap-1.5">
@@ -828,6 +867,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  onFlushSync?.();
                   showToast('تمام تبدیلیاں محفوظ ہو گئیں!');
                   setTimeout(() => onClose(), 300);
                 }}
@@ -841,7 +881,11 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => {
+                onFlushSync?.();
+                onClose();
+              }}
+              aria-label="Close Admin Console"
               className="w-9 h-9 sm:w-auto sm:px-3 rounded-lg border border-[#F0D6C4] hover:bg-[#FFF1E6] text-[#5C3D2E] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
               title="Close Admin Console"
             >
@@ -873,7 +917,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       : 'bg-[#FFF9F5] text-[#5C3D2E] border border-[#F0D6C4]'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-orange-300' : 'text-[#9A7563]'}`} />
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-orange-300' : 'text-[#5C3D2E]'}`} />
                   <span>{item.label}</span>
                 </button>
               );
@@ -893,6 +937,27 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
               />
             )}
 
+            {activeTab === 'ai-agent' && canEdit && (
+              <Suspense
+                fallback={
+                  <div className="bg-white border border-[#F0D6C4] rounded-2xl p-8 text-center text-sm text-[#5C3D2E]">
+                    Loading AI Product Upload Agent workspace...
+                  </div>
+                }
+              >
+                <AdminAiUploadAgentSection
+                  unifiedProducts={unifiedProducts}
+                  allCategoryOptions={allCategoryOptions}
+                  adminToken={adminToken}
+                  adminRole={adminRole}
+                  adminEmail={adminEmail}
+                  onAddNewProduct={onAddNewProduct}
+                  onFlushSync={onFlushSync}
+                  showToast={showToast}
+                />
+              </Suspense>
+            )}
+
             {activeTab === 'live-website' && canEdit && (
               <AdminWebsiteCmsSection
                 siteConfig={siteConfig}
@@ -909,6 +974,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                 processUploadedImageFile={processUploadedImageFile}
                 showToast={showToast}
                 onSaveAndExit={() => {
+                  onFlushSync?.();
                   showToast('تبدیلیاں محفوظ ہو گئیں!');
                   setTimeout(() => onClose(), 300);
                 }}
@@ -980,7 +1046,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                 onUploadImageFile={(file) =>
                   processUploadedImageFile(file, `prod_${editingItem.slug || editingItem.originalId}`)
                 }
-                onCloseAdmin={onClose}
+                onCloseAdmin={() => {
+                  onFlushSync?.();
+                  onClose();
+                }}
               />
             )}
 
@@ -1010,7 +1079,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                 onUploadImageFile={(file) =>
                   processUploadedImageFile(file, `prod_new_${Date.now()}`)
                 }
-                onCloseAdmin={onClose}
+                onCloseAdmin={() => {
+                  onFlushSync?.();
+                  onClose();
+                }}
               />
             )}
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { SoapVariant, StoreCategoryItem, MAIN_STORE_CATEGORIES, CATEGORIES, matchesProductCategory } from '../data/soaps';
 import { MiracleProduct, VoiceoverScript } from '../data/shMiracleProducts';
 import { SiteConfig, DEFAULT_SITE_CONFIG } from '../data/siteConfig';
-import { LOCKED_SITE_IMAGES } from '../utils/productImages';
+import { LOCKED_SITE_IMAGES, getResponsiveSrcSet, getSmallStudioImageUrl } from '../utils/productImages';
 import { BrandStory } from './BrandStory';
 import { SoapCard } from './SoapCard';
 import {
@@ -185,13 +185,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="relative aspect-[4/3] sm:aspect-[5/4] lg:aspect-[4/4.2] rounded-2xl overflow-hidden bg-[#240F07]">
                   <img
                     src={resolvedHeroImage}
+                    srcSet={getResponsiveSrcSet(resolvedHeroImage)}
+                    sizes="(max-width: 1023px) 92vw, 480px"
                     alt={`${siteConfig.storeName} handcrafted cold-process herbal soaps and botanical haircare collection`}
                     referrerPolicy="no-referrer"
                     loading="eager"
-                    decoding="async"
+                    decoding="sync"
                     fetchPriority="high"
-                    width={1080}
-                    height={603}
+                    width={960}
+                    height={536}
                     onError={(e) => {
                       if (e.currentTarget.src !== LOCKED_SITE_IMAGES.heroBgImageUrl) {
                         e.currentTarget.src = LOCKED_SITE_IMAGES.heroBgImageUrl;
@@ -225,7 +227,15 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Haircare Spotlight */}
             <div
+              role="button"
+              tabIndex={0}
               onClick={() => onNavigateToProducts(siteConfig.topRightPromo.targetCategory || 'shampoos')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onNavigateToProducts(siteConfig.topRightPromo.targetCategory || 'shampoos');
+                }
+              }}
               className="rounded-2xl bg-[#FFF3E6] border border-[#E6B894] hover:border-amber-300 p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer group transition-all shadow-md"
             >
               <div className="space-y-1.5 min-w-0">
@@ -248,29 +258,37 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </span>
                 </div>
               </div>
-              <div className="w-24 h-20 sm:w-28 sm:h-24 rounded-xl overflow-hidden border border-[#E6B894] shrink-0 bg-[#FDE4C8]">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden border border-[#E6B894] shrink-0 bg-[#FFF9F2] p-1.5 flex items-center justify-center">
                 <img
-                  src={resolvedTopPromoImage}
+                  src={getSmallStudioImageUrl(resolvedTopPromoImage) || resolvedTopPromoImage}
                   alt=""
                   aria-hidden="true"
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
-                  width={720}
-                  height={538}
+                  width={360}
+                  height={269}
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     if (e.currentTarget.src !== LOCKED_SITE_IMAGES.topRightPromoImageUrl) {
                       e.currentTarget.src = LOCKED_SITE_IMAGES.topRightPromoImageUrl;
                     }
                   }}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
             </div>
 
             {/* Organic Soaps Spotlight */}
             <div
+              role="button"
+              tabIndex={0}
               onClick={() => onNavigateToProducts(siteConfig.bottomRightPromo.targetCategory || 'soaps')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onNavigateToProducts(siteConfig.bottomRightPromo.targetCategory || 'soaps');
+                }
+              }}
               className="rounded-2xl bg-[#FFF3E6] border border-[#E6B894] hover:border-amber-300 p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer group transition-all shadow-md"
             >
               <div className="space-y-1.5 min-w-0">
@@ -293,22 +311,22 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </span>
                 </div>
               </div>
-              <div className="w-24 h-20 sm:w-28 sm:h-24 rounded-xl overflow-hidden border border-[#E6B894] shrink-0 bg-[#FDE4C8]">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden border border-[#E6B894] shrink-0 bg-[#FFF9F2] p-1.5 flex items-center justify-center">
                 <img
-                  src={resolvedBottomPromoImage}
+                  src={getSmallStudioImageUrl(resolvedBottomPromoImage) || resolvedBottomPromoImage}
                   alt=""
                   aria-hidden="true"
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
-                  width={720}
-                  height={538}
+                  width={360}
+                  height={269}
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     if (e.currentTarget.src !== LOCKED_SITE_IMAGES.bottomRightPromoImageUrl) {
                       e.currentTarget.src = LOCKED_SITE_IMAGES.bottomRightPromoImageUrl;
                     }
                   }}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
             </div>
@@ -346,7 +364,19 @@ export const HomePage: React.FC<HomePageProps> = ({
           ].map((item, idx) => (
             <div
               key={idx}
+              role={item.onClick ? 'button' : undefined}
+              tabIndex={item.onClick ? 0 : undefined}
               onClick={item.onClick}
+              onKeyDown={
+                item.onClick
+                  ? (e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        item.onClick?.();
+                      }
+                    }
+                  : undefined
+              }
               className={`p-4 sm:p-5 flex items-start sm:items-center gap-3 ${
                 item.onClick ? 'cursor-pointer hover:bg-[#FDE4C8] transition-colors' : ''
               }`}
@@ -447,7 +477,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* Responsive 2-Col Mobile / 4-Col Desktop Grid */}
         {displayedGridProducts.length === 0 ? (
           <div className="bg-[#FFF3E6] rounded-2xl p-10 text-center border border-[#E6B894]">
-            <p className="text-sm font-semibold text-[#6E4735]">
+            <p className="text-sm font-semibold text-[#5C3D2E]">
               {isUrdu
                 ? 'اس کیٹیگری میں ابھی کوئی پروڈکٹ نہیں ہے۔'
                 : 'No products found in this category.'}
@@ -508,7 +538,15 @@ export const HomePage: React.FC<HomePageProps> = ({
             return (
               <div
                 key={idx}
+                role="button"
+                tabIndex={0}
                 onClick={() => onNavigateToProducts(banner.targetCategory || 'all')}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onNavigateToProducts(banner.targetCategory || 'all');
+                  }
+                }}
                 className={`rounded-2xl border p-5 sm:p-6 flex items-center justify-between gap-4 cursor-pointer transition-all group shadow-2xs ${theme.wrap}`}
               >
                 <div className="space-y-1.5">

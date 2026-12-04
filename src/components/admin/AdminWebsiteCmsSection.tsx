@@ -71,7 +71,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
           <h2 className="font-display text-lg font-bold text-[#231109]">
             ویب سائٹ کسٹمائزر (Website & Theme CMS)
           </h2>
-          <p className="text-xs text-[#7D5A4A] mt-0.5">
+          <p className="text-xs text-[#5C3D2E] mt-0.5">
             لوگو، کلر تھیم، ہیرو بینر، آفر کارڈز اور فوٹر نمبر یہاں سے براہِ راست تبدیل کریں
           </p>
         </div>
@@ -89,7 +89,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                   active ? 'bg-[#231109] text-white' : 'text-[#5C3D2E] hover:text-[#231109]'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${active ? 'text-[#EA580C]' : 'text-[#9A7563]'}`} />
+                <Icon className={`w-3.5 h-3.5 ${active ? 'text-[#EA580C]' : 'text-[#5C3D2E]'}`} />
                 <span>{t.label}</span>
               </button>
             );
@@ -107,7 +107,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                 <h3 className="font-display text-sm font-bold text-[#231109]">
                   Theme Color Presets (ویب سائٹ تھیم کلر)
                 </h3>
-                <p className="text-xs text-[#7D5A4A]">ایک کلک میں پوری ویب سائٹ کا پرائمری اور ایکسنٹ رنگ منتخب کریں</p>
+                <p className="text-xs text-[#5C3D2E]">ایک کلک میں پوری ویب سائٹ کا پرائمری اور ایکسنٹ رنگ منتخب کریں</p>
               </div>
               <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#F0D6C4] bg-[#FFF9F5] text-xs font-semibold cursor-pointer">
                 <span>Custom Primary:</span>
@@ -431,7 +431,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                 <h3 className="font-display text-sm font-bold text-[#231109]">
                   Main Hero Banner (ہیرو بینر)
                 </h3>
-                <p className="text-xs text-[#7D5A4A]">اسٹور کے فرنٹ پیج کی بڑی سرخی اور بیک گراؤنڈ امیج</p>
+                <p className="text-xs text-[#5C3D2E]">اسٹور کے فرنٹ پیج کی بڑی سرخی اور بیک گراؤنڈ امیج</p>
               </div>
               <label className="min-h-[40px] px-4 py-2 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white font-bold text-xs flex items-center gap-2 cursor-pointer transition-colors">
                 <Camera className="w-4 h-4" />
@@ -454,15 +454,15 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <div className="lg:col-span-4 space-y-3">
-                <div className="aspect-[16/10] rounded-xl overflow-hidden border border-[#F0D6C4] bg-[#231109]">
+                <div className="h-36 sm:h-40 rounded-xl overflow-hidden border border-[#F0D6C4] bg-[#231109] p-1.5 flex items-center justify-center">
                   <img
                     src={siteConfig.heroBgImageUrl}
                     alt="Hero preview"
-                    className="w-full h-full object-cover opacity-85"
+                    className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-[#7D5A4A] block mb-1">Hero Badge</label>
+                  <label className="text-[11px] font-semibold text-[#5C3D2E] block mb-1">Hero Badge</label>
                   <input
                     type="text"
                     value={siteConfig.heroBadgeEn}
@@ -540,9 +540,20 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
               const promo = siteConfig[card.key];
               return (
                 <div key={card.key} className="bg-white rounded-xl border border-[#F0D6C4] p-5 space-y-3">
-                  <div className="flex items-center justify-between border-b border-[#F5E2D4] pb-3">
-                    <h4 className="font-display text-sm font-bold text-[#231109]">{card.title}</h4>
-                    <label className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#231109] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                  <div className="flex items-center justify-between border-b border-[#F5E2D4] pb-3 gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {promo.imageUrl && (
+                        <div className="w-11 h-11 rounded-lg border border-[#F0D6C4] bg-[#FFF9F5] p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                          <img
+                            src={promo.imageUrl}
+                            alt={card.title}
+                            className="max-w-full max-h-full w-auto h-auto object-contain rounded"
+                          />
+                        </div>
+                      )}
+                      <h4 className="font-display text-sm font-bold text-[#231109] truncate">{card.title}</h4>
+                    </div>
+                    <label className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#231109] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0">
                       <Camera className="w-3.5 h-3.5 text-[#EA580C]" />
                       <span>Photo</span>
                       <input
@@ -660,7 +671,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
               {siteConfig.midBanners.map((banner, idx) => (
                 <div key={idx} className="p-4 rounded-xl bg-[#FFF9F5] border border-[#F0D6C4] space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono font-bold text-[#9A7563]">BANNER 0{idx + 1}</span>
+                    <span className="text-[11px] font-mono font-bold text-[#5C3D2E]">BANNER 0{idx + 1}</span>
                     <input
                       type="text"
                       value={banner.badge}
@@ -730,7 +741,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                   className="w-full min-h-[42px] pl-10 pr-3 py-2 rounded-xl border border-[#F0D6C4] bg-[#FFF9F5] font-mono text-sm font-bold"
                 />
               </div>
-              <p className="text-[11px] text-[#7D5A4A] mt-1.5">
+              <p className="text-[11px] text-[#5C3D2E] mt-1.5">
                 Active Store Lines:{' '}
                 <span className="font-mono font-semibold text-[#C2410C]">
                   {getStoreWhatsAppLines(shopNumber)
@@ -777,7 +788,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                 Dispatch Location & Hours
               </label>
               <div className="relative">
-                <MapPin className="w-4 h-4 text-[#9A7563] absolute left-3 top-1/2 -translate-y-1/2" />
+                <MapPin className="w-4 h-4 text-[#5C3D2E] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={siteConfig.footerAddress}
@@ -811,7 +822,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                   <h4 className="font-display text-sm font-bold text-[#231109]">
                     Official Social Media Accounts (سوشل میڈیا لنکس)
                   </h4>
-                  <p className="text-[11px] text-[#7D5A4A] mt-0.5">
+                  <p className="text-[11px] text-[#5C3D2E] mt-0.5">
                     اپنا TikTok، Instagram اور Facebook لنک یا @username درج کریں — ویب سائٹ کے تمام بٹن خودکار اپڈیٹ ہو جائیں گے
                   </p>
                 </div>
@@ -850,7 +861,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                             profile.isConfigured
                               ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-[#FFF1E6] text-[#7D5A4A]'
+                              : 'bg-[#FFF1E6] text-[#5C3D2E]'
                           }`}
                         >
                           {profile.isConfigured ? 'Linked ✓' : 'Default'}
@@ -866,7 +877,7 @@ export const AdminWebsiteCmsSection: React.FC<AdminWebsiteCmsSectionProps> = ({
                       />
 
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-[#9A7563] truncate max-w-[160px] font-mono">
+                        <span className="text-[#5C3D2E] truncate max-w-[160px] font-mono">
                           {profile.href}
                         </span>
                         <a
