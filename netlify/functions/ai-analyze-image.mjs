@@ -123,14 +123,20 @@ export const handler = async (event) => {
       };
     }
 
-    const apiKey = (process.env.GEMINI_API_KEY || process.env.API_KEY || '').trim();
+    const rawApiKey =
+      process.env.GEMINI_API_KEY ||
+      process.env.GOOGLE_GEMINI_API_KEY ||
+      process.env.GOOGLE_API_KEY ||
+      process.env.API_KEY ||
+      '';
+    const apiKey = rawApiKey.replace(/^["']|["']$/g, '').trim();
     if (!apiKey) {
       return {
         statusCode: 503,
         headers: CORS_HEADERS,
         body: JSON.stringify({
           error:
-            'GEMINI_API_KEY is missing in Netlify Environment Variables. Add GEMINI_API_KEY in Netlify Site configuration > Environment variables.',
+            'GEMINI_API_KEY is not configured in Netlify Environment Variables. Add GEMINI_API_KEY (Functions scope) in Netlify Site configuration > Environment variables, then trigger a fresh deploy.',
           requiresBillingOrKey: true,
         }),
       };
@@ -317,7 +323,8 @@ ${categoryOptionsText}
             errMsg.includes('high demand') ||
             errMsg.includes('unavailable') ||
             errMsg.includes('resource_exhausted') ||
-            errMsg.includes('not found');
+            errMsg.includes('not found') ||
+            errMsg.includes('not supported');
           if (!isRetryable) throw err;
           if (attempt < maxAttempts) {
             await new Promise((r) => setTimeout(r, 350 * attempt));

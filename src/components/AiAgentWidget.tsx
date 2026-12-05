@@ -190,25 +190,55 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
       }
 
       if (!response.ok || looksLikeHtml || !data?.reply) {
+        // Match up to 2 relevant in-stock products from the customer's question without faking an AI response
+        const qTokens = textToSend
+          .toLowerCase()
+          .split(/[^a-z0-9\u0600-\u06FF]+/)
+          .filter((t) => t.length >= 3);
+        const matchedItems = soaps
+          .filter((s) => s.inStock !== false)
+          .map((s) => {
+            const hay = `${s.nameEnglish} ${s.nameUrdu} ${s.category} ${s.shortBenefitEnglish} ${s.fullBenefitEnglish}`.toLowerCase();
+            const score = qTokens.reduce((acc, tok) => (hay.includes(tok) ? acc + 1 : acc), 0);
+            return { item: s, score };
+          })
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 2)
+          .map((x) => x.item);
+
+        const suggestionsLine =
+          matchedItems.length > 0
+            ? isUrdu
+              ? `\n\nمتعلقہ مصنوعات:\n${matchedItems
+                  .map((m) => `• ${m.nameUrdu} (${m.nameEnglish}) — Rs. ${m.pricePkr}`)
+                  .join('\n')}`
+              : `\n\nPopular catalog matches for your question:\n${matchedItems
+                  .map((m) => `• ${m.nameEnglish} (${m.nameUrdu}) — Rs. ${m.pricePkr}`)
+                  .join('\n')}`
+            : '';
+
         let errMessage = '';
-        if (response.status === 404 || looksLikeHtml) {
+        if (
+          response.status === 404 ||
+          looksLikeHtml ||
+          response.status === 503 ||
+          response.status === 403 ||
+          response.status === 401 ||
+          Boolean(data?.requiresBillingOrKey)
+        ) {
           errMessage = isUrdu
-            ? `لائیو AI چیٹ اس وقت اس ہوسٹ پر دستیاب نہیں ہے (Netlify Functions یا GEMINI_API_KEY چیک کریں)۔ آپ براہ راست "فوری آرڈر" (Order Form) ٹیب استعمال کر سکتے ہیں یا واٹس ایپ (${numbersSummary}) پر فوراً رابطہ کر سکتے ہیں۔`
-            : `Live AI chat is unavailable on static-only hosting right now. If hosting on Netlify, ensure netlify.toml functions are deployed with GEMINI_API_KEY, or use the Order Form tab above / WhatsApp (${numbersSummary}) for instant herbal advice and orders.`;
-        } else if (response.status === 503 || response.status === 429) {
+            ? `لائیو AI چیٹ اس وقت عارضی طور پر دستیاب نہیں ہے۔ آپ اوپر موجود "فوری آرڈر" (Order Form) ٹیب کے ذریعے آرڈر بک کر سکتے ہیں یا واٹس ایپ (${numbersSummary}) پر براہ راست ہربل مشورہ اور کیش آن ڈیلیوری آرڈر حاصل کر سکتے ہیں۔${suggestionsLine}`
+            : `Live AI assistant is temporarily offline right now. You can book directly using the Order Form tab above or message us on WhatsApp (${numbersSummary}) for immediate herbal skincare advice and Cash on Delivery orders.${suggestionsLine}`;
+        } else if (response.status === 429) {
           errMessage = isUrdu
-            ? `اس وقت AI سروس پر رش زیادہ ہے یا GEMINI_API_KEY درکار ہے۔ براہ کرم چند سیکنڈ بعد دوبارہ کوشش کریں یا واٹس ایپ (${numbersSummary}) پر رابطہ کریں۔`
-            : `${data?.error || 'The AI consultant is temporarily unavailable.'}\n\nPlease try again shortly or reach us directly on WhatsApp (${numbersSummary}).`;
-        } else if (response.status === 403 || response.status === 401 || Boolean(data?.requiresBillingOrKey)) {
-          errMessage = isUrdu
-            ? `${data?.error ? `${data.error}\n\n` : ''}براہ کرم Settings > Secrets یا Netlify Environment Variables میں Gemini API Key چیک کریں۔ فی الحال آپ Order Form ٹیب یا واٹس ایپ (${numbersSummary}) کے ذریعے براہ راست آرڈر کر سکتے ہیں۔`
-            : `${data?.error || 'AI service configuration needed.'}\n\nMeanwhile, you can order or inquire directly via the Order Form tab or WhatsApp (${numbersSummary}).`;
+            ? `اس وقت مصروفیت کی وجہ سے AI جواب میں تاخیر ہو رہی ہے۔ براہ کرم چند سیکنڈ بعد دوبارہ کوشش کریں یا واٹس ایپ (${numbersSummary}) پر رابطہ کریں۔${suggestionsLine}`
+            : `Our herbal assistant is currently busy. Please try again in a few moments or message us directly on WhatsApp (${numbersSummary}).${suggestionsLine}`;
         } else {
           errMessage =
-            data?.error ||
-            (isUrdu
-              ? `اس وقت AI جواب موصول نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں یا واٹس ایپ (${numbersSummary}) پر رابطہ کریں۔`
-              : `Unable to reach the AI consultant right now. Please try again or reach us on WhatsApp (${numbersSummary}).`);
+            isUrdu
+              ? `اس وقت AI جواب موصول نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں یا واٹس ایپ (${numbersSummary}) پر رابطہ کریں۔${suggestionsLine}`
+              : `Unable to reach the assistant right now. Please try again shortly or reach us on WhatsApp (${numbersSummary}).${suggestionsLine}`;
         }
 
         const statusMsg: Message = {

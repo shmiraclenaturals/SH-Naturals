@@ -507,12 +507,22 @@ app.use((_req, res, next) => {
 app.use('/uploads', express.static(PUBLIC_UPLOADS_DIR, { maxAge: '365d', immutable: true }));
 app.use('/uploads', express.static(DIST_UPLOADS_DIR, { maxAge: '365d', immutable: true }));
 
+function resolveGeminiApiKey(): string {
+  const raw =
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_GEMINI_API_KEY ||
+    process.env.GOOGLE_API_KEY ||
+    process.env.API_KEY ||
+    '';
+  return raw.replace(/^["']|["']$/g, '').trim();
+}
+
 // API Health
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     runtime: 'express',
-    geminiConfigured: Boolean((process.env.GEMINI_API_KEY || process.env.API_KEY || '').trim()),
+    geminiConfigured: Boolean(resolveGeminiApiKey()),
     timestamp: new Date().toISOString(),
   });
 });
@@ -1093,7 +1103,7 @@ app.post('/api/store-state', requireAdminRole(['owner', 'manager']), (req, res) 
 app.post('/api/agent/chat', async (req, res) => {
   try {
     const { messages, userLanguage, shopNumber, shopEmail, catalogContext, siteContext } = req.body || {};
-    const apiKey = (process.env.GEMINI_API_KEY || process.env.API_KEY || '').trim();
+    const apiKey = resolveGeminiApiKey();
 
     if (!apiKey) {
       return res.status(503).json({
@@ -1623,7 +1633,7 @@ app.post('/api/admin/ai-agent/upload-asset', requireAdminAccess(['owner', 'manag
 // Read-only Multimodal Gemini Analysis for Product Photos (does NOT write/edit/publish anything)
 app.post('/api/admin/ai-agent/analyze-image', requireAdminAccess(['owner', 'manager']), async (req, res) => {
   try {
-    const apiKey = (process.env.GEMINI_API_KEY || process.env.API_KEY || '').trim();
+    const apiKey = resolveGeminiApiKey();
     if (!apiKey) {
       return res.status(503).json({
         error: 'GEMINI_API_KEY is not configured. Please add your Gemini API key in Settings > Secrets.',

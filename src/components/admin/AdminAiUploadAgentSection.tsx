@@ -47,6 +47,7 @@ import {
   deleteAiDraftApi,
   downloadProjectZipApi,
   fetchAiDraftsApi,
+  fetchAiHealthStatusApi,
   fetchAiLogsApi,
   fetchAiSettingsApi,
   findDuplicateReason,
@@ -160,6 +161,13 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
   }>({ mode: null, draft: null });
 
   const [zipDownloading, setZipDownloading] = useState(false);
+  const [healthStatus, setHealthStatus] = useState<{
+    checking: boolean;
+    runtime?: string;
+    geminiConfigured?: boolean;
+    hint?: string;
+    error?: string;
+  }>({ checking: false });
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const folderInputRef = useRef<HTMLInputElement | null>(null);
@@ -2534,17 +2542,71 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
             </div>
           </div>
 
-          <div className="bg-white border border-[#F0D6C4] rounded-2xl p-5 space-y-2.5 text-xs text-[#5C3D2E]">
-            <div className="flex items-center gap-2 text-[#231109] font-bold text-sm">
-              <BookOpen className="w-4 h-4 text-[#C2410C]" />
-              <span>Environment & Security Setup Summary</span>
+          <div className="bg-white border border-[#F0D6C4] rounded-2xl p-5 space-y-3 text-xs text-[#5C3D2E]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[#231109] font-bold text-sm">
+                <BookOpen className="w-4 h-4 text-[#C2410C]" />
+                <span>Environment & Security Setup Summary</span>
+              </div>
+
+              <button
+                type="button"
+                disabled={healthStatus.checking}
+                onClick={async () => {
+                  setHealthStatus({ checking: true });
+                  try {
+                    const info = await fetchAiHealthStatusApi();
+                    setHealthStatus({
+                      checking: false,
+                      runtime: info.runtime,
+                      geminiConfigured: info.geminiConfigured,
+                      hint: info.hint,
+                    });
+                  } catch (err: any) {
+                    setHealthStatus({
+                      checking: false,
+                      error: err?.message || 'Health check failed on static host.',
+                    });
+                  }
+                }}
+                className="min-h-[34px] px-3 py-1.5 rounded-lg border border-[#F0D6C4] bg-[#FFF9F5] hover:bg-[#FFF1E6] text-[#231109] font-bold text-[11px] flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-[#C2410C] ${healthStatus.checking ? 'animate-spin' : ''}`} />
+                <span>{healthStatus.checking ? 'Checking...' : 'Check Live AI Connection'}</span>
+              </button>
             </div>
+
+            {!healthStatus.checking && (healthStatus.runtime || healthStatus.error) && (
+              <div
+                className={`p-3 rounded-xl border text-[11px] space-y-1 ${
+                  healthStatus.geminiConfigured
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                    : 'bg-amber-50 border-amber-300 text-amber-950'
+                }`}
+              >
+                {healthStatus.error ? (
+                  <p className="font-semibold">{healthStatus.error}</p>
+                ) : (
+                  <>
+                    <p className="font-bold">
+                      Runtime: <span className="font-mono">{healthStatus.runtime}</span> · Gemini Key:{' '}
+                      {healthStatus.geminiConfigured ? 'Configured & Ready' : 'Missing in Host Environment'}
+                    </p>
+                    {healthStatus.hint && <p>{healthStatus.hint}</p>}
+                  </>
+                )}
+              </div>
+            )}
+
             <ul className="space-y-1.5 list-disc pl-5">
               <li>
-                <strong>Gemini API Key:</strong> Set <code>GEMINI_API_KEY</code> in <strong>AI Studio Settings → Secrets</strong> and in <strong>Netlify → Site configuration → Environment variables</strong> for <code>sh-naturals.netlify.app</code>.
+                <strong>Gemini API Key (Netlify):</strong> In Netlify Dashboard go to{' '}
+                <strong>Site configuration → Environment variables</strong>, add{' '}
+                <code>GEMINI_API_KEY</code> (with <strong>Functions</strong> / <strong>All scopes</strong> checked), and then run{' '}
+                <strong>Deploys → Trigger deploy → Clear cache and deploy site</strong>.
               </li>
               <li>
-                <strong>Netlify Serverless Functions:</strong> <code>netlify.toml</code> + <code>netlify/functions/</code> power live <code>/api/agent/chat</code> and <code>/api/admin/ai-agent/analyze-image</code> on Netlify without static-only 404s.
+                <strong>Netlify Serverless Functions:</strong> <code>netlify.toml</code> + <code>netlify/functions/</code> power live <code>/api/agent/chat</code> and <code>/api/admin/ai-agent/analyze-image</code> on <code>sh-naturals.netlify.app</code>.
               </li>
               <li>
                 <strong>Admin Login & Firestore Rules:</strong> Email & Password strictly enforced for Owner (<code>alijang6629@gmail.com</code>). Collections <code>/aiDrafts</code> and append-only <code>/aiApprovalLogs</code> block Google OAuth & unauthorized writes.

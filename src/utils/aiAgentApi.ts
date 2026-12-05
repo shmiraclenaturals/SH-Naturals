@@ -365,6 +365,22 @@ export function prepareImageForAnalysis(sourceDataUrl: string): Promise<string> 
   });
 }
 
+export async function fetchAiHealthStatusApi(): Promise<{
+  status: string;
+  runtime: string;
+  geminiConfigured: boolean;
+  hint?: string;
+}> {
+  const res = await fetch(apiUrl('/api/health'), { cache: 'no-store' });
+  const data = await parseApiJson(res, 'Could not reach AI health endpoint.');
+  return {
+    status: String(data?.status || 'ok'),
+    runtime: String(data?.runtime || 'unknown'),
+    geminiConfigured: Boolean(data?.geminiConfigured),
+    hint: typeof data?.hint === 'string' ? data.hint : undefined,
+  };
+}
+
 export async function fetchAiSettingsApi(adminToken: string): Promise<MasterPermissionState> {
   const headers = await buildAdminHeaders(adminToken);
   const res = await fetch(apiUrl('/api/admin/ai-agent/permission'), { headers });

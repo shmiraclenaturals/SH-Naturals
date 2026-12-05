@@ -22,14 +22,20 @@ export const handler = async (event) => {
   try {
     const body = event.body ? JSON.parse(event.body) : {};
     const { messages, userLanguage, shopNumber, shopEmail, catalogContext, siteContext } = body || {};
-    const apiKey = (process.env.GEMINI_API_KEY || process.env.API_KEY || '').trim();
+    const rawApiKey =
+      process.env.GEMINI_API_KEY ||
+      process.env.GOOGLE_GEMINI_API_KEY ||
+      process.env.GOOGLE_API_KEY ||
+      process.env.API_KEY ||
+      '';
+    const apiKey = rawApiKey.replace(/^["']|["']$/g, '').trim();
 
     if (!apiKey) {
       return {
         statusCode: 503,
         headers: CORS_HEADERS,
         body: JSON.stringify({
-          error: 'GEMINI_API_KEY is not configured in Netlify Environment Variables (Site configuration > Environment variables).',
+          error: 'GEMINI_API_KEY is not configured in Netlify Environment Variables (Site configuration > Environment variables). After saving it with Functions scope enabled, trigger a fresh deploy on Netlify.',
           requiresBillingOrKey: true,
         }),
       };
@@ -153,7 +159,8 @@ GUIDELINES:
             msg.includes('high demand') ||
             msg.includes('unavailable') ||
             msg.includes('resource_exhausted') ||
-            msg.includes('not found');
+            msg.includes('not found') ||
+            msg.includes('not supported');
           if (!retryable) throw err;
           if (attempt < maxAttempts) {
             await new Promise((r) => setTimeout(r, 350 * attempt));
