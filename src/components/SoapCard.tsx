@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { SoapVariant } from '../data/soaps';
-import { Check, ArrowUpRight, Scale, ShoppingBag, Star, Share2 } from 'lucide-react';
+import { Check, ArrowUpRight, Scale, ShoppingBag, Star, Share2, Truck } from 'lucide-react';
 import { shareProductNative } from '../utils/shareUtils';
 import {
   getValidProductImageUrl,
@@ -14,7 +14,9 @@ interface SoapCardProps {
   langMode: 'ur' | 'en' | 'bi';
   onSelect: (soap: SoapVariant) => void;
   onAddToCart: (soap: SoapVariant) => void;
+  onOrderNow?: (soap: SoapVariant) => void;
   isInCart: boolean;
+  cartQty?: number;
   onToggleCompare: (soap: SoapVariant) => void;
   isCompared: boolean;
   onShare?: (soap: SoapVariant) => void;
@@ -25,7 +27,9 @@ export const SoapCard: React.FC<SoapCardProps> = ({
   langMode,
   onSelect,
   onAddToCart,
+  onOrderNow,
   isInCart,
+  cartQty = 0,
   onToggleCompare,
   isCompared,
   onShare,
@@ -43,6 +47,7 @@ export const SoapCard: React.FC<SoapCardProps> = ({
   const discountPercent = regularPrice > soap.pricePkr
     ? Math.round(((regularPrice - soap.pricePkr) / regularPrice) * 100)
     : 0;
+  const displayQty = cartQty > 0 ? cartQty : isInCart ? 1 : 0;
 
   const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -192,9 +197,15 @@ export const SoapCard: React.FC<SoapCardProps> = ({
                 </span>
               )}
             </div>
-            <span className="hidden sm:inline font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5C3D2E]">
-              COD
-            </span>
+            <button
+              type="button"
+              onClick={() => onSelect(soap)}
+              className="inline-flex items-center gap-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5C3D2E] hover:text-brand cursor-pointer"
+              title={isUrdu ? 'مکمل تفصیل دیکھیں' : 'View Product Details'}
+            >
+              <span>{isUrdu ? 'تفصیل' : 'Details'}</span>
+              <ArrowUpRight className="w-3 h-3" />
+            </button>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -202,38 +213,53 @@ export const SoapCard: React.FC<SoapCardProps> = ({
               type="button"
               disabled={soap.inStock === false}
               onClick={() => onAddToCart(soap)}
-              className={`flex-1 min-h-[42px] px-2.5 sm:px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors ${
+              className={`flex-1 min-h-[42px] px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 transition-colors ${
                 soap.inStock === false
                   ? 'bg-[#FDE4C8] text-[#5C3D2E] border border-[#E6B894] cursor-not-allowed'
-                  : isInCart
-                  ? 'bg-[#2A1208] text-white cursor-pointer'
+                  : displayQty > 0
+                  ? 'bg-[#2A1208] hover:bg-[#9A3412] text-white cursor-pointer'
                   : 'bg-brand bg-brand-hover text-white cursor-pointer'
               }`}
             >
               {soap.inStock === false ? (
                 <span>{isUrdu ? 'اسٹاک ختم' : 'Unavailable'}</span>
-              ) : isInCart ? (
+              ) : displayQty > 0 ? (
                 <>
-                  <Check className="w-3.5 h-3.5 shrink-0 text-orange-300" />
-                  <span>{isUrdu ? 'منتخب شدہ' : 'Selected'}</span>
+                  <Check className="w-3.5 h-3.5 shrink-0 text-amber-300" />
+                  <span className="truncate">
+                    {isUrdu ? `کارٹ (${displayQty}) +` : `In Cart (${displayQty}) +`}
+                  </span>
                 </>
               ) : (
                 <>
                   <ShoppingBag className="w-3.5 h-3.5 shrink-0 text-orange-100" />
-                  <span>{isUrdu ? 'آرڈر کریں' : 'Order'}</span>
+                  <span className="truncate">{isUrdu ? 'کارٹ میں ڈالیں' : 'Add to Cart'}</span>
                 </>
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => onSelect(soap)}
-              className="w-10 min-h-[42px] rounded-xl bg-[#FDE4C8] hover:bg-[#2A1208] text-[#231109] hover:text-white border border-[#E6B894] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
-              title={isUrdu ? 'مکمل تفصیل دیکھیں' : 'View Product Details'}
-              aria-label={isUrdu ? 'مکمل تفصیل دیکھیں' : 'View Product Details'}
-            >
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
+            {onOrderNow && soap.inStock !== false ? (
+              <button
+                type="button"
+                onClick={() => onOrderNow(soap)}
+                className="min-h-[42px] px-2.5 sm:px-3 rounded-xl bg-[#FDE4C8] hover:bg-[#2A1208] text-[#231109] hover:text-white border border-[#E6B894] flex items-center justify-center gap-1 font-bold text-[11px] transition-colors shrink-0 cursor-pointer"
+                title={isUrdu ? 'کیش آن ڈیلیوری فوری آرڈر' : 'Instant Cash on Delivery Checkout'}
+                aria-label={isUrdu ? 'کیش آن ڈیلیوری فوری آرڈر' : 'Buy Cash on Delivery'}
+              >
+                <Truck className="w-3.5 h-3.5 shrink-0 text-brand" />
+                <span>COD</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onSelect(soap)}
+                className="w-10 min-h-[42px] rounded-xl bg-[#FDE4C8] hover:bg-[#2A1208] text-[#231109] hover:text-white border border-[#E6B894] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                title={isUrdu ? 'مکمل تفصیل دیکھیں' : 'View Product Details'}
+                aria-label={isUrdu ? 'مکمل تفصیل دیکھیں' : 'View Product Details'}
+              >
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
       </div>

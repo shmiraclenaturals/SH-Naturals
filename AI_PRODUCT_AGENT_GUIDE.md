@@ -95,7 +95,20 @@ Open **Tab 4: Download ZIP & Setup Guide** inside the AI Product Agent section t
 
 ---
 
-## 6. Manual Steps & Credentials Checklist
-1. Ensure `GEMINI_API_KEY` is configured in **Settings → Secrets** for live Gemini multimodal image inspection and herbal chat responses.
+## 6. Netlify Deployment Guide (`https://sh-naturals.netlify.app/`)
+Because dragging only `dist/` to Netlify deploys static HTML without backend endpoints, always deploy the complete project (or connect the Git repository) so Netlify builds and deploys `netlify/functions/` via `netlify.toml`:
+1. Ensure `netlify.toml` and `netlify/functions/` (`health.mjs`, `agent-chat.mjs`, `ai-analyze-image.mjs`) are present in your project root.
+2. In Netlify Dashboard → **Site configuration → Environment variables**, add:
+   - `GEMINI_API_KEY` = your Google Gemini API key
+3. Trigger a fresh Netlify build/deploy (`npm run build`, publish `dist`, functions `netlify/functions`).
+4. Verify live endpoints:
+   - `GET https://sh-naturals.netlify.app/api/health` returns JSON `{ "status": "ok", "runtime": "netlify-functions", "geminiConfigured": true }`.
+   - Customer Herbal AI Chat (`/api/agent/chat`) and Admin AI Product Upload Agent (`/api/admin/ai-agent/analyze-image`) both run live without static-only 404s.
+5. Product drafts & approval logs on Netlify persist securely in Firebase Firestore (`/aiDrafts` & `/aiApprovalLogs`) under Email/Password authenticated admin accounts.
+
+---
+
+## 7. Manual Steps & Credentials Checklist
+1. Ensure `GEMINI_API_KEY` is configured in **Settings → Secrets** (for AI Studio) and **Netlify Environment Variables** (for `sh-naturals.netlify.app`).
 2. Verify Firebase Console → Authentication → Sign-in method has **Email/Password** enabled for Admin access (`alijang6629@gmail.com`).
 3. Verify `ADMIN_PASSCODE` or claimed admin credentials on Express `/server.ts` if self-hosting outside Firebase static mode.

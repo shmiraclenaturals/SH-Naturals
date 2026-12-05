@@ -470,6 +470,31 @@ function isValidEmailFormat(email: string): boolean {
 app.use(compression({ level: 6, threshold: 512 }));
 app.use(express.json({ limit: '15mb' }));
 
+// CORS support for custom live domain (https://sh-naturals.netlify.app) & Netlify previews
+app.use((req, res, next) => {
+  const origin = String(req.headers.origin || '').trim();
+  const isAllowedOrigin =
+    origin === 'https://sh-naturals.netlify.app' ||
+    /^https:\/\/[a-z0-9-]+\.netlify\.app$/i.test(origin) ||
+    /^https:\/\/[a-z0-9.-]+\.run\.app$/i.test(origin) ||
+    /^http:\/\/localhost(?::\d+)?$/i.test(origin) ||
+    /^http:\/\/127\.0\.0\.1(?::\d+)?$/i.test(origin);
+
+  if (isAllowedOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader(
+      'Access-Control-Allow-Headers',
+      'Content-Type, Authorization, X-Firebase-Id-Token, X-Owner-Approved'
+    );
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  next();
+});
+
 // Iframe-compatible security headers (preserve iframe embedding & Firebase OAuth popups)
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -483,8 +508,13 @@ app.use('/uploads', express.static(PUBLIC_UPLOADS_DIR, { maxAge: '365d', immutab
 app.use('/uploads', express.static(DIST_UPLOADS_DIR, { maxAge: '365d', immutable: true }));
 
 // API Health
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+app.get('/api/health', (_req, res) => {
+  res.json({
+    status: 'ok',
+    runtime: 'express',
+    geminiConfigured: Boolean((process.env.GEMINI_API_KEY || process.env.API_KEY || '').trim()),
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // =========================================================================

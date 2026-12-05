@@ -12,6 +12,7 @@ import {
   getStoreWhatsAppLines,
 } from '../utils/whatsapp';
 import { getSocialProfiles, SocialPlatformIcon } from '../utils/socialLinks';
+import { getApiUrl } from '../utils/apiBase';
 
 interface Message {
   id: string;
@@ -150,8 +151,7 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
       ];
 
       // Call backend AI Agent proxy route (supports optional VITE_API_BASE_URL for split deployments)
-      const apiBase = String(((import.meta as any).env?.VITE_API_BASE_URL || '')).replace(/\/+$/, '');
-      const response = await fetch(`${apiBase}/api/agent/chat`, {
+      const response = await fetch(getApiUrl('/api/agent/chat'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -171,27 +171,37 @@ export const AiAgentWidget: React.FC<AiAgentWidgetProps> = ({
         }),
       });
 
+      const contentType = (response.headers.get('content-type') || '').toLowerCase();
       const rawText = await response.text();
+      const trimmed = rawText.trim();
+      const looksLikeHtml =
+        contentType.includes('text/html') ||
+        trimmed.startsWith('<!doctype') ||
+        trimmed.startsWith('<html') ||
+        trimmed.startsWith('<');
+
       let data: any = {};
-      try {
-        data = rawText ? JSON.parse(rawText) : {};
-      } catch {
-        data = {};
+      if (trimmed && !looksLikeHtml) {
+        try {
+          data = JSON.parse(trimmed);
+        } catch {
+          data = {};
+        }
       }
 
-      if (!response.ok) {
+      if (!response.ok || looksLikeHtml || !data?.reply) {
         let errMessage = '';
-        if (response.status === 404) {
+        if (response.status === 404 || looksLikeHtml) {
           errMessage = isUrdu
-            ? `لائیو AI چیٹ اس وقت اس ہوسٹ پر دستیاب نہیں ہے۔ آپ براہ راست "فوری آرڈر" (Order Form) ٹیب استعمال کر سکتے ہیں یا واٹس ایپ (${numbersSummary}) پر فوراً رابطہ کر سکتے ہیں۔`
-            : `Live AI chat is unavailable on static-only hosting right now. Please use the Order Form tab above or message us directly on WhatsApp (${numbersSummary}) for instant herbal advice and orders.`;
+            ? `لائیو AI چیٹ اس وقت اس ہوسٹ پر دستیاب نہیں ہے (Netlify Functions یا GEMINI_API_KEY چیک کریں)۔ آپ براہ راست "فوری آرڈر" (Order Form) ٹیب استعمال کر سکتے ہیں یا واٹس ایپ (${numbersSummary}) پر فوراً رابطہ کر سکتے ہیں۔`
+            : `Live AI chat is unavailable on static-only hosting right now. If hosting on Netlify, ensure netlify.toml functions are deployed with GEMINI_API_KEY, or use the Order Form tab above / WhatsApp (${numbersSummary}) for instant herbal advice and orders.`;
         } else if (response.status === 503 || response.status === 429) {
           errMessage = isUrdu
-            ? `اس وقت AI سروس پر رش زیادہ ہے۔ براہ کرم چند سیکنڈ بعد دوبارہ کوشش کریں یا واٹس ایپ (${numbersSummary}) پر رابطہ کریں۔`
-            : `The AI consultant is experiencing high demand right now. Please try again in a few seconds, or reach us directly on WhatsApp (${numbersSummary}).`;
+            ? `اس وقت AI سروس پر رش زیادہ ہے یا GEMINI_API_KEY درکار ہے۔ براہ کرم چند سیکنڈ بعد دوبارہ کوشش کریں یا واٹس ایپ (${numbersSummary}) پر رابطہ کریں۔`
+            : `${data?.error || 'The AI consultant is temporarily unavailable.'}\n\nPlease try again shortly or reach us directly on WhatsApp (${numbersSummary}).`;
         } else if (response.status === 403 || response.status === 401 || Boolean(data?.requiresBillingOrKey)) {
           errMessage = isUrdu
-            ? `${data?.error ? `${data.error}\n\n` : ''}براہ کرم Settings > Secrets میں Gemini API Key چیک کریں۔ فی الحال آپ Order Form ٹیب یا واٹس ایپ (${numbersSummary}) کے ذریعے براہ راست آرڈر کر سکتے ہیں۔`
+            ? `${data?.error ? `${data.error}\n\n` : ''}براہ کرم Settings > Secrets یا Netlify Environment Variables میں Gemini API Key چیک کریں۔ فی الحال آپ Order Form ٹیب یا واٹس ایپ (${numbersSummary}) کے ذریعے براہ راست آرڈر کر سکتے ہیں۔`
             : `${data?.error || 'AI service configuration needed.'}\n\nMeanwhile, you can order or inquire directly via the Order Form tab or WhatsApp (${numbersSummary}).`;
         } else {
           errMessage =

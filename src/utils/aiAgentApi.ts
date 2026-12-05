@@ -6,12 +6,63 @@ import {
   ProductBoundingBox,
 } from '../types/aiAgent';
 
+import { getApiUrl } from './apiBase';
+
 const ALLOWED_IMAGE_MIME = new Set([
   'image/jpeg',
   'image/jpg',
   'image/png',
   'image/webp',
 ]);
+
+export class StaticBackendUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'StaticBackendUnavailableError';
+  }
+}
+
+export function isStaticBackendUnavailable(err: unknown): boolean {
+  return err instanceof StaticBackendUnavailableError;
+}
+
+const apiUrl = getApiUrl;
+
+async function parseApiJson(res: Response, fallbackError: string): Promise<any> {
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  const rawText = await res.text().catch(() => '');
+
+  const trimmed = rawText.trim();
+  const looksLikeHtml =
+    contentType.includes('text/html') ||
+    trimmed.startsWith('<!doctype') ||
+    trimmed.startsWith('<html') ||
+    trimmed.startsWith('<');
+
+  if (looksLikeHtml || res.status === 404) {
+    throw new StaticBackendUnavailableError(
+      'Server endpoint is unavailable on static-only hosting. Firestore/Netlify fallback is active.'
+    );
+  }
+
+  let data: any = {};
+  if (trimmed) {
+    try {
+      data = JSON.parse(trimmed);
+    } catch {
+      if (!res.ok) {
+        throw new Error(`${fallbackError} (HTTP ${res.status})`);
+      }
+      throw new Error('Server returned an unexpected non-JSON response.');
+    }
+  }
+
+  if (!res.ok) {
+    throw new Error(data?.error || `${fallbackError} (HTTP ${res.status})`);
+  }
+
+  return data;
+}
 
 async function buildAdminHeaders(adminToken: string): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
@@ -189,8 +240,7 @@ export function optimizeImagePreserveVisuals(
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, w, h);
       ctx.drawImage(img, 0, 0, w, h);
-      const isPng = sourceDataUrl.startsWith('data:image/png');
-      const outUrl = canvas.toDataURL(isPng ? 'image/jpeg' : 'image/jpeg', quality);
+      const outUrl = canvas.toDataURL('image/jpeg', quality);
       resolve({
         dataUrl: outUrl,
         sizeBytes: estimateDataUrlBytes(outUrl),
@@ -285,16 +335,18 @@ export function transformProductImageCanvas(
   });
 }
 
-// Ensure large dataUrl images get downscaled if needed for Gemini inlineData (< 4 MB payload)
+// Keep Gemini Vision request compact (<= 850 KB / max 1024px) for serverless 6 MB limits without altering originalDataUrl
 export function prepareImageForAnalysis(sourceDataUrl: string): Promise<string> {
   return new Promise((resolve) => {
-    if (estimateDataUrlBytes(sourceDataUrl) <= 2_200_000) {
+    const isDataUrl = sourceDataUrl.startsWith('data:image/');
+    if (isDataUrl && estimateDataUrlBytes(sourceDataUrl) <= 850_000) {
       resolve(sourceDataUrl);
       return;
     }
     const img = new Image();
+    img.crossOrigin = 'anonymous';
     img.onload = () => {
-      const ratio = Math.min(1, 1280 / Math.max(img.width, img.height, 1));
+      const ratio = Math.min(1, 1024 / Math.max(img.width, img.height, 1));
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(img.width * ratio));
       canvas.height = Math.max(1, Math.round(img.height * ratio));
@@ -303,8 +355,10 @@ export function prepareImageForAnalysis(sourceDataUrl: string): Promise<string> 
         resolve(sourceDataUrl);
         return;
       }
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      resolve(canvas.toDataURL('image/jpeg', 0.85));
+      resolve(canvas.toDataURL('image/jpeg', 0.84));
     };
     img.onerror = () => resolve(sourceDataUrl);
     img.src = sourceDataUrl;
@@ -313,9 +367,8 @@ export function prepareImageForAnalysis(sourceDataUrl: string): Promise<string> 
 
 export async function fetchAiSettingsApi(adminToken: string): Promise<MasterPermissionState> {
   const headers = await buildAdminHeaders(adminToken);
-  const res = await fetch('/api/admin/ai-agent/permission', { headers });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Could not load Master Permission state.');
+  const res = await fetch(apiUrl('/api/admin/ai-agent/permission'), { headers });
+  const data = await parseApiJson(res, 'Could not load Master Permission state.');
   return data.settings;
 }
 
@@ -328,21 +381,19 @@ export async function updateAiSettingsApi(
   }
 ): Promise<MasterPermissionState> {
   const headers = await buildAdminHeaders(adminToken);
-  const res = await fetch('/api/admin/ai-agent/permission', {
+  const res = await fetch(apiUrl('/api/admin/ai-agent/permission'), {
     method: 'POST',
     headers,
     body: JSON.stringify(payload),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Could not update permission settings.');
+  const data = await parseApiJson(res, 'Could not update permission settings.');
   return data.settings;
 }
 
 export async function fetchAiDraftsApi(adminToken: string): Promise<AiProductDraft[]> {
   const headers = await buildAdminHeaders(adminToken);
-  const res = await fetch('/api/admin/ai-agent/drafts', { headers });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Could not fetch AI drafts.');
+  const res = await fetch(apiUrl('/api/admin/ai-agent/drafts'), { headers });
+  const data = await parseApiJson(res, 'Could not fetch AI drafts.');
   return Array.isArray(data.drafts) ? data.drafts : [];
 }
 
@@ -351,7 +402,7 @@ export async function saveAiDraftApi(
   draft: AiProductDraft
 ): Promise<AiProductDraft> {
   const headers = await buildAdminHeaders(adminToken);
-  const res = await fetch('/api/admin/ai-agent/drafts', {
+  const res = await fetch(apiUrl('/api/admin/ai-agent/drafts'), {
     method: 'POST',
     headers,
     body: JSON.stringify({
@@ -359,28 +410,25 @@ export async function saveAiDraftApi(
       draft,
     }),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Could not save AI product draft.');
+  const data = await parseApiJson(res, 'Could not save AI product draft.');
   return data.draft;
 }
 
 export async function deleteAiDraftApi(adminToken: string, draftId: string): Promise<void> {
   const headers = await buildAdminHeaders(adminToken);
   headers['x-owner-approved'] = 'true';
-  const res = await fetch(`/api/admin/ai-agent/drafts/${encodeURIComponent(draftId)}`, {
+  const res = await fetch(apiUrl(`/api/admin/ai-agent/drafts/${encodeURIComponent(draftId)}`), {
     method: 'DELETE',
     headers,
     body: JSON.stringify({ approvedByOwner: true }),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Could not delete AI product draft.');
+  await parseApiJson(res, 'Could not delete AI product draft.');
 }
 
 export async function fetchAiLogsApi(adminToken: string): Promise<AiApprovalLogEntry[]> {
   const headers = await buildAdminHeaders(adminToken);
-  const res = await fetch('/api/admin/ai-agent/logs', { headers });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Could not load AI activity logs.');
+  const res = await fetch(apiUrl('/api/admin/ai-agent/logs'), { headers });
+  const data = await parseApiJson(res, 'Could not load AI activity logs.');
   return Array.isArray(data.logs) ? data.logs : [];
 }
 
@@ -389,13 +437,12 @@ export async function appendAiLogApi(
   entry: Omit<AiApprovalLogEntry, 'id' | 'timestamp'> & { id?: string; timestamp?: number }
 ): Promise<AiApprovalLogEntry> {
   const headers = await buildAdminHeaders(adminToken);
-  const res = await fetch('/api/admin/ai-agent/logs', {
+  const res = await fetch(apiUrl('/api/admin/ai-agent/logs'), {
     method: 'POST',
     headers,
     body: JSON.stringify(entry),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Could not record activity log.');
+  const data = await parseApiJson(res, 'Could not record activity log.');
   return data.log;
 }
 
@@ -408,7 +455,7 @@ export async function uploadAiAssetApi(
   }
 ): Promise<{ url: string; sizeBytes: number; mimeType: string; variant: string }> {
   const headers = await buildAdminHeaders(adminToken);
-  const res = await fetch('/api/admin/ai-agent/upload-asset', {
+  const res = await fetch(apiUrl('/api/admin/ai-agent/upload-asset'), {
     method: 'POST',
     headers,
     body: JSON.stringify({
@@ -416,9 +463,7 @@ export async function uploadAiAssetApi(
       approvedByOwner: true,
     }),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Image upload failed.');
-  return data;
+  return parseApiJson(res, 'Image upload failed.');
 }
 
 export async function analyzeProductImageApi(
@@ -436,7 +481,7 @@ export async function analyzeProductImageApi(
 }> {
   const headers = await buildAdminHeaders(adminToken);
   const preparedUrl = await prepareImageForAnalysis(payload.dataUrl);
-  const res = await fetch('/api/admin/ai-agent/analyze-image', {
+  const res = await fetch(apiUrl('/api/admin/ai-agent/analyze-image'), {
     method: 'POST',
     headers,
     signal,
@@ -446,17 +491,38 @@ export async function analyzeProductImageApi(
       existingCategories: payload.existingCategories,
     }),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || 'Gemini image analysis failed.');
+
+  let data: any;
+  try {
+    data = await parseApiJson(res, 'Gemini image analysis failed.');
+  } catch (err) {
+    if (isStaticBackendUnavailable(err)) {
+      throw new Error(
+        'AI image analysis endpoint (/api/admin/ai-agent/analyze-image) is unavailable on this static host. Deploy netlify.toml + netlify/functions with GEMINI_API_KEY in Netlify Environment Variables, or run npm run dev.'
+      );
+    }
+    throw err;
   }
+
+  if (!data?.analysis?.english || !data?.analysis?.urdu || !data?.analysis?.inspection) {
+    throw new Error(
+      data?.error || 'AI service returned an incomplete product analysis payload.'
+    );
+  }
+
   return data.analysis;
 }
 
 export async function downloadProjectZipApi(adminToken: string): Promise<void> {
   const headers = await buildAdminHeaders(adminToken);
-  const res = await fetch('/api/admin/export-zip', { headers });
-  if (!res.ok) {
+  const res = await fetch(apiUrl('/api/admin/export-zip'), { headers });
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (!res.ok || contentType.includes('text/html') || contentType.includes('application/json')) {
+    if (contentType.includes('text/html') || res.status === 404) {
+      throw new Error(
+        'Project ZIP export is available when running the Express server (/server.ts) or locally from the workspace root (sh-miracle-naturals-updated.zip).'
+      );
+    }
     const data = await res.json().catch(() => ({}));
     throw new Error(data.error || 'Could not download project ZIP archive.');
   }

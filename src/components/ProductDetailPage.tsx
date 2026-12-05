@@ -41,7 +41,10 @@ interface ProductDetailPageProps {
   onBackToProducts: () => void;
   onBackToHome: () => void;
   onSelectProduct: (soap: SoapVariant) => void;
+  onAddToCart?: (soap: SoapVariant, qty: number) => void;
   onOrderNow: (soap: SoapVariant, qty: number) => void;
+  onOpenCart?: () => void;
+  cartItems?: { soap: SoapVariant; quantity: number }[];
   isInCart: boolean;
   onToggleCompare: (soap: SoapVariant) => void;
   comparedSoapIds: number[];
@@ -97,7 +100,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   onBackToProducts,
   onBackToHome,
   onSelectProduct,
+  onAddToCart,
   onOrderNow,
+  onOpenCart,
+  cartItems = [],
+  isInCart,
   onToggleCompare,
   comparedSoapIds,
   langMode = 'en',
@@ -105,6 +112,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   onAddRating,
 }) => {
   const [quantity, setQuantity] = useState(1);
+  const [addedFeedback, setAddedFeedback] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const whatsappLines = getStoreWhatsAppLines(shopNumber);
 
@@ -553,6 +561,47 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   </button>
                 </div>
 
+                {onAddToCart && (
+                  <button
+                    type="button"
+                    disabled={soap.inStock === false}
+                    onClick={() => {
+                      onAddToCart(soap, quantity);
+                      setAddedFeedback(true);
+                      setTimeout(() => setAddedFeedback(false), 2500);
+                    }}
+                    className={`flex-1 min-h-[48px] px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors tabular-nums border ${
+                      soap.inStock === false
+                        ? 'bg-[#FDE4C8] text-[#5C3D2E] cursor-not-allowed border-[#E6B894]'
+                        : addedFeedback || isInCart
+                        ? 'bg-[#2A1208] hover:bg-[#9A3412] text-white border-[#2A1208] cursor-pointer shadow-xs'
+                        : 'bg-[#FFFDF8] hover:bg-[#FDE4C8] text-[#231109] border-brand cursor-pointer shadow-xs'
+                    }`}
+                  >
+                    {addedFeedback ? (
+                      <>
+                        <Check className="w-4 h-4 text-amber-300 shrink-0" />
+                        <span>{isUrdu ? 'کارٹ میں شامل!' : 'Added to Cart!'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag className={`w-4 h-4 shrink-0 ${isInCart ? 'text-amber-300' : 'text-brand'}`} />
+                        <span>
+                          {isUrdu
+                            ? isInCart
+                              ? `کارٹ میں مزید شامل (${quantity})`
+                              : `کارٹ میں ڈالیں (${quantity})`
+                            : isInCart
+                            ? `In Cart · Add ${quantity} More`
+                            : `Add to Cart`}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2.5">
                 <button
                   type="button"
                   disabled={soap.inStock === false}
@@ -567,15 +616,26 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     <span>{isUrdu ? 'اسٹاک فی الحال ختم ہے' : 'Currently Out of Stock'}</span>
                   ) : (
                     <>
-                      <ShoppingBag className="w-4 h-4 text-orange-100 shrink-0" />
+                      <Truck className="w-4 h-4 text-orange-100 shrink-0" />
                       <span>
                         {isUrdu
-                          ? `آرڈر بک کریں · Rs. ${(soap.pricePkr * quantity).toLocaleString()}`
-                          : `Order Now · Rs. ${(soap.pricePkr * quantity).toLocaleString()}`}
+                          ? `کیش آن ڈیلیوری (COD) آرڈر · Rs. ${(soap.pricePkr * quantity).toLocaleString()}`
+                          : `Order Cash on Delivery · Rs. ${(soap.pricePkr * quantity).toLocaleString()}`}
                       </span>
                     </>
                   )}
                 </button>
+
+                {isInCart && onOpenCart && (
+                  <button
+                    type="button"
+                    onClick={onOpenCart}
+                    className="min-h-[48px] px-4 rounded-xl bg-[#2A1208] hover:bg-[#9A3412] text-amber-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                  >
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>{isUrdu ? 'کارٹ کھولیں' : 'View Cart'}</span>
+                  </button>
+                )}
               </div>
 
               <div className="space-y-2.5">
@@ -1236,18 +1296,23 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-              {relatedProducts.map((relSoap) => (
-                <SoapCard
-                  key={relSoap.id}
-                  soap={relSoap}
-                  langMode={langMode || 'en'}
-                  onSelect={(s) => onSelectProduct(s)}
-                  onAddToCart={(s) => onSelectProduct(s)}
-                  isInCart={false}
-                  onToggleCompare={onToggleCompare}
-                  isCompared={comparedSoapIds.includes(relSoap.id)}
-                />
-              ))}
+              {relatedProducts.map((relSoap) => {
+                const matchedCart = cartItems.find((i) => i.soap.id === relSoap.id);
+                return (
+                  <SoapCard
+                    key={relSoap.id}
+                    soap={relSoap}
+                    langMode={langMode || 'en'}
+                    onSelect={(s) => onSelectProduct(s)}
+                    onAddToCart={(s) => (onAddToCart ? onAddToCart(s, 1) : onOrderNow(s, 1))}
+                    onOrderNow={(s) => onOrderNow(s, 1)}
+                    isInCart={Boolean(matchedCart)}
+                    cartQty={matchedCart?.quantity || 0}
+                    onToggleCompare={onToggleCompare}
+                    isCompared={comparedSoapIds.includes(relSoap.id)}
+                  />
+                );
+              })}
             </div>
           </div>
         )}

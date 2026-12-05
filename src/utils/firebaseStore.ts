@@ -20,6 +20,7 @@ import { SiteConfig } from '../data/siteConfig';
 import { getLockedProductImageUrl, LOCKED_BRAND_LOGO_IMAGE, LOCKED_SITE_IMAGES } from './productImages';
 import { loadProductImageFromDB } from './imageStorage';
 import { fetchRemoteOrUploadUrlAsCompactDataUrl, shrinkDataUrlForFirestore } from './imageCompression';
+import { getApiUrl } from './apiBase';
 
 import {
   loadLocalGuestOrders,
@@ -376,7 +377,7 @@ export async function placeOrderInFirestore(input: {
     if (idToken) {
       headers.Authorization = `Bearer ${idToken}`;
     }
-    const res = await fetch('/api/orders', {
+    const res = await fetch(getApiUrl('/api/orders'), {
       method: 'POST',
       headers,
       body: JSON.stringify({

@@ -29,6 +29,8 @@ interface HomePageProps {
   onNavigateToService: () => void;
   onSelectProduct: (soap: SoapVariant) => void;
   onSelectMiracleProduct: (item: { id: string; nameUrdu: string; nameEnglish: string; pricePkr: number; emoji: string }) => void;
+  onAddToCart: (soap: SoapVariant) => void;
+  onOrderNow?: (soap: SoapVariant) => void;
   onOpenQuiz: () => void;
   onOpenCart: () => void;
   cartItems: { soap: SoapVariant; quantity: number }[];
@@ -50,6 +52,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   onNavigateToService,
   onSelectProduct,
   onSelectMiracleProduct,
+  onAddToCart,
+  onOrderNow,
   onOpenQuiz,
   onOpenCart,
   cartItems,
@@ -486,19 +490,24 @@ export const HomePage: React.FC<HomePageProps> = ({
         ) : (
           <div className="space-y-6">
             <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-              {displayedGridProducts.map((soap) => (
-                <SoapCard
-                  key={soap.id}
-                  soap={soap}
-                  langMode={langMode}
-                  onSelect={(s) => onSelectProduct(s)}
-                  onAddToCart={(s) => onSelectProduct(s)}
-                  isInCart={cartItems.some((item) => item.soap.id === soap.id)}
-                  onToggleCompare={onToggleCompare}
-                  isCompared={comparedSoapIds.includes(soap.id)}
-                  onShare={onShare}
-                />
-              ))}
+              {displayedGridProducts.map((soap) => {
+                const matchedCart = cartItems.find((item) => item.soap.id === soap.id);
+                return (
+                  <SoapCard
+                    key={soap.id}
+                    soap={soap}
+                    langMode={langMode}
+                    onSelect={(s) => onSelectProduct(s)}
+                    onAddToCart={(s) => onAddToCart(s)}
+                    onOrderNow={onOrderNow ? (s) => onOrderNow(s) : undefined}
+                    isInCart={Boolean(matchedCart)}
+                    cartQty={matchedCart?.quantity || 0}
+                    onToggleCompare={onToggleCompare}
+                    isCompared={comparedSoapIds.includes(soap.id)}
+                    onShare={onShare}
+                  />
+                );
+              })}
             </div>
           </div>
         )}

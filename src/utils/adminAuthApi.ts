@@ -1,4 +1,5 @@
 import type { CustomerOrder, OrderStatus } from './firebaseStore';
+import { getApiUrl } from './apiBase';
 
 export type AdminRole = 'owner' | 'manager' | 'viewer';
 
@@ -65,7 +66,7 @@ async function parseJsonResponse<T>(res: Response): Promise<T> {
 
 export async function getAdminAuthStatus(): Promise<AdminAuthStatus> {
   try {
-    const res = await fetch('/api/admin/auth/status', { cache: 'no-store' });
+    const res = await fetch(getApiUrl('/api/admin/auth/status'), { cache: 'no-store' });
     return await parseJsonResponse<AdminAuthStatus>(res);
   } catch (err) {
     if (isBackendUnavailableError(err)) {
@@ -85,7 +86,7 @@ export async function claimMasterAdmin(
   password: string,
   name = 'Store Owner'
 ): Promise<{ token: string; user: AdminSessionUser }> {
-  const res = await fetch('/api/admin/auth/claim', {
+  const res = await fetch(getApiUrl('/api/admin/auth/claim'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password, name }),
@@ -97,7 +98,7 @@ export async function loginAdminWithCredentials(
   email: string,
   password: string
 ): Promise<{ token: string; user: AdminSessionUser }> {
-  const res = await fetch('/api/admin/auth/login', {
+  const res = await fetch(getApiUrl('/api/admin/auth/login'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
@@ -108,7 +109,7 @@ export async function loginAdminWithCredentials(
 export async function exchangeFirebaseTokenForAdminSession(
   idToken: string
 ): Promise<{ token: string; user: AdminSessionUser }> {
-  const res = await fetch('/api/admin/auth/firebase-exchange', {
+  const res = await fetch(getApiUrl('/api/admin/auth/firebase-exchange'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ idToken }),
@@ -120,7 +121,7 @@ export async function updateOwnerCredentials(
   token: string,
   payload: { currentPassword: string; newEmail?: string; newPassword?: string }
 ): Promise<{ ok: boolean; token: string; user: AdminSessionUser }> {
-  const res = await fetch('/api/admin/auth/update-owner', {
+  const res = await fetch(getApiUrl('/api/admin/auth/update-owner'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -135,7 +136,7 @@ export async function fetchTeamMembers(token: string): Promise<{
   owner: { email: string; name: string; role: 'owner'; envLocked: boolean };
   members: TeamMemberInfo[];
 }> {
-  const res = await fetch('/api/admin/team', {
+  const res = await fetch(getApiUrl('/api/admin/team'), {
     headers: { Authorization: `Bearer ${token}` },
     cache: 'no-store',
   });
@@ -146,7 +147,7 @@ export async function inviteTeamMember(
   token: string,
   payload: { name: string; email: string; password: string; role: 'manager' | 'viewer' }
 ): Promise<{ member: TeamMemberInfo }> {
-  const res = await fetch('/api/admin/team', {
+  const res = await fetch(getApiUrl('/api/admin/team'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -162,7 +163,7 @@ export async function updateTeamMember(
   memberId: string,
   payload: { role?: 'manager' | 'viewer'; name?: string; password?: string }
 ): Promise<{ member: TeamMemberInfo }> {
-  const res = await fetch(`/api/admin/team/${encodeURIComponent(memberId)}`, {
+  const res = await fetch(getApiUrl(`/api/admin/team/${encodeURIComponent(memberId)}`), {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
@@ -174,7 +175,7 @@ export async function updateTeamMember(
 }
 
 export async function deleteTeamMember(token: string, memberId: string): Promise<void> {
-  const res = await fetch(`/api/admin/team/${encodeURIComponent(memberId)}`, {
+  const res = await fetch(getApiUrl(`/api/admin/team/${encodeURIComponent(memberId)}`), {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -183,7 +184,7 @@ export async function deleteTeamMember(token: string, memberId: string): Promise
 
 export async function fetchServerOrders(token: string): Promise<CustomerOrder[]> {
   if (!token || token === 'firebase-static') return [];
-  const res = await fetch('/api/admin/orders', {
+  const res = await fetch(getApiUrl('/api/admin/orders'), {
     headers: { Authorization: `Bearer ${token}` },
     cache: 'no-store',
   });
@@ -197,7 +198,7 @@ export async function updateServerOrderStatus(
   status: OrderStatus
 ): Promise<void> {
   if (!token || token === 'firebase-static') return;
-  const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
+  const res = await fetch(getApiUrl(`/api/admin/orders/${encodeURIComponent(orderId)}`), {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
@@ -210,7 +211,7 @@ export async function updateServerOrderStatus(
 
 export async function deleteServerOrder(token: string, orderId: string): Promise<void> {
   if (!token || token === 'firebase-static') return;
-  const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
+  const res = await fetch(getApiUrl(`/api/admin/orders/${encodeURIComponent(orderId)}`), {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },
   });

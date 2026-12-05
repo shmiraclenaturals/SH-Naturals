@@ -1,6 +1,6 @@
 import React from 'react';
 import { SoapVariant } from '../data/soaps';
-import { X, Scale, Trash2, ShieldCheck } from 'lucide-react';
+import { X, Scale, Trash2, ShieldCheck, ShoppingBag } from 'lucide-react';
 import { getValidProductImageUrl, handleProductImageError } from '../utils/productImages';
 
 interface CompareDrawerProps {
@@ -10,6 +10,7 @@ interface CompareDrawerProps {
   onRemove: (id: number) => void;
   onClear: () => void;
   onSelectSoap: (soap: SoapVariant) => void;
+  onAddToCart?: (soap: SoapVariant) => void;
   langMode?: 'ur' | 'en' | 'bi';
 }
 
@@ -20,6 +21,7 @@ export const CompareDrawer: React.FC<CompareDrawerProps> = ({
   onRemove,
   onClear,
   onSelectSoap,
+  onAddToCart,
   langMode = 'en',
 }) => {
   if (!isOpen) return null;
@@ -119,20 +121,33 @@ export const CompareDrawer: React.FC<CompareDrawerProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#E6B894] flex items-center justify-between">
-                  <span className="text-sm font-bold text-brand font-mono tabular-nums">
+                <div className="pt-3 border-t border-[#E6B894] flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-brand font-mono tabular-nums shrink-0">
                     Rs. {soap.pricePkr}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectSoap(soap);
-                      onClose();
-                    }}
-                    className="text-xs font-bold bg-brand bg-brand-hover text-white px-3 py-1.5 rounded-lg cursor-pointer transition-colors"
-                  >
-                    {isUrdu ? 'مکمل تفصیل' : 'View Full Details'}
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {onAddToCart && soap.inStock !== false && (
+                      <button
+                        type="button"
+                        onClick={() => onAddToCart(soap)}
+                        className="text-xs font-bold bg-[#2A1208] hover:bg-[#9A3412] text-white px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors flex items-center gap-1"
+                        title={isUrdu ? 'کارٹ میں ڈالیں' : 'Add to Cart'}
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5 text-amber-300" />
+                        <span>{isUrdu ? 'کارٹ' : 'Add'}</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectSoap(soap);
+                        onClose();
+                      }}
+                      className="text-xs font-bold bg-brand bg-brand-hover text-white px-3 py-1.5 rounded-lg cursor-pointer transition-colors"
+                    >
+                      {isUrdu ? 'تفصیل' : 'Details'}
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}

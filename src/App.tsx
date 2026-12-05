@@ -24,7 +24,8 @@ import { HomePage } from './components/HomePage';
 import { SoapCard } from './components/SoapCard';
 import type { CartItem } from './components/CartOrderModal';
 import { Footer } from './components/Footer';
-import { Sparkles, Home, Search, Bot } from 'lucide-react';
+import { getApiUrl } from './utils/apiBase';
+import { Sparkles, Home, Search, Bot, ShoppingBag, Truck, Check, X } from 'lucide-react';
 
 const ProductDetailPage = lazy(() => import('./components/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })));
 const AboutUsSection = lazy(() => import('./components/AboutUsSection').then((m) => ({ default: m.AboutUsSection })));
@@ -557,7 +558,7 @@ export default function App() {
       // Fast server store config fetch (does not load Firebase SDK)
       try {
         let serverState: any = null;
-        const apiRes = await fetch('/api/store-state', { cache: 'no-store' });
+        const apiRes = await fetch(getApiUrl('/api/store-state'), { cache: 'no-store' });
         const apiIsJson = (apiRes.headers.get('content-type') || '').toLowerCase().includes('application/json');
         if (apiRes.ok && apiIsJson) {
           const data = await apiRes.json();
@@ -1028,8 +1029,36 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Cart State
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  // Cart State (Persistent in localStorage)
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+    const saved = safeGetLocalStorage('sh_miracle_cart_v1');
+    if (!saved) return [];
+    try {
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((it) => it && it.soap && Number(it.quantity) > 0)
+        .map((it) => ({
+          soap: sanitizeSoapList([it.soap])[0],
+          quantity: Math.min(99, Math.max(1, Math.round(Number(it.quantity) || 1))),
+        }));
+    } catch {
+      return [];
+    }
+  });
+
+  const [cartToast, setCartToast] = useState<{ name: string; qty: number } | null>(null);
+  const cartToastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    safeSetLocalStorage('sh_miracle_cart_v1', JSON.stringify(cartItems));
+  }, [cartItems]);
+
+  useEffect(() => {
+    return () => {
+      if (cartToastTimerRef.current) window.clearTimeout(cartToastTimerRef.current);
+    };
+  }, []);
 
   // Compare State
   const [comparedSoapIds, setComparedSoapIds] = useState<number[]>([]);
@@ -1105,7 +1134,7 @@ export default function App() {
 
     if (activeToken !== 'firebase-static') {
       promises.push(
-        fetch('/api/store-state', {
+        fetch(getApiUrl('/api/store-state'), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -1516,7 +1545,7 @@ export default function App() {
       },
     };
     setProductRatings(nextRatings);
-    fetch('/api/store-ratings', {
+    fetch(getApiUrl('/api/store-ratings'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1775,21 +1804,62 @@ export default function App() {
 
   // Cart Actions
   const handleAddToCart = (soap: SoapVariant, qty = 1, openCheckout = false) => {
+    if (soap.inStock === false) return;
+    const safeQty = Math.max(1, Math.round(qty));
+
     setCartItems((prev) => {
-      const existing = prev.find((item) => item.soap.id === soap.id);
+      const existing = prev.find((item) => item.soap.id === soap.id || item.soap.slug === soap.slug);
       if (existing) {
         return prev.map((item) =>
-          item.soap.id === soap.id ? { ...item, quantity: item.quantity + qty } : item
+          item.soap.id === soap.id || item.soap.slug === soap.slug
+            ? { ...item, soap, quantity: Math.min(99, item.quantity + safeQty) }
+            : item
         );
-      } else {
-        return [...prev, { soap, quantity: qty }];
       }
+      return [...prev, { soap, quantity: Math.min(99, safeQty) }];
     });
 
     if (openCheckout) {
       setSelectedSoap(null);
       setIsCartOpen(true);
+      setCartToast(null);
+      return;
     }
+
+    setCartToast({
+      name: langMode === 'ur' ? soap.nameUrdu : soap.nameEnglish,
+      qty: safeQty,
+    });
+    if (cartToastTimerRef.current) window.clearTimeout(cartToastTimerRef.current);
+    cartToastTimerRef.current = window.setTimeout(() => {
+      setCartToast(null);
+    }, 3600);
+  };
+
+  // Direct Cash on Delivery checkout button: ensures product is in Cart without double-adding if already added from Detail page
+  const handleBuyCodNow = (soap: SoapVariant, qty = 1, ensureOnlyIfMissing = false) => {
+    if (soap.inStock === false) return;
+    const safeQty = Math.max(1, Math.round(qty));
+    setCartItems((prev) => {
+      const existing = prev.find((item) => item.soap.id === soap.id || item.soap.slug === soap.slug);
+      if (existing) {
+        if (ensureOnlyIfMissing) {
+          return prev.map((item) =>
+            item.soap.id === soap.id || item.soap.slug === soap.slug
+              ? { ...item, soap, quantity: Math.max(item.quantity, safeQty) }
+              : item
+          );
+        }
+        return prev.map((item) =>
+          item.soap.id === soap.id || item.soap.slug === soap.slug
+            ? { ...item, soap, quantity: Math.min(99, item.quantity + safeQty) }
+            : item
+        );
+      }
+      return [...prev, { soap, quantity: Math.min(99, safeQty) }];
+    });
+    setCartToast(null);
+    setIsCartOpen(true);
   };
 
   const handleUpdateQuantity = (soapId: number, qty: number) => {
@@ -1798,7 +1868,7 @@ export default function App() {
       return;
     }
     setCartItems((prev) =>
-      prev.map((item) => (item.soap.id === soapId ? { ...item, quantity: qty } : item))
+      prev.map((item) => (item.soap.id === soapId ? { ...item, quantity: Math.min(99, qty) } : item))
     );
   };
 
@@ -1825,6 +1895,7 @@ export default function App() {
   }, [allDisplayableProducts, comparedSoapIds]);
 
   const totalCartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+  const totalCartSubtotal = cartItems.reduce((acc, item) => acc + item.soap.pricePkr * item.quantity, 0);
 
   // Unified Navigation Helper (clears stale ?product= query state cleanly)
   const handleNavigateView = (view: CurrentPageView, cat?: string) => {
@@ -1972,11 +2043,15 @@ export default function App() {
               onBackToProducts={() => handleNavigateView('products')}
               onBackToHome={() => handleNavigateView('home')}
               onSelectProduct={handleOpenProductPage}
-              onOrderNow={(s, qty) => handleAddToCart(s, qty, true)}
+              onAddToCart={(s, qty) => handleAddToCart(s, qty, false)}
+              onOrderNow={(s, qty) => handleBuyCodNow(s, qty, true)}
+              onOpenCart={() => setIsCartOpen(true)}
+              cartItems={cartItems}
               isInCart={cartItems.some((i) => i.soap.id === activeSelectedSoap.id)}
               onToggleCompare={handleToggleCompare}
               comparedSoapIds={comparedSoapIds}
               langMode={langMode}
+              shopNumber={shopNumber}
               onShare={handleOpenShare}
               onAddRating={handleAddProductRating}
             />
@@ -2111,19 +2186,24 @@ export default function App() {
               {/* Responsive 2-Col Mobile / 4-Col Desktop Products Grid */}
               {filteredSoaps.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
-                  {filteredSoaps.map((soap) => (
-                    <SoapCard
-                      key={soap.id}
-                      soap={soap}
-                      langMode={langMode}
-                      onSelect={(s) => handleOpenProductPage(s)}
-                      onAddToCart={(s) => handleOpenProductPage(s)}
-                      isInCart={cartItems.some((item) => item.soap.id === soap.id)}
-                      onToggleCompare={(s) => handleToggleCompare(s)}
-                      isCompared={comparedSoapIds.includes(soap.id)}
-                      onShare={handleOpenShare}
-                    />
-                  ))}
+                  {filteredSoaps.map((soap) => {
+                    const matchedCart = cartItems.find((item) => item.soap.id === soap.id);
+                    return (
+                      <SoapCard
+                        key={soap.id}
+                        soap={soap}
+                        langMode={langMode}
+                        onSelect={(s) => handleOpenProductPage(s)}
+                        onAddToCart={(s) => handleAddToCart(s, 1, false)}
+                        onOrderNow={(s) => handleBuyCodNow(s, 1, true)}
+                        isInCart={Boolean(matchedCart)}
+                        cartQty={matchedCart?.quantity || 0}
+                        onToggleCompare={(s) => handleToggleCompare(s)}
+                        isCompared={comparedSoapIds.includes(soap.id)}
+                        onShare={handleOpenShare}
+                      />
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="text-center py-16 bg-[#FFF3E6] rounded-3xl border border-[#E6B894] space-y-3">
@@ -2169,6 +2249,8 @@ export default function App() {
             onNavigateToService={() => handleNavigateView('service')}
             onSelectProduct={handleOpenProductPage}
             onSelectMiracleProduct={handleAddMiracleProductToCart}
+            onAddToCart={(s) => handleAddToCart(s, 1, false)}
+            onOrderNow={(s) => handleBuyCodNow(s, 1, true)}
             onOpenQuiz={() => setIsQuizOpen(true)}
             onOpenCart={() => setIsCartOpen(true)}
             cartItems={cartItems}
@@ -2211,6 +2293,7 @@ export default function App() {
             onRemove={(id) => setComparedSoapIds((prev) => prev.filter((i) => i !== id))}
             onClear={() => setComparedSoapIds([])}
             onSelectSoap={(soap) => handleOpenProductPage(soap)}
+            onAddToCart={(soap) => handleAddToCart(soap, 1, false)}
             langMode={langMode}
           />
         )}
@@ -2339,6 +2422,79 @@ export default function App() {
           />
         )}
       </Suspense>
+
+      {/* Added-to-Cart Toast Banner */}
+      {cartToast && !isCartOpen && (
+        <div className="fixed top-20 right-4 left-4 sm:left-auto sm:max-w-sm z-40 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="bg-[#240F07] text-[#FFF7ED] border border-amber-300/45 rounded-2xl px-3.5 py-2.5 shadow-2xl flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-7 h-7 rounded-lg bg-brand text-white flex items-center justify-center shrink-0">
+                <Check className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-bold truncate">
+                  {langMode === 'ur'
+                    ? `${cartToast.name} کارٹ میں شامل!`
+                    : `Added ${cartToast.name} (${cartToast.qty}x)`}
+                </p>
+                <p className="text-[11px] text-amber-300 font-semibold">
+                  {langMode === 'ur' ? 'کیش آن ڈیلیوری دستیاب ہے' : 'Cash on Delivery ready'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setCartToast(null);
+                  setIsCartOpen(true);
+                }}
+                className="px-2.5 py-1.5 rounded-xl bg-brand hover:bg-[#EA580C] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap"
+              >
+                {langMode === 'ur' ? 'چیک آؤٹ' : 'COD Checkout'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCartToast(null)}
+                aria-label="Dismiss toast"
+                className="p-1 text-orange-200 hover:text-white cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Persistent Floating Mini Cart & Cash on Delivery Checkout Bar */}
+      {totalCartCount > 0 && !isCartOpen && !isAdminOpen && !isAdminLoginOpen && (
+        <div className="fixed bottom-20 md:bottom-6 left-3 md:left-6 right-[74px] sm:right-auto z-30">
+          <button
+            type="button"
+            onClick={() => setIsCartOpen(true)}
+            className="w-full sm:w-auto bg-[#2A1208] hover:bg-[#9A3412] text-white min-h-[48px] px-3.5 sm:px-4 py-2.5 rounded-2xl shadow-xl border border-amber-300/45 hover:border-amber-300 transition-colors flex items-center justify-between sm:justify-start gap-3 cursor-pointer"
+            aria-label={langMode === 'ur' ? 'کارٹ اور کیش آن ڈیلیوری چیک آؤٹ کھولیں' : 'Open Cart & Cash on Delivery Checkout'}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-7 h-7 rounded-lg bg-[#C2410C] text-white flex items-center justify-center shrink-0">
+                <ShoppingBag className="w-4 h-4 text-amber-200" />
+              </span>
+              <div className="text-left leading-tight min-w-0">
+                <span className="block text-[11px] font-bold text-amber-300 tabular-nums">
+                  {totalCartCount} {langMode === 'ur' ? 'آئٹم · COD' : totalCartCount === 1 ? 'item · COD' : 'items · COD'}
+                </span>
+                <span className="block text-xs sm:text-sm font-extrabold font-mono tabular-nums text-white truncate">
+                  Rs. {totalCartSubtotal.toLocaleString()}
+                </span>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#C2410C] text-white text-[11px] font-bold whitespace-nowrap shrink-0">
+              <Truck className="w-3.5 h-3.5 text-amber-200" />
+              <span>{langMode === 'ur' ? 'چیک آؤٹ →' : 'Checkout COD →'}</span>
+            </span>
+          </button>
+        </div>
+      )}
 
       {/* Lightweight Floating Launcher before AiAgentWidget bundle is loaded */}
       {!hasOpenedAiAgent && (

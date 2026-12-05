@@ -51,6 +51,7 @@ import {
   fetchAiSettingsApi,
   findDuplicateReason,
   formatBytesHuman,
+  isStaticBackendUnavailable,
   normalizeSlug,
   optimizeImagePreserveVisuals,
   readFileAsOriginalDataUrl,
@@ -62,11 +63,45 @@ import {
 import {
   appendAiLogToFirestore,
   deleteAiDraftFromFirestore,
+  loadAiDraftsFromFirestore,
   loadAiLogsFromFirestore,
   saveAiDraftToFirestore,
 } from '../../utils/aiAgentFirebase';
 import { AdminAiApprovalModal } from './AdminAiApprovalModal';
 import { AdminAiImageToolsModal } from './AdminAiImageToolsModal';
+
+const MASTER_PERM_STORAGE_KEY = 'sh_miracle_master_permission_v1';
+
+function readStoredPermissionState(defaultEmail: string): MasterPermissionState {
+  try {
+    const raw = localStorage.getItem(MASTER_PERM_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        masterPermissionEnabled: parsed?.masterPermissionEnabled !== false,
+        emergencyStopActive: Boolean(parsed?.emergencyStopActive),
+        updatedAt: Number(parsed?.updatedAt || Date.now()),
+        updatedBy: String(parsed?.updatedBy || defaultEmail),
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return {
+    masterPermissionEnabled: true,
+    emergencyStopActive: false,
+    updatedAt: Date.now(),
+    updatedBy: defaultEmail,
+  };
+}
+
+function saveStoredPermissionState(next: MasterPermissionState): void {
+  try {
+    localStorage.setItem(MASTER_PERM_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface AdminAiUploadAgentSectionProps {
   unifiedProducts: UnifiedProductItem[];
@@ -95,14 +130,16 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
   const canEdit = adminRole === 'owner' || adminRole === 'manager';
 
   const [subTab, setSubTab] = useState<AgentSubTab>('queue');
-  const [permissionState, setPermissionState] = useState<MasterPermissionState>({
-    masterPermissionEnabled: true,
-    emergencyStopActive: false,
-    updatedAt: Date.now(),
-    updatedBy: adminEmail,
-  });
+  const [permissionState, setPermissionState] = useState<MasterPermissionState>(() =>
+    readStoredPermissionState(adminEmail)
+  );
 
   const [drafts, setDrafts] = useState<AiProductDraft[]>([]);
+  const draftsRef = useRef<AiProductDraft[]>([]);
+  useEffect(() => {
+    draftsRef.current = drafts;
+  }, [drafts]);
+
   const [logs, setLogs] = useState<AiApprovalLogEntry[]>([]);
   const [selectedDraftId, setSelectedDraftId] = useState<string>('');
   const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>({});
@@ -141,25 +178,41 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
     }
   }, []);
 
-  // Load initial permission state, drafts, and logs from backend (+ Firestore fallback)
+  // Load initial permission state, drafts, and logs from backend + Firestore
   useEffect(() => {
     let active = true;
     Promise.allSettled([
       fetchAiSettingsApi(adminToken),
       fetchAiDraftsApi(adminToken),
+      loadAiDraftsFromFirestore(),
       fetchAiLogsApi(adminToken),
       loadAiLogsFromFirestore(),
-    ]).then(([permRes, draftsRes, serverLogsRes, fbLogsRes]) => {
+    ]).then(([permRes, serverDraftsRes, fbDraftsRes, serverLogsRes, fbLogsRes]) => {
       if (!active) return;
-      if (permRes.status === 'fulfilled') setPermissionState(permRes.value);
-      if (draftsRes.status === 'fulfilled' && draftsRes.value.length > 0) {
-        setDrafts(draftsRes.value);
-        setSelectedDraftId((prev) => prev || draftsRes.value[0].id);
+      if (permRes.status === 'fulfilled' && permRes.value) {
+        setPermissionState(permRes.value);
+        saveStoredPermissionState(permRes.value);
       }
+
+      const mergedDrafts: AiProductDraft[] = [];
+      const seenDraftIds = new Set<string>();
+      const pushDraft = (d: AiProductDraft) => {
+        if (d?.id && !seenDraftIds.has(d.id)) {
+          seenDraftIds.add(d.id);
+          mergedDrafts.push(d);
+        }
+      };
+      if (serverDraftsRes.status === 'fulfilled') serverDraftsRes.value.forEach(pushDraft);
+      if (fbDraftsRes.status === 'fulfilled') fbDraftsRes.value.forEach(pushDraft);
+      if (mergedDrafts.length > 0) {
+        setDrafts(mergedDrafts);
+        setSelectedDraftId((prev) => prev || mergedDrafts[0].id);
+      }
+
       const mergedLogs: AiApprovalLogEntry[] = [];
       const seen = new Set<string>();
       const pushLog = (l: AiApprovalLogEntry) => {
-        if (!seen.has(l.id)) {
+        if (l?.id && !seen.has(l.id)) {
           seen.add(l.id);
           mergedLogs.push(l);
         }
@@ -199,15 +252,17 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
       return;
     }
     const nextEnabled = !permissionState.masterPermissionEnabled;
+    const reason = nextEnabled
+      ? 'Owner turned ON Master Permission Switch (Confirmation-gated writes active).'
+      : 'Owner turned OFF Master Permission Switch (All write/edit/publish actions locked).';
     try {
       const updated = await updateAiSettingsApi(adminToken, {
         masterPermissionEnabled: nextEnabled,
         emergencyStopActive: false,
-        reason: nextEnabled
-          ? 'Owner turned ON Master Permission Switch (Confirmation-gated writes active).'
-          : 'Owner turned OFF Master Permission Switch (All write/edit/publish actions locked).',
+        reason,
       });
       setPermissionState(updated);
+      saveStoredPermissionState(updated);
       const freshLogs = await fetchAiLogsApi(adminToken).catch(() => null);
       if (freshLogs) setLogs(freshLogs);
       showToast(
@@ -216,6 +271,29 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
           : 'Master Permission Switch OFF — Storefront & drafts strictly locked (Read-Only).'
       );
     } catch (err: any) {
+      if (isStaticBackendUnavailable(err)) {
+        const localNext: MasterPermissionState = {
+          masterPermissionEnabled: nextEnabled,
+          emergencyStopActive: false,
+          updatedAt: Date.now(),
+          updatedBy: adminEmail,
+        };
+        setPermissionState(localNext);
+        saveStoredPermissionState(localNext);
+        await recordLog({
+          actionRequested: `Master Permission Switch -> ${nextEnabled ? 'ON' : 'OFF'}`,
+          targetName: 'Global AI Product Upload Agent',
+          approvalStatus: 'system',
+          completionStatus: 'completed',
+          details: reason,
+        });
+        showToast(
+          nextEnabled
+            ? 'Master Permission Switch ON — Owner confirmation gating enabled.'
+            : 'Master Permission Switch OFF — Storefront & drafts strictly locked (Read-Only).'
+        );
+        return;
+      }
       showToast(err?.message || 'Failed to update Master Permission Switch.');
     }
   };
@@ -248,9 +326,18 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
         reason: 'Owner triggered STOP ALL AI ACTIONS emergency button.',
       });
       setPermissionState(updated);
+      saveStoredPermissionState(updated);
       const freshLogs = await fetchAiLogsApi(adminToken).catch(() => null);
       if (freshLogs) setLogs(freshLogs);
     } catch {
+      const localStopped: MasterPermissionState = {
+        ...permissionState,
+        emergencyStopActive: true,
+        updatedAt: Date.now(),
+        updatedBy: adminEmail,
+      };
+      setPermissionState(localStopped);
+      saveStoredPermissionState(localStopped);
       await recordLog({
         actionRequested: 'STOP ALL AI ACTIONS (Emergency Stop)',
         targetName: 'Active Batch & AI Requests',
@@ -270,11 +357,32 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
         reason: 'Owner cleared Emergency Stop state.',
       });
       setPermissionState(updated);
+      saveStoredPermissionState(updated);
       setBatchStatusBanner('');
       const freshLogs = await fetchAiLogsApi(adminToken).catch(() => null);
       if (freshLogs) setLogs(freshLogs);
       showToast('Emergency Stop cleared. Ready when you approve actions.');
     } catch (err: any) {
+      if (isStaticBackendUnavailable(err)) {
+        const localCleared: MasterPermissionState = {
+          ...permissionState,
+          emergencyStopActive: false,
+          updatedAt: Date.now(),
+          updatedBy: adminEmail,
+        };
+        setPermissionState(localCleared);
+        saveStoredPermissionState(localCleared);
+        setBatchStatusBanner('');
+        await recordLog({
+          actionRequested: 'Clear Emergency Stop',
+          targetName: 'Global AI Product Upload Agent',
+          approvalStatus: 'system',
+          completionStatus: 'completed',
+          details: 'Owner cleared Emergency Stop state.',
+        });
+        showToast('Emergency Stop cleared. Ready when you approve actions.');
+        return;
+      }
       showToast(err?.message || 'Could not clear emergency stop.');
     }
   };
@@ -449,7 +557,7 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
           imageHash: draftItem.imageHash,
           productName: analysis.english.name,
         },
-        drafts,
+        draftsRef.current,
         existingCatalogNames
       );
 
@@ -506,7 +614,7 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
       return;
     }
 
-    const candidates = drafts.filter((d) =>
+    const candidates = draftsRef.current.filter((d) =>
       onlyFailed
         ? d.queueState === 'failed' || d.queueState === 'stopped'
         : d.queueState === 'queued' || d.queueState === 'stopped'
@@ -524,6 +632,7 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
 
     let doneCount = 0;
     let failCount = 0;
+    let firstErrorMsg = '';
 
     try {
       for (let start = 0; start < candidates.length; start += chunkSize) {
@@ -543,13 +652,23 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
             pair.map((item) =>
               analyzeSingleDraft(item, controller.signal).catch((e) => {
                 if (e?.name === 'AbortError') throw e;
-                return { ...item, queueState: 'failed' as const };
+                return {
+                  ...item,
+                  queueState: 'failed' as const,
+                  errorMessage: e?.message || 'Batch item failed.',
+                };
               })
             )
           );
           results.forEach((r) => {
-            if (r.queueState === 'failed') failCount++;
-            else doneCount++;
+            if (r.queueState === 'failed') {
+              failCount++;
+              if (!firstErrorMsg && r.errorMessage) {
+                firstErrorMsg = r.errorMessage;
+              }
+            } else {
+              doneCount++;
+            }
           });
         }
 
@@ -559,9 +678,19 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
         }
       }
       if (!stopRequestedRef.current) {
-        setBatchStatusBanner(
-          `Batch finished: ${doneCount} analyzed, ${failCount} failed. Review drafts below before approving or publishing.`
-        );
+        if (failCount > 0) {
+          const reasonSuffix = firstErrorMsg ? ` — Error: ${firstErrorMsg}` : '';
+          setBatchStatusBanner(
+            `Batch finished: ${doneCount} analyzed, ${failCount} failed${reasonSuffix}`
+          );
+          if (doneCount === 0 && firstErrorMsg) {
+            showToast(firstErrorMsg);
+          }
+        } else {
+          setBatchStatusBanner(
+            `Batch finished: ${doneCount} analyzed, 0 failed. Review drafts below before approving or publishing.`
+          );
+        }
       }
     } catch {
       // aborted cleanly
@@ -713,8 +842,15 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
       }
     }
 
-    const saved = await saveAiDraftApi(adminToken, draftToSave);
-    saveAiDraftToFirestore(saved).catch(() => {});
+    let saved: AiProductDraft = { ...draftToSave, updatedAt: Date.now() };
+    try {
+      saved = await saveAiDraftApi(adminToken, draftToSave);
+    } catch (err) {
+      if (!isStaticBackendUnavailable(err)) {
+        throw err;
+      }
+    }
+    await saveAiDraftToFirestore(saved).catch(() => {});
     setDrafts((prev) => prev.map((d) => (d.id === saved.id ? saved : d)));
   };
 
@@ -727,17 +863,26 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
 
     let finalImgUrl = draft.image.activeUrl || draft.image.originalUrl;
     if (finalImgUrl.startsWith('data:image/')) {
-      const up = await uploadAiAssetApi(adminToken, {
-        dataUrl: finalImgUrl,
-        key: `live_${draft.english.seoSlug || draft.id}`,
-        variant:
-          draft.image.activeVariant === 'original'
-            ? 'original'
-            : draft.image.activeVariant === 'replaced'
-            ? 'edited'
-            : draft.image.activeVariant,
-      });
-      finalImgUrl = up.url;
+      try {
+        const up = await uploadAiAssetApi(adminToken, {
+          dataUrl: finalImgUrl,
+          key: `live_${draft.english.seoSlug || draft.id}`,
+          variant:
+            draft.image.activeVariant === 'original'
+              ? 'original'
+              : draft.image.activeVariant === 'replaced'
+              ? 'edited'
+              : draft.image.activeVariant,
+        });
+        finalImgUrl = up.url;
+      } catch (err) {
+        if (!isStaticBackendUnavailable(err)) {
+          throw err;
+        }
+        // On Netlify serverless mode without disk uploads, optimize to compact WebP so store doc stays clean
+        const compact = await convertImageToWebP(finalImgUrl, 900, 0.82).catch(() => null);
+        if (compact?.dataUrl) finalImgUrl = compact.dataUrl;
+      }
     }
 
     const numericId = Date.now();
@@ -2396,16 +2541,16 @@ export const AdminAiUploadAgentSection: React.FC<AdminAiUploadAgentSectionProps>
             </div>
             <ul className="space-y-1.5 list-disc pl-5">
               <li>
-                <strong>Gemini API Key:</strong> Set <code>GEMINI_API_KEY</code> server-side in <strong>Settings → Secrets</strong> (never exposed in client code).
+                <strong>Gemini API Key:</strong> Set <code>GEMINI_API_KEY</code> in <strong>AI Studio Settings → Secrets</strong> and in <strong>Netlify → Site configuration → Environment variables</strong> for <code>sh-naturals.netlify.app</code>.
               </li>
               <li>
-                <strong>Admin Login:</strong> Email & Password strictly enforced for Owner (<code>alijang6629@gmail.com</code>). Google OAuth is blocked for Admin Panel.
+                <strong>Netlify Serverless Functions:</strong> <code>netlify.toml</code> + <code>netlify/functions/</code> power live <code>/api/agent/chat</code> and <code>/api/admin/ai-agent/analyze-image</code> on Netlify without static-only 404s.
               </li>
               <li>
-                <strong>Firestore Rules:</strong> Collections <code>/aiDrafts</code> and append-only <code>/aiApprovalLogs</code> enforce password-provider email-verified admin auth.
+                <strong>Admin Login & Firestore Rules:</strong> Email & Password strictly enforced for Owner (<code>alijang6629@gmail.com</code>). Collections <code>/aiDrafts</code> and append-only <code>/aiApprovalLogs</code> block Google OAuth & unauthorized writes.
               </li>
               <li>
-                <strong>Documentation:</strong> Full step-by-step manual included in <code>AI_PRODUCT_AGENT_GUIDE.md</code> inside the project root and ZIP archive.
+                <strong>Documentation:</strong> Complete setup guide included in <code>AI_PRODUCT_AGENT_GUIDE.md</code> inside the project root and ZIP archive.
               </li>
             </ul>
           </div>
