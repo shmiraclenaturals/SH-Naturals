@@ -25,7 +25,7 @@ import { SoapCard } from './components/SoapCard';
 import type { CartItem } from './components/CartOrderModal';
 import { Footer } from './components/Footer';
 import { getApiUrl } from './utils/apiBase';
-import { Sparkles, Home, Search, Bot, ShoppingBag, Truck, Check, X } from 'lucide-react';
+import { Sparkles, Home, Search, ShoppingBag, Truck, Check, X } from 'lucide-react';
 
 const ProductDetailPage = lazy(() => import('./components/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })));
 const AboutUsSection = lazy(() => import('./components/AboutUsSection').then((m) => ({ default: m.AboutUsSection })));
@@ -36,7 +36,6 @@ const CartOrderModal = lazy(() => import('./components/CartOrderModal').then((m)
 const AdminPanelModal = lazy(() => import('./components/AdminPanelModal').then((m) => ({ default: m.AdminPanelModal })));
 const AdminLoginModal = lazy(() => import('./components/AdminLoginModal').then((m) => ({ default: m.AdminLoginModal })));
 const ProductShareModal = lazy(() => import('./components/ProductShareModal').then((m) => ({ default: m.ProductShareModal })));
-const AiAgentWidget = lazy(() => import('./components/AiAgentWidget').then((m) => ({ default: m.AiAgentWidget })));
 
 let firebaseClientPromise: Promise<typeof import('./firebase')> | null = null;
 function loadFirebaseClient() {
@@ -782,7 +781,6 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
-  const [hasOpenedAiAgent, setHasOpenedAiAgent] = useState(false);
   const [sharingSoap, setSharingSoap] = useState<SoapVariant | null>(null);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
@@ -2398,20 +2396,6 @@ export default function App() {
           />
         )}
 
-        {/* 24/7 AI Sales Agent & WhatsApp Order Assistant (Lazy-loaded on first click) */}
-        {hasOpenedAiAgent && (
-          <AiAgentWidget
-            initialOpen
-            soaps={allDisplayableProducts}
-            miracleProducts={miracleList}
-            langMode={langMode}
-            shopNumber={shopNumber}
-            shopEmail={shopEmail}
-            siteConfig={siteConfig}
-            onUpdateShopNumber={handleUpdateShopNumber}
-          />
-        )}
-
         {/* Product Share Modal */}
         {isShareModalOpen && (
           <ProductShareModal
@@ -2468,7 +2452,7 @@ export default function App() {
 
       {/* Persistent Floating Mini Cart & Cash on Delivery Checkout Bar */}
       {totalCartCount > 0 && !isCartOpen && !isAdminOpen && !isAdminLoginOpen && (
-        <div className="fixed bottom-20 md:bottom-6 left-3 md:left-6 right-[74px] sm:right-auto z-30">
+        <div className="fixed bottom-20 md:bottom-6 left-3 right-3 sm:right-auto md:left-6 z-30">
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
@@ -2491,23 +2475,6 @@ export default function App() {
             <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#C2410C] text-white text-[11px] font-bold whitespace-nowrap shrink-0">
               <Truck className="w-3.5 h-3.5 text-amber-200" />
               <span>{langMode === 'ur' ? 'چیک آؤٹ →' : 'Checkout COD →'}</span>
-            </span>
-          </button>
-        </div>
-      )}
-
-      {/* Lightweight Floating Launcher before AiAgentWidget bundle is loaded */}
-      {!hasOpenedAiAgent && (
-        <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40">
-          <button
-            type="button"
-            onClick={() => setHasOpenedAiAgent(true)}
-            className="relative group bg-[#2A1208] hover:bg-[#9A3412] text-white min-h-[48px] px-3.5 sm:px-4 py-3 rounded-2xl shadow-xl border border-amber-300/45 hover:border-amber-300 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-            aria-label={langMode === 'ur' ? 'AI کنسلٹنٹ کھولیں' : 'Open Herbal AI Consultant'}
-          >
-            <Bot className="w-5 h-5 text-amber-300" aria-hidden="true" />
-            <span className="hidden sm:inline font-bold text-xs sm:text-sm">
-              {langMode === 'ur' ? 'AI کنسلٹنٹ' : 'AI Consultant'}
             </span>
           </button>
         </div>
